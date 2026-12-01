@@ -805,7 +805,10 @@ function T(key, vars) {
 
 function subjName(enName) {
   if (CUR_LANG === "en") return enName;
-  return (SUBJ_I18N[enName] && SUBJ_I18N[enName][CUR_LANG]) || enName;
+  const key = enName === "Topology" ? "Topology and geometry" : enName;
+  const tr = (SUBJ_I18N[enName] && SUBJ_I18N[enName][CUR_LANG]) || (SUBJ_I18N[key] && SUBJ_I18N[key][CUR_LANG]);
+  if (enName === "Topology" && CUR_LANG === "ru") return "Топология";
+  return tr || enName;
 }
 
 function engName(ek) {

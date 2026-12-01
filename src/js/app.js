@@ -736,7 +736,7 @@ document.getElementById("sl-1").addEventListener("input", e => { v1 = parseFloat
 document.getElementById("sl-2").addEventListener("input", e => { v2 = parseFloat(e.target.value); updateSliderLabels(); });
 document.getElementById("sl-3").addEventListener("input", e => { v3 = parseFloat(e.target.value); updateSliderLabels(); });
 document.getElementById("sl-4").addEventListener("input", e => { v4 = parseFloat(e.target.value); updateSliderLabels(); });
-document.getElementById("btn-act").addEventListener("click", () => { if (curDemo) ENGINES[curDemo.e].action(curDemo, ES); });
+document.getElementById("btn-act").addEventListener("click", () => { if (curDemo) { ENGINES[curDemo.e].action(curDemo, ES); updateSliderLabels(); } });
 document.getElementById("btn-reset").addEventListener("click", () => { if (curDemo) launchDemo(curDemo.id); });
 document.getElementById("btn-wild").addEventListener("click", () => {
   if (!curDemo) return;

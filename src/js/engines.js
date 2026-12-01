@@ -806,10 +806,18 @@ ENGINES.zeta = {
   presets: () => [
     { name: "Полная RH (50 нулей, 1/2)", v1: 1.0, v2: 0.0, v3: 0.0, v4: 0.35, sub: "full_riemann_ant" },
     { name: "Ошибка (ψ−x)/√x на 7/8", v1: 0.85, v2: 0.78, v3: 1.0, v4: 0.75, sub: "quasi_riemann" },
-    { name: "☢️ Ноль Зигеля β = 0.96!", v1: 0.80, v2: 0.96, v3: 0.0, v4: 0.85, sub: "siegel_zero" }
+    { name: "Ноль Зигеля β = 0.96", v1: 0.80, v2: 0.96, v3: 0.0, v4: 0.85, sub: "siegel_zero" }
   ],
-  fmt1: (v) => `Нулей: ${Math.max(1, Math.round(1 + v * 49))}/50`,
-  fmt2: (v) => `Ложн. Re=${(0.5 + v * 0.48).toFixed(3)}`,
+  fmt1: (v, d, st) => {
+    if (st?.mode === "hilbert_tri") return `2^k = 2^${Math.round(1 + v * 5)}`;
+    if (st?.mode === "fourier_wave") return `${isRuLang() ? "Гармоник" : "Harmonics"}: ${Math.max(1, Math.round(1 + v * 14))}`;
+    return `${isRuLang() ? "Нулей" : "Zeros"}: ${Math.max(1, Math.round(1 + v * 49))}/50`;
+  },
+  fmt2: (v, d, st) => {
+    if (st?.mode === "hilbert_tri") return `φ = ${((v - 0.5) * 4).toFixed(2)}`;
+    if (st?.mode === "fourier_wave") return `${(0.5 + v * 1.5).toFixed(1)}×`;
+    return `Re(s) = ${(0.5 + v * 0.48).toFixed(3)}`;
+  },
   fmt3: (v) => v > 0.5 ? "Вид: (ψ(x)−x)/√x" : "Вид: ψ(x) Чебышёва",
   fmt4: (v) => `x_max = ${Math.round(40 + v * 120)}`,
   init(d, sub) {
@@ -944,7 +952,7 @@ ENGINES.elliptic = {
     { name: isRuLang() ? "Криптография E(𝔽_p) (TLS)" : "Cryptography E(𝔽_p)", v1: 0.38, v2: 0.32, v3: 0.5, v4: 0.2, sub: "ec_modp" }
   ],
   fmt1: (v, d, st) => st?.mode === "ec_modp" ? `p = ${EC_PRIMES[Math.min(EC_PRIMES.length - 1, Math.floor(v * EC_PRIMES.length))]}` : `a = ${(-3.0 + v * 4.2).toFixed(2)}`,
-  fmt2: (v, d, st) => st?.mode === "ec_modp" ? `k = ${Math.max(1, Math.round(1 + v * 15))}` : `b = ${(-1.6 + v * 4.2).toFixed(2)}`,
+  fmt2: (v, d, st) => st?.mode === "ec_modp" ? `k = ${Math.max(1, Math.round(1 + v * 15)) + (st?.kExtra || 0)}` : `b = ${(-1.6 + v * 4.2).toFixed(2)}`,
   fmt3: (v) => v > 0.45 ? (isRuLang() ? "Решётка ℤ²: ВКЛ" : "Lattice ℤ²: ON") : (isRuLang() ? "Решётка ℤ²: ВЫКЛ" : "Lattice ℤ²: OFF"),
   fmt4: (v) => isRuLang() ? `Шагов (+Q): ${Math.round(1 + v * 5)}` : `Steps (+Q): ${Math.round(1 + v * 5)}`,
   init(d, sub) {

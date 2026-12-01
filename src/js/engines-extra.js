@@ -1,16 +1,6 @@
 // ============================================================================
-// AI Math Atlas · 10 Bespoke Mathematical Laboratories (engines-extra.js)
-// Unlocks distinct, visually unmistakable simulations for 230+ preprints:
-//  1. Gershgorin Disks & Complex Operator Spectrum (banach / operator_spec)
-//  2. Fourier Epicycles Wave Synthesizer (zeta / fourier_wave)
-//  3. Arnold's Cat Map Ergodic Mixing & Recurrence (dynamics / ergodic_mix)
-//  4. Curve-Shortening / Ricci Curvature Flow (heat / ricci_flow)
-//  5. Honeycomb Self-Avoiding Walk mu=sqrt(2+sqrt(2)) (percolation / saw_honeycomb)
-//  6. Elastic Fundamental Group pi_1 Homotopy Loops (topology / homotopy_loop)
-//  7. Complex Galois Root Orbits (algebra / galois_sym)
-//  8. Live Interactive Turing Machine Tape (algebra / logic_turing)
-//  9. Expander Graph Spectral Diffusion (color_graph / expander_net)
-// 10. Draggable Heilbronn Smallest-Triangle Lab (moat / heilbronn_pts)
+// AI Math Atlas · 31 Bespoke Mathematical Laboratories (src/js/engines-extra.js)
+// Extends the 18 core engines to 81 distinct interactive Canvas 2D simulators.
 // ============================================================================
 
 (function extendEngines() {
@@ -1097,7 +1087,7 @@
           sumLam += v;
           return v;
         });
-        const maxBarY = ry + rh - 62, minBarY = ry + 62;
+        const maxBarY = ry + rh - 80, minBarY = ry + 56;
         vals.forEach((v, k) => {
           const hPx = (v / 10) * (maxBarY - minBarY);
           const bx = rx + bPad + k * bw + 4, by = maxBarY - hPx;

@@ -407,6 +407,9 @@ const PIXEL_GRIDS = {
   ]
 };
 
+// Alias short field name "Topology" -> knot icon
+PIXEL_GRIDS["Topology"] = PIXEL_GRIDS["Topology and geometry"];
+
 // Map each of the 18 engines to its crisp pixel-art grid
 const ENGINE_ICON_KEY = {
   fluid: "Partial differential equations",
