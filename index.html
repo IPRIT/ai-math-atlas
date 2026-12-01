@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Math Atlas · 745 interactive math preprints (OpenAI &amp; Anthropic)</title>
+  <meta name="description" content="Interactive catalog of 745 mathematical preprints from OpenAI and Anthropic with live models, KaTeX formulas, Lean 4 links, and 30 languages." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Global Header -->
+  <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/92 backdrop-blur">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <button id="brand-home" class="flex items-center gap-2.5 text-left cursor-pointer group">
+        <div id="brand-icon" class="w-8 h-8 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center shrink-0"></div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-sm sm:text-base tracking-tight group-hover:text-[var(--primary)] transition-colors">AI Math Atlas</span>
+            <span id="ui-badge-count" class="hidden md:inline px-2 py-0.5 rounded-full text-[11px] font-mono border b-L">745 models</span>
+          </div>
+          <div id="ui-brand-sub" class="text-[11px] text-[var(--muted-foreground)] hidden sm:block">OpenAI (730 + 3 withdrawn) · Anthropic (12) · interactive models</div>
+        </div>
+      </button>
+
+      <!-- 3 Main Views -->
+      <nav class="flex items-center gap-1.5" role="tablist">
+        <button id="nav-atlas" data-view="atlas" class="btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Topics</button>
+        <button id="nav-studio" data-view="studio" class="btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">Catalog (745)</button>
+        <button id="nav-duels" data-view="duels" class="btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">OpenAI &amp; Anthropic</button>
+      </nav>
+
+      <!-- Global Actions + 30-Language Selector -->
+      <div class="flex items-center gap-1.5">
+        <button id="open-cmdk" class="btn px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] cursor-pointer flex items-center gap-1.5">
+          <span id="ui-search-btn">Search</span>
+          <kbd class="hidden sm:inline px-1.5 py-0.2 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[10px]">⌘K</kbd>
+        </button>
+        <select id="lang-select" aria-label="Language" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] cursor-pointer font-medium"></select>
+        <button id="global-rand" class="btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono" title="Open a random entry">?</button>
+        <button id="theme-toggle" class="btn px-2.5 py-1.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer" title="Toggle theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Loading Overlay -->
+  <div id="loading-screen" class="flex-1 flex items-center justify-center p-8 text-sm text-[var(--muted-foreground)] font-mono">
+    Loading 745 entries...
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 1: TOPIC ATLAS                                                     -->
+  <!-- ======================================================================= -->
+  <main id="view-atlas" class="hidden max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-6 space-y-8 flex-1">
+    <!-- Calm, Factual Overview Header -->
+    <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-5 sm:p-7">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-3.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span id="ui-hero-tag1" class="px-2.5 py-1 rounded-full border b-oai">OpenAI: 730 preprints</span>
+            <span id="ui-hero-tag2" class="px-2.5 py-1 rounded-full border b-ant">Anthropic: 12 results</span>
+            <span id="ui-hero-tag3" class="px-2.5 py-1 rounded-full border b-L">503 with Lean 4</span>
+          </div>
+          <h1 id="ui-hero-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            Interactive catalog of 745 mathematical preprints from OpenAI and Anthropic
+          </h1>
+          <p id="ui-hero-desc" class="text-sm text-[var(--muted-foreground)] leading-relaxed max-w-2xl">
+            —
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="ui-hbtn1" data-launch="734" class="btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">—</button>
+            <button id="ui-hbtn2" data-launch="711" class="btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--card-2)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">—</button>
+            <button id="ui-hbtn3" data-launch="729" class="btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--card-2)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">—</button>
+            <button id="ui-hbtn4" data-launch="704" class="btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[var(--card-2)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">—</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3 text-xs">
+          <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-4">
+            <div id="ui-stat-total" class="text-[var(--muted-foreground)]">Interactive entries</div>
+            <div class="text-3xl font-mono font-extrabold text-[var(--primary)] mt-1" id="st-total">745</div>
+            <div id="ui-stat-total-sub" class="text-[var(--muted-foreground)] mt-1">18 simulation engines</div>
+          </div>
+          <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-4">
+            <div id="ui-stat-s" class="text-[var(--muted-foreground)]">Tier S results</div>
+            <div class="text-3xl font-mono font-extrabold text-[var(--error)] mt-1" id="st-s">78</div>
+            <div id="ui-stat-s-sub" class="text-[var(--muted-foreground)] mt-1">Millennium, Hilbert, Smale, ETH</div>
+          </div>
+          <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-4">
+            <div id="ui-stat-ant" class="text-[var(--muted-foreground)]">Anthropic entries</div>
+            <div class="text-3xl font-mono font-extrabold mt-1" style="color:var(--anthropic)" id="st-ant">12</div>
+            <div id="ui-stat-ant-sub" class="text-[var(--muted-foreground)] mt-1">RH/GRH, FLT, lattices, 3D gravity</div>
+          </div>
+          <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-4">
+            <div id="ui-stat-lean" class="text-[var(--muted-foreground)]">Lean 4 verified</div>
+            <div class="text-3xl font-mono font-extrabold text-[var(--success)] mt-1" id="st-lean">503</div>
+            <div id="ui-stat-lean-sub" class="text-[var(--muted-foreground)] mt-1">67% of catalog</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curated Collections -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 id="ui-sec-col" class="text-base sm:text-lg font-extrabold tracking-tight">Curated collections</h2>
+        <span id="ui-sec-col-sub" class="text-xs text-[var(--muted-foreground)]">—</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="playlists-grid"></div>
+    </section>
+
+    <!-- 17 Mathematical Fields with Pixel-Art Icons -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h2 id="ui-sec-top" class="text-base sm:text-lg font-extrabold tracking-tight">Mathematical fields (17)</h2>
+          <p id="ui-sec-top-sub" class="text-xs text-[var(--muted-foreground)]">—</p>
+        </div>
+        <div class="flex gap-1.5 text-xs" id="atlas-org-filter">
+          <button data-aorg="all" class="btn px-2.5 py-1 rounded-lg border font-semibold cursor-pointer">All (745)</button>
+          <button data-aorg="openai" class="btn px-2.5 py-1 rounded-lg border font-semibold cursor-pointer">OpenAI (733)</button>
+          <button data-aorg="anthropic" class="btn px-2.5 py-1 rounded-lg border font-semibold cursor-pointer">Anthropic (12)</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5" id="atlas-grid"></div>
+    </section>
+
+    <!-- 18 Simulation Engines -->
+    <section class="space-y-3 pb-4">
+      <h2 id="ui-sec-eng" class="text-base sm:text-lg font-extrabold tracking-tight">Simulation engines (18)</h2>
+      <div class="flex flex-wrap gap-2" id="atlas-engines"></div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: INTERACTIVE CATALOG STUDIO                                      -->
+  <!-- ======================================================================= -->
+  <main id="view-studio" class="hidden max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-3 flex-1 flex flex-col gap-3">
+    <!-- Breadcrumbs & Stepping -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="bc-atlas" class="btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">Topics</button>
+        <span class="text-[var(--muted-foreground)]">/</span>
+        <button id="bc-subj" class="btn px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold cursor-pointer">Field</button>
+        <span class="text-[var(--muted-foreground)]">/</span>
+        <span id="bc-id" class="font-mono font-bold text-[var(--primary)]">#1</span>
+        <button id="toggle-drawer" class="lg:hidden btn ml-1 px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">List</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="st-prev" class="btn px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] font-semibold cursor-pointer">Prev</button>
+        <span id="st-pos" class="font-mono text-[var(--muted-foreground)] px-1">1 / 745</span>
+        <button id="st-next" class="btn px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] font-semibold cursor-pointer">Next</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 flex-1 items-start">
+      <!-- Left Rail -->
+      <aside id="studio-rail" class="hidden lg:flex lg:col-span-4 xl:col-span-3 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex-col overflow-hidden" style="max-height: 860px;">
+        <div class="p-3 border-b border-[var(--border)] space-y-2">
+          <input id="f-search" type="search" placeholder="Filter 745 entries..."
+            class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          <div class="flex gap-1" id="f-org-btns">
+            <button data-org="all" class="btn flex-1 py-1 rounded-md border text-[11px] font-semibold cursor-pointer">All</button>
+            <button data-org="openai" class="btn flex-1 py-1 rounded-md border text-[11px] font-semibold cursor-pointer">OpenAI</button>
+            <button data-org="anthropic" class="btn flex-1 py-1 rounded-md border text-[11px] font-semibold cursor-pointer">Anthropic</button>
+          </div>
+          <select id="f-subj" class="w-full px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer"></select>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="f-eng" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer"></select>
+            <select id="f-tier" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer"></select>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-[var(--muted-foreground)]">
+            <span id="f-count">745</span>
+            <button id="f-clear" class="underline hover:text-[var(--foreground)] cursor-pointer">Reset</button>
+          </div>
+        </div>
+        <div id="f-list" class="flex-1 overflow-y-auto thin-scroll p-2 space-y-1"></div>
+        <div id="f-more-wrap" class="hidden p-2 border-t border-[var(--border)]">
+          <button id="f-more" class="btn w-full py-1.5 rounded-lg text-xs font-semibold bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">Show 80 more</button>
+        </div>
+      </aside>
+
+      <!-- Right Stage + Controls + Spacious Clear Documentation -->
+      <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-3.5">
+        <!-- Above-the-fold Plain-Language Problem Strip (immediately explains what you're looking at!) -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="lead-title" class="font-bold text-sm sm:text-[15px] text-[var(--foreground)]">—</span>
+            </div>
+            <p id="lead-brief" class="text-xs sm:text-[13px] text-[var(--muted-foreground)] leading-snug line-clamp-2">—</p>
+          </div>
+        </div>
+
+        <div id="stage-box" class="stage-full relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)]">
+          <canvas id="stage" width="960" height="520" class="w-full h-[430px] sm:h-[510px] cursor-crosshair"></canvas>
+
+          <!-- Top-Left Identity HUD -->
+          <div class="hud absolute top-3 left-3 max-w-[52%] px-3 py-2 rounded-xl text-xs space-y-0.5 pointer-events-none">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="h-org" class="px-1.5 py-0.2 rounded border font-mono font-bold text-[10px] b-oai">OpenAI</span>
+              <span id="h-id" class="font-mono font-bold text-[var(--primary)]">#1</span>
+              <span id="h-tier" class="px-1.5 py-0.2 rounded border font-mono font-semibold text-[10px] b-S">Tier S</span>
+              <span id="h-lean" class="px-1.5 py-0.2 rounded border font-mono text-[10px] b-L">Lean 4</span>
+            </div>
+            <div id="h-title" class="font-bold text-sm leading-tight truncate">—</div>
+          </div>
+
+          <!-- Top-Right Rendered KaTeX Formula + Live Metric (NO FPS clutter!) -->
+          <div class="hud absolute top-3 right-3 px-3 py-2 rounded-xl text-xs text-right pointer-events-none max-w-[44%]">
+            <div id="h-formula" class="text-[var(--primary)] font-semibold overflow-hidden text-ellipsis whitespace-nowrap">—</div>
+            <div id="h-metric" class="font-mono text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">—</div>
+          </div>
+
+          <!-- Bottom-Left Interaction Hint -->
+          <div id="h-hint" class="hud absolute bottom-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-mono text-[var(--muted-foreground)] pointer-events-none max-w-[74%] truncate">—</div>
+
+          <!-- Bottom-Right Mini Toolbar -->
+          <div class="hud absolute bottom-3 right-3 px-1.5 py-1 rounded-lg flex items-center gap-1 text-xs">
+            <button id="tb-play" class="btn px-2 py-0.5 rounded hover:bg-[var(--accent)] cursor-pointer font-mono" title="Pause / Play (Space)">⏸</button>
+            <button id="tb-spd" class="btn px-2 py-0.5 rounded hover:bg-[var(--accent)] cursor-pointer font-mono text-[11px]" title="Speed">1×</button>
+            <button id="tb-audio" class="btn px-2 py-0.5 rounded hover:bg-[var(--accent)] cursor-pointer font-mono text-[11px]" title="Harmonic audio (Riemann)">Audio</button>
+            <button id="tb-shot" class="btn px-2 py-0.5 rounded hover:bg-[var(--accent)] cursor-pointer font-mono text-[11px]" title="Save PNG">PNG</button>
+            <button id="tb-full" class="btn px-2 py-0.5 rounded hover:bg-[var(--accent)] cursor-pointer font-mono" title="Fullscreen">⛶</button>
+          </div>
+        </div>
+
+        <!-- Clean Control Deck (Zero truncated buttons!) -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4 text-xs">
+          <!-- Submodes + Presets -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+            <div class="flex flex-wrap items-center gap-1.5" id="submode-pills"></div>
+            <div class="flex flex-wrap items-center gap-1.5" id="preset-pills"></div>
+          </div>
+
+          <!-- 2 Main Sliders -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div>
+              <div class="flex justify-between gap-2 mb-1.5">
+                <label for="sl-1" id="lbl-1" class="font-semibold text-xs sm:text-[13px]">—</label>
+                <span id="val-1" class="font-mono font-bold text-[var(--primary)] shrink-0">—</span>
+              </div>
+              <input id="sl-1" type="range" min="0" max="1" step="0.005" value="0.5" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between gap-2 mb-1.5">
+                <label for="sl-2" id="lbl-2" class="font-semibold text-xs sm:text-[13px]">—</label>
+                <span id="val-2" class="font-mono font-bold text-[var(--primary)] shrink-0">—</span>
+              </div>
+              <input id="sl-2" type="range" min="0" max="1" step="0.005" value="0.5" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Dedicated Unclipped Action & Links Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-act" class="btn h-9 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold cursor-pointer whitespace-nowrap">Run step</button>
+              <button id="btn-reset" class="btn h-9 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer font-medium whitespace-nowrap">Reset</button>
+              <button id="btn-share" class="btn h-9 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-medium whitespace-nowrap">Copy link</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a id="lnk-lean" href="#" target="_blank" rel="noopener" class="hidden btn h-9 px-3 rounded-xl border b-L font-mono font-bold inline-flex items-center whitespace-nowrap">Lean 4 ↗</a>
+              <a id="lnk-src" href="#" target="_blank" rel="noopener" class="btn h-9 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)] font-mono inline-flex items-center whitespace-nowrap">Paper ↗</a>
+            </div>
+          </div>
+
+          <!-- Progressive-Disclosure Advanced Parameters -->
+          <details id="pro-lab" class="rounded-xl bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+            <summary class="px-3.5 py-2.5 cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 hover:bg-[var(--accent)]/40 transition-colors list-none">
+              <span id="ui-pro-sum" class="font-semibold text-[var(--foreground)]">Advanced parameters</span>
+              <span id="ui-pro-meta" class="text-[11px] font-mono text-[var(--muted-foreground)]">2 extra controls · randomize · state URL ▾</span>
+            </summary>
+            <div class="px-3.5 pb-3.5 pt-3 border-t border-[var(--border)] grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-4">
+                <div class="flex justify-between gap-2 mb-1">
+                  <label for="sl-3" id="lbl-3" class="font-semibold text-[var(--muted-foreground)]">—</label>
+                  <span id="val-3" class="font-mono font-bold text-[var(--primary)] shrink-0">—</span>
+                </div>
+                <input id="sl-3" type="range" min="0" max="1" step="0.005" value="0.4" class="w-full accent-[var(--primary)] cursor-pointer" />
+              </div>
+              <div class="md:col-span-4">
+                <div class="flex justify-between gap-2 mb-1">
+                  <label for="sl-4" id="lbl-4" class="font-semibold text-[var(--muted-foreground)]">—</label>
+                  <span id="val-4" class="font-mono font-bold text-[var(--primary)] shrink-0">—</span>
+                </div>
+                <input id="sl-4" type="range" min="0" max="1" step="0.005" value="0.3" class="w-full accent-[var(--primary)] cursor-pointer" />
+              </div>
+              <div class="md:col-span-4 flex flex-wrap items-center gap-2">
+                <button id="btn-wild" class="btn flex-1 h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--warning)]/60 text-[var(--warning)] hover:bg-[var(--warning)]/10 font-semibold cursor-pointer whitespace-nowrap">Randomize bounds</button>
+                <button id="btn-share-exact" class="btn h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold cursor-pointer whitespace-nowrap">Copy state URL</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Spacious, Readable Mathematical Explanation (KaTeX rendered!) -->
+        <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 sm:p-6 space-y-5">
+          <!-- Full-width Lead Problem Statement + Formula -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="ui-card-plain" class="text-sm font-bold uppercase tracking-wider text-[var(--primary)]">Problem statement &amp; result</h2>
+              <span id="b-orig" class="text-xs font-mono text-[var(--muted-foreground)]">—</span>
+            </div>
+            <div id="b-formula-big" class="py-2 px-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm sm:text-base overflow-x-auto"></div>
+            <p id="b-plain" class="text-sm sm:text-[15px] text-[var(--foreground)] leading-relaxed">—</p>
+          </div>
+
+          <!-- 2 Spacious Side-by-Side Cards: Real-world Example + Practical Applications + Visual Guide -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 space-y-2.5">
+              <div id="ui-card-ex" class="text-xs font-bold uppercase tracking-wider text-[var(--warning)]">Real-world example</div>
+              <p id="b-ex" class="text-sm text-[var(--foreground)]/90 leading-relaxed">—</p>
+              <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+                <div id="ui-card-try" class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">How the model works</div>
+                <p id="b-try" class="text-[13.5px] text-[var(--muted-foreground)] leading-relaxed">—</p>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div id="ui-card-prac" class="text-xs font-bold uppercase tracking-wider text-[var(--success)]">Practical applications</div>
+                <p id="b-prac" class="text-sm text-[var(--foreground)]/90 leading-relaxed">—</p>
+              </div>
+              <div class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center gap-1.5 text-xs" id="res-links"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 3: OPENAI & ANTHROPIC COMPARISON + ALL 12 ANTHROPIC RESULTS        -->
+  <!-- ======================================================================= -->
+  <main id="view-duels" class="hidden max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-6 space-y-7 flex-1">
+    <section class="rounded-3xl bg-[var(--card)] border border-[var(--border)] p-5 sm:p-7 space-y-4">
+      <div>
+        <h1 id="ui-duels-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Comparison: OpenAI and Anthropic (2026)</h1>
+        <p id="ui-duels-sub" class="text-sm text-[var(--muted-foreground)] mt-1.5 max-w-3xl leading-relaxed">—</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="rounded-2xl bg-[var(--background)] border p-5 space-y-2" style="border-color:color-mix(in srgb, var(--openai) 45%, var(--border))">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="font-extrabold text-base" style="color:var(--openai)">OpenAI · github.com/openai/math</span>
+            <span id="ui-oai-sub" class="px-2 py-0.5 rounded-full text-xs font-mono border b-oai">730 papers · 375 families</span>
+          </div>
+          <p id="ui-oai-desc" class="text-[var(--muted-foreground)] leading-relaxed text-[13.5px]">—</p>
+        </div>
+        <div class="rounded-2xl bg-[var(--background)] border p-5 space-y-2" style="border-color:color-mix(in srgb, var(--anthropic) 45%, var(--border))">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="font-extrabold text-base" style="color:var(--anthropic)">Anthropic · formal-math + RH + Fermat</span>
+            <span id="ui-ant-sub" class="px-2 py-0.5 rounded-full text-xs font-mono border b-ant">12 results · 10 in Lean 4</span>
+          </div>
+          <p id="ui-ant-desc" class="text-[var(--muted-foreground)] leading-relaxed text-[13.5px]">—</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 id="ui-sec-duels" class="text-lg font-extrabold tracking-tight">5 overlapping topics</h2>
+      <div class="space-y-3" id="duels-list"></div>
+    </section>
+
+    <section class="space-y-3 pb-6">
+      <h2 id="ui-sec-ant12" class="text-lg font-extrabold tracking-tight" style="color:var(--anthropic)">All 12 Anthropic results (2026)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5" id="anthropic-cards"></div>
+    </section>
+  </main>
+
+  <!-- COMMAND PALETTE -->
+  <div id="cmdk-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-start justify-center pt-[10vh] px-3">
+    <div class="w-full max-w-2xl rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden flex flex-col max-h-[75vh]">
+      <div class="p-3 border-b border-[var(--border)] flex items-center gap-2">
+        <input id="cmdk-input" type="search" placeholder="Search 745 entries..."
+          class="flex-1 bg-transparent text-sm text-[var(--foreground)] focus:outline-none" />
+        <button id="cmdk-close" class="btn px-2 py-1 rounded-md text-xs font-mono bg-[var(--background)] border border-[var(--border)] cursor-pointer">ESC</button>
+      </div>
+      <div id="cmdk-results" class="flex-1 overflow-y-auto thin-scroll p-2 space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <footer class="border-t border-[var(--border)] py-4 text-center text-xs text-[var(--muted-foreground)]">
+    <span id="ui-footer-note">AI Math Atlas · 745 interactive models based on</span>
+    <a href="https://github.com/openai/math" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">openai/math</a>,
+    <a href="https://github.com/anthropics/formal-math" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">anthropics/formal-math</a>
+    <span id="ui-and-word">and</span>
+    <a href="https://github.com/anthropics/fermats-last-theorem" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">anthropics/fermats-last-theorem</a>.
+  </footer>
+
+  <script src="pixel-icons.js"></script>
+  <script src="i18n.js"></script>
+  <script src="engines.js"></script>
+  <script src="engines-extra.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
