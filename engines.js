@@ -18,8 +18,8 @@ const ENGINE_META = {
   poly3d:      { ru: "3D и 4D многогранники", icon: "", hint: "Перетаскивайте курсором, чтобы вращать 3D/4D-фигуру", submodes: [["smale_hirsch","3D Клее–Минти (8 вершин)"],["smale_4d","4D Тессеракт (16 вершин)"],["torus_iso","3D-тор и сферы"],["mahler_polar","Полярное тело (Малер)"]], p3: "4D-вращение XW", p4: "Перекос Клее–Минти ε" },
   moat:        { ru: "Гауссовы простые", icon: "", hint: "Клик запускает волну BFS · Окружность под курсором — шаг D", submodes: [["gaussian_moat","Гауссов ров"],["mosaic","Слои расстояний"]], p3: "Глубина волны BFS", p4: "Окружности норм" },
   zeta:        { ru: "Дзета-функция Римана и ψ(x)", icon: "", hint: "Перетащите точку в критической полосе вправо, чтобы увидеть рост ошибки фон Мангольдта", submodes: [["quasi_riemann","Граница OpenAI (7/8)"],["full_riemann_ant","Полная RH (1/2)"],["siegel_zero","Веществ. ноль Зигеля"]], p3: "График: ψ(x) / Ошибка ÷√x", p4: "Диапазон x_max (40..160)" },
-  elliptic:    { ru: "Эллиптические кривые", icon: "", hint: "Кликните по кривой, чтобы поставить точку P и построить сумму P + kQ", submodes: [["bsd_rank","Групповой закон (BSD)"],["fermat_frey","Кривая Фрея (Ферма)"]], p3: "Целочисленная решётка Z²", p4: "Шагов сложения" },
-  tensor:      { ru: "Тензоры, матрицы и схемы", icon: "", hint: "Вращайте 3D-куб мышкой или сравните схемы VP (det) и VNP (perm)", submodes: [["matrix_94","Матрицы ω = 9/4"],["vp_vnp","Схемы VP ≠ VNP"],["sunflower_sets","Подсолнухи Эрдёша"]], p3: "Срез / Константа c", p4: "Скорость вращения" },
+  elliptic:    { ru: "Эллиптические кривые", icon: "", hint: "Перетаскивайте точки P и Q прямо по кривой (или выберите генератор G в E(𝔽_p))", submodes: [["bsd_rank","Сложение P + Q"],["ec_modp","Криптография E(𝔽_p)"],["fermat_frey","Кривая Фрея (Ферма)"]], p3: "Целочисленная решётка Z²", p4: "Шагов сложения" },
+  tensor:      { ru: "Тензоры, матрицы и схемы", icon: "", hint: "Кликайте по клеткам матрицы C или сравните наивный метод (8), Штрассена (7) и VP ≠ VNP", submodes: [["matrix_94","Матрицы ω = 9/4"],["vp_vnp","Схемы VP ≠ VNP"],["sunflower_sets","Подсолнухи Эрдёша"]], p3: "Срез / Константа c", p4: "Скорость анимации" },
   complexity:  { ru: "Сложность и оценки", icon: "", hint: "Кликайте по вершинам или сравните субэкспоненту с 2^(cn)", submodes: [["eth_3sat","Порог ETH (3-SAT)"],["ugc_games","Игры UGC / L = BPL"]], p3: "Показатель α", p4: "Константа c в ETH" },
   percolation: { ru: "Статистическая механика", icon: "", hint: "Кликайте по полю, чтобы внести возмущение · Проведите ползунок через критическую точку", submodes: [["ising_spin","Модель Изинга 2D"],["xy_vortex","Вихри XY (БКТ)"],["percolation_pc","Перколяция p_c"],["thorp_shuffle","Тасование Торпа"]], p3: "Шагов Монте-Карло/кадр", p4: "Осциллограф M(t)" },
   quantum:     { ru: "Квантовая механика", icon: "", hint: "Кликните по волновой функции для локального коллапса пакета", submodes: [["anderson_loc","Локализация Андерсона"],["mub_6d","6D Базисы (предел 3)"],["shor_exact","Решётки и QFT"]], p3: "Начальный импульс k₀", p4: "Показать Re(ψ) и Im(ψ)" },
@@ -54,35 +54,36 @@ function fmtK(v) {
 }
 function glowStroke(ctx, drawPath, color, width, alphaGlow = 0.22) {
   ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.strokeStyle = color; ctx.globalAlpha = alphaGlow; ctx.lineWidth = width + 6;
+  ctx.strokeStyle = color; ctx.globalAlpha = alphaGlow * 0.72; ctx.lineWidth = width + 4.5;
   ctx.beginPath(); drawPath(); ctx.stroke();
   ctx.globalAlpha = 1; ctx.lineWidth = width;
   ctx.beginPath(); drawPath(); ctx.stroke(); ctx.restore();
 }
 function pill(ctx, W, H, x, y, text, color, p) {
-  ctx.save(); ctx.font = "600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.save(); ctx.font = "500 11.5px 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
   const tw = ctx.measureText(text).width, pw = tw + 14, ph = 22;
   const bx = Math.max(10, Math.min(W - pw - 10, x - pw * 0.5));
-  const by = Math.max(82, Math.min(H - ph - 44, y - ph * 0.5));
-  ctx.fillStyle = p.light ? "rgba(255,255,255,0.92)" : "rgba(11,16,28,0.90)";
-  ctx.strokeStyle = color; ctx.lineWidth = 1.4;
+  const by = Math.max(78, Math.min(H - ph - 44, y - ph * 0.5));
+  ctx.fillStyle = p.light ? "rgba(255,255,255,0.95)" : "rgba(27,26,24,0.93)";
+  ctx.strokeStyle = color; ctx.lineWidth = 1.25;
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(bx, by, pw, ph, 6); else ctx.rect(bx, by, pw, ph);
+  if (ctx.roundRect) ctx.roundRect(bx, by, pw, ph, 4); else ctx.rect(bx, by, pw, ph);
   ctx.fill(); ctx.stroke();
-  ctx.fillStyle = p.light ? "#0f172a" : "#f8fafc"; ctx.textAlign = "left";
+  ctx.fillStyle = p.light ? "#181715" : "#efece6"; ctx.textAlign = "left";
   ctx.fillText(text, bx + 7, by + 15); ctx.restore();
 }
 function drawBackdrop(ctx, W, H, p) {
-  ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
-  const g = ctx.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.62);
-  g.addColorStop(0, p.light ? "rgba(37,99,235,0.04)" : "rgba(56,189,248,0.06)");
-  g.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = p.border; ctx.globalAlpha = p.light ? 0.35 : 0.22; ctx.lineWidth = 1;
+  // Swiss Monograph warm drafting paper (light) / warm graphite plate (dark)
+  ctx.fillStyle = p.light ? "#faf8f4" : "#161513";
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = p.light ? "#e2dcd0" : "#292723";
+  ctx.globalAlpha = p.light ? 0.65 : 0.7;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let x = (W * 0.5) % 48; x < W; x += 48) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-  for (let y = (H * 0.5) % 48; y < H; y += 48) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
-  ctx.stroke(); ctx.globalAlpha = 1;
+  for (let x = (W * 0.5) % 44; x < W; x += 44) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (let y = (H * 0.5) % 44; y < H; y += 44) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
 }
 
 const THERMAL_LUT = (() => {
@@ -167,7 +168,7 @@ const P1_DATA = (() => {
 })();
 
 // ============================================================================
-// 18 RESEARCH-GRADE 60FPS ENGINES (PART 1: ENGINES 1..9)
+// 18 INTERACTIVE MATHEMATICAL ENGINES (PART 1: ENGINES 1..9)
 // ============================================================================
 const ENGINES = {};
 
@@ -910,86 +911,457 @@ ENGINES.zeta = {
   }
 };
 
-// --- 7. ELLIPTIC (Exact j-invariant + Integer Lattice + True Frey Curve y^2 = x(x-A)(x+B)!) ---
+// --- 7. ELLIPTIC (Effortless Draggable P+Q Geometry + E(F_p) Cryptography Grid + Frey Curve!) ---
+const EC_PRIMES = [17, 23, 29, 37, 43, 53, 67, 89, 97];
+function ecMod(x, p) { return ((x % p) + p) % p; }
+function ecPow(base, exp, mod) {
+  let r = 1, b = ecMod(base, mod), e = exp;
+  while (e > 0) { if (e & 1) r = (r * b) % mod; b = (b * b) % mod; e >>= 1; }
+  return r;
+}
+function ecAddMod(P, Q, a, p) {
+  if (!P) return Q;
+  if (!Q) return P;
+  if (P[0] === Q[0] && ecMod(P[1] + Q[1], p) === 0) return null; // Point at infinity O
+  let m;
+  if (P[0] === Q[0] && P[1] === Q[1]) {
+    const den = ecMod(2 * P[1], p);
+    if (den === 0) return null;
+    m = ecMod((3 * P[0] * P[0] + a) * ecPow(den, p - 2, p), p);
+  } else {
+    const den = ecMod(Q[0] - P[0], p);
+    m = ecMod((Q[1] - P[1]) * ecPow(den, p - 2, p), p);
+  }
+  const x3 = ecMod(m * m - P[0] - Q[0], p);
+  const y3 = ecMod(m * (P[0] - x3) - P[1], p);
+  return [x3, y3];
+}
+
 ENGINES.elliptic = {
   presets: () => [
-    { name: "С островком (a = −2.2)", v1: 0.24, v2: 0.65, v3: 0.5, v4: 0.35 },
-    { name: "Длинная орбита (8 шагов)", v1: 0.46, v2: 0.62, v3: 0.8, v4: 1.0 },
-    { name: "Вырожденная (Δ → 0!)", v1: 0.06, v2: 0.87, v3: 0.5, v4: 0.2 }
+    { name: isRuLang() ? "Классика с островком (P + Q)" : "Two branches (P + Q)", v1: 0.24, v2: 0.72, v3: 0.2, v4: 0.0, sub: "bsd_rank" },
+    { name: isRuLang() ? "Касательная: удвоение 2P" : "Tangent doubling (2P)", v1: 0.34, v2: 0.68, v3: 0.2, v4: 0.0, sub: "bsd_rank" },
+    { name: isRuLang() ? "Криптография E(𝔽_p) (TLS)" : "Cryptography E(𝔽_p)", v1: 0.38, v2: 0.32, v3: 0.5, v4: 0.2, sub: "ec_modp" }
   ],
-  fmt1: (v) => `a = ${(-3.2 + v * 4.2).toFixed(2)}`,
-  fmt2: (v) => `b = ${(-2.2 + v * 4.8).toFixed(2)}`,
-  fmt3: (v) => v > 0.4 ? "Решётка Z²: ВКЛ" : "Решётка Z²: ВЫКЛ",
-  fmt4: (v) => `Сложений: ${Math.round(1 + v * 7)}`,
+  fmt1: (v, d, st) => st?.mode === "ec_modp" ? `p = ${EC_PRIMES[Math.min(EC_PRIMES.length - 1, Math.floor(v * EC_PRIMES.length))]}` : `a = ${(-3.0 + v * 4.2).toFixed(2)}`,
+  fmt2: (v, d, st) => st?.mode === "ec_modp" ? `k = ${Math.max(1, Math.round(1 + v * 15))}` : `b = ${(-1.6 + v * 4.2).toFixed(2)}`,
+  fmt3: (v) => v > 0.45 ? (isRuLang() ? "Решётка ℤ²: ВКЛ" : "Lattice ℤ²: ON") : (isRuLang() ? "Решётка ℤ²: ВЫКЛ" : "Lattice ℤ²: OFF"),
+  fmt4: (v) => isRuLang() ? `Шагов (+Q): ${Math.round(1 + v * 5)}` : `Steps (+Q): ${Math.round(1 + v * 5)}`,
   init(d, sub) {
     const raw = sub || d.v || "bsd_rank";
-    return { mode: raw === "fermat_frey" ? "fermat_frey" : "bsd_rank", px: -1.1, qx: 0.45, chain: 2 };
+    const mode = ["bsd_rank", "ec_modp", "fermat_frey"].includes(raw) ? raw : "bsd_rank";
+    return { mode, px: -1.35, pySign: 1, qx: 0.25, qySign: 1, drag: null, chain: 1, gIdx: 1, kExtra: 0, doubleHint: false };
   },
-  action(d, st) { st.chain = (st.chain % 8) + 1; },
-  draw(ctx, W, H, d, st, p, now, v1, v2, PTR, dt, v3 = 0.5, v4 = 0.3) {
+  action(d, st) {
+    if (st.mode === "ec_modp") { st.kExtra = (st.kExtra + 1) % 24; }
+    else if (st.mode === "fermat_frey") { st.chain = (st.chain % 3) + 1; }
+    else { st.chain = (st.chain % 5) + 1; }
+  },
+  draw(ctx, W, H, d, st, p, now, v1, v2, PTR, dt, v3 = 0.25, v4 = 0) {
     drawBackdrop(ctx, W, H, p);
-    const cx = W * 0.5, cy = H * 0.52, sc = Math.min(W, H) * 0.125;
-    const sx = x => cx + x * sc, sy = y => cy - y * sc;
+    const ru = isRuLang();
+
+    // ---- MODE B: FINITE-FIELD CRYPTOGRAPHY E(F_p) ----
+    if (st.mode === "ec_modp") {
+      const prime = EC_PRIMES[Math.min(EC_PRIMES.length - 1, Math.floor(v1 * EC_PRIMES.length))];
+      const a = 2, b = 3; // Non-singular for all primes in EC_PRIMES (4*8+27*9=275=5^2*11)
+      const pts = [];
+      for (let x = 0; x < prime; x++) {
+        const rhs = ecMod(x * x * x + a * x + b, prime);
+        for (let y = 0; y < prime; y++) if (ecMod(y * y, prime) === rhs) pts.push([x, y]);
+      }
+      const padL = 54, padT = 104, padB = 54;
+      const side = Math.min(W * 0.56, H - padT - padB);
+      const gx = x => padL + ((x + 0.5) / prime) * side;
+      const gy = y => padT + side - ((y + 0.5) / prime) * side;
+
+      // Click any curve point to pick new generator G!
+      if (PTR.clicked && pts.length) {
+        let bestI = -1, bestD = 26;
+        pts.forEach(([x, y], i) => {
+          const dist = Math.hypot(gx(x) - PTR.x * W, gy(y) - PTR.y * H);
+          if (dist < bestD) { bestD = dist; bestI = i; }
+        });
+        if (bestI >= 0) { st.gIdx = bestI; st.kExtra = 0; }
+      }
+
+      // Draw crisp p x p torus frame & reflection axis y = p/2
+      ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+      ctx.fillRect(padL, padT, side, side); ctx.strokeRect(padL, padT, side, side);
+      const midY = padT + side * 0.5;
+      ctx.save(); ctx.strokeStyle = p.muted; ctx.globalAlpha = 0.4; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(padL + side, midY); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = p.muted; ctx.font = "10px 'IBM Plex Mono', monospace";
+      ctx.fillText("0", padL - 12, padT + side + 4);
+      ctx.fillText(`p−1=${prime - 1}`, padL + side - 36, padT + side + 15);
+      ctx.fillText(`y=p/2`, padL + 6, midY - 4);
+
+      // Compute orbit G, 2G, ..., kG
+      const G = pts[st.gIdx % Math.max(1, pts.length)] || [0, 0];
+      const targetK = Math.max(1, Math.round(1 + v2 * 15) + st.kExtra);
+      const orbit = [G];
+      let cur = G;
+      for (let step = 1; step < targetK; step++) {
+        cur = ecAddMod(cur, G, a, prime);
+        if (!cur) break;
+        orbit.push(cur);
+      }
+
+      // All curve points in F_p
+      const rDot = prime > 60 ? 2.4 : (prime > 35 ? 3.2 : 4.2);
+      pts.forEach(([x, y]) => {
+        ctx.fillStyle = p.primary; ctx.globalAlpha = 0.34;
+        ctx.beginPath(); ctx.arc(gx(x), gy(y), rDot, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Draw jumps G -> 2G -> ... -> kG
+      for (let i = 0; i < orbit.length - 1; i++) {
+        const [x1, y1] = orbit[i], [x2, y2] = orbit[i + 1];
+        const frac = (i + 1) / Math.max(1, orbit.length - 1);
+        ctx.strokeStyle = i === orbit.length - 2 ? p.error : p.warning;
+        ctx.globalAlpha = 0.22 + frac * 0.72;
+        ctx.lineWidth = i === orbit.length - 2 ? 2.1 : 1.2;
+        ctx.beginPath(); ctx.moveTo(gx(x1), gy(y1)); ctx.lineTo(gx(x2), gy(y2)); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      orbit.forEach(([x, y], i) => {
+        if (i === 0 || i === orbit.length - 1) return;
+        ctx.fillStyle = p.warning; ctx.beginPath(); ctx.arc(gx(x), gy(y), rDot + 1.1, 0, Math.PI * 2); ctx.fill();
+      });
+      // Generator G and Target Q = kG
+      ctx.fillStyle = p.success; ctx.beginPath(); ctx.arc(gx(G[0]), gy(G[1]), rDot + 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = p.card; ctx.lineWidth = 2; ctx.stroke();
+      pill(ctx, W, H, gx(G[0]), gy(G[1]) - 18, `G(${G[0]},${G[1]})`, p.success, p);
+
+      const Q = orbit[orbit.length - 1];
+      if (orbit.length > 1) {
+        ctx.fillStyle = p.error; ctx.beginPath(); ctx.arc(gx(Q[0]), gy(Q[1]), rDot + 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = p.card; ctx.lineWidth = 2; ctx.stroke();
+        pill(ctx, W, H, gx(Q[0]), gy(Q[1]) + 18, `${orbit.length}·G = (${Q[0]},${Q[1]})`, p.error, p);
+      }
+
+      // Right Editorial Cryptography Panel
+      const rx = padL + side + 26, rw = Math.max(180, W - rx - 22), ry = padT;
+      ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(rx, ry, rw, side, 6); else ctx.rect(rx, ry, rw, side); ctx.fill(); ctx.stroke();
+      const tx = rx + 14;
+      let ty = ry + 26;
+      ctx.fillStyle = p.fg; ctx.font = "600 13px 'Inter', system-ui, sans-serif";
+      ctx.fillText(ru ? "Кривая над конечным полем" : "Elliptic curve over 𝔽_p", tx, ty); ty += 22;
+      ctx.fillStyle = p.primary; ctx.font = "600 12px 'IBM Plex Mono', monospace";
+      ctx.fillText(`y² ≡ x³ + ${a}x + ${b} (mod ${prime})`, tx, ty); ty += 24;
+      ctx.fillStyle = p.muted; ctx.font = "11.5px 'IBM Plex Mono', monospace";
+      ctx.fillText(`${ru ? "Точек #E(𝔽_p)" : "Order #E(𝔽_p)"}: ${pts.length + 1} (+ O)`, tx, ty); ty += 19;
+      ctx.fillText(`${ru ? "Граница Хассе" : "Hasse bound"}: ${prime + 1} ± ${(2 * Math.sqrt(prime)).toFixed(1)}`, tx, ty); ty += 26;
+
+      ctx.strokeStyle = p.border; ctx.beginPath(); ctx.moveTo(tx, ty - 12); ctx.lineTo(rx + rw - 14, ty - 12); ctx.stroke();
+      ctx.fillStyle = p.success; ctx.fillText(`${ru ? "Генератор G" : "Generator G"}: (${G[0]}, ${G[1]})`, tx, ty + 4); ty += 22;
+      ctx.fillStyle = p.warning; ctx.fillText(`${ru ? "Секрет (шаги) k" : "Secret scalar k"}: ${orbit.length}`, tx, ty + 4); ty += 22;
+      ctx.fillStyle = p.error; ctx.fillText(`${ru ? "Открытый ключ Q" : "Public key Q=kG"}: (${Q[0]}, ${Q[1]})`, tx, ty + 4); ty += 30;
+
+      ctx.fillStyle = p.muted; ctx.font = "11.5px 'Inter', system-ui, sans-serif";
+      const lines = ru
+        ? ["Прыжки k·G хаотичны по полю mod p.", "Вычислить k·G легко (O(log k) шагов),", "но восстановить k по Q — задача", "дискретного логарифма (TLS, Bitcoin).", "Кликните любую точку сетки для G."]
+        : ["Scalar jumps k·G scatter across 𝔽_p.", "Computing k·G takes O(log k) steps,", "while recovering k from Q is the", "ECDLP problem (TLS, Bitcoin, Passkeys).", "Click any grid dot to change G."];
+      lines.forEach(ln => { ctx.fillText(ln, tx, ty); ty += 17; });
+
+      return `E(𝔽_${prime}): #E=${pts.length + 1} · ${orbit.length}·G = (${Q[0]}, ${Q[1]})`;
+    }
+
+    // ---- REAL PLANE SETUP FOR P+Q AND FREY CURVE ----
     const isFrey = st.mode === "fermat_frey";
-    const a = -3.2 + v1 * 4.2, b = -2.2 + v2 * 4.8;
-    const A = 0.6 + v1 * 1.9, B = 0.6 + v2 * 1.9;
+    const plotL = 22, plotT = 84, plotB = H - 46;
+    const panelW = Math.min(258, Math.max(205, W * 0.27));
+    const plotR = W - panelW - 24;
+    const plotW = Math.max(260, plotR - plotL), plotH = Math.max(200, plotB - plotT);
+    const cx = plotL + plotW * 0.48, cy = plotT + plotH * 0.52;
+    const sc = Math.min(plotW / 7.2, plotH / 5.4);
+    const sx = x => cx + x * sc, sy = y => cy - y * sc;
+
+    const a = -3.0 + v1 * 4.2, b = -1.6 + v2 * 4.2;
+    const A = 0.7 + v1 * 1.6, B = 0.7 + v2 * 1.6;
     const f = x => isFrey ? (x * (x - A) * (x + B)) : (x * x * x + a * x + b);
     const df = x => isFrey ? (3 * x * x + 2 * (B - A) * x - A * B) : (3 * x * x + a);
 
-    if (v3 > 0.4) {
+    // Clip plotting region cleanly so extended lines never bleed over the right card or HUD!
+    ctx.save();
+    ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(plotL, plotT, plotW, plotH, 6); else ctx.rect(plotL, plotT, plotW, plotH);
+    ctx.fill(); ctx.stroke();
+    ctx.clip();
+
+    // Clean coordinate axes & integer ticks
+    ctx.strokeStyle = p.border; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(plotL, cy); ctx.lineTo(plotR, cy); ctx.moveTo(cx, plotT); ctx.lineTo(cx, plotB); ctx.stroke();
+    ctx.fillStyle = p.muted; ctx.font = "10px 'IBM Plex Mono', monospace";
+    for (let g = -3; g <= 3; g++) {
+      if (g === 0) continue;
+      ctx.fillText(String(g), sx(g) - 4, cy + 13);
+      ctx.fillText(String(g), cx + 5, sy(g) + 3);
+    }
+    ctx.fillText("x", plotR - 14, cy - 6);
+    ctx.fillText("y", cx + 6, plotT + 14);
+
+    if (v3 > 0.45) {
       ctx.fillStyle = p.muted; ctx.globalAlpha = 0.35;
       for (let gx = -4; gx <= 4; gx++) for (let gy = -3; gy <= 3; gy++) {
-        ctx.beginPath(); ctx.arc(sx(gx), sy(gy), 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx(gx), sy(gy), 2.1, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
     }
-    if (PTR.clicked) { const mx = (PTR.x * W - cx) / sc; if (f(mx) > 0.01) st.px = mx; }
 
+    // Draw smooth elliptic curve with closed roots right onto y = 0 (zero broken oval seams!)
+    const xMin = (plotL - cx) / sc - 0.15, xMax = (plotR - cx) / sc + 0.15;
+    const NSEG = 480;
     glowStroke(ctx, () => {
       for (const sgn of [1, -1]) {
-        let pen = false;
-        for (let i = 0; i <= 380; i++) {
-          const x = -4.2 + (i / 380) * 8.4, val = f(x);
-          if (val >= 0) { const y = sgn * Math.sqrt(val); if (!pen) { ctx.moveTo(sx(x), sy(y)); pen = true; } else ctx.lineTo(sx(x), sy(y)); }
-          else pen = false;
+        let pen = false, prevX = xMin, prevV = f(xMin);
+        for (let i = 0; i <= NSEG; i++) {
+          const x = xMin + (i / NSEG) * (xMax - xMin), val = f(x);
+          if (val >= 0) {
+            if (!pen && i > 0 && prevV < 0) {
+              const rx = prevX + (x - prevX) * (-prevV / (val - prevV));
+              ctx.moveTo(sx(rx), sy(0)); pen = true;
+            }
+            const y = sgn * Math.sqrt(val);
+            if (!pen) { ctx.moveTo(sx(x), sy(y)); pen = true; } else ctx.lineTo(sx(x), sy(y));
+          } else {
+            if (pen && prevV >= 0) {
+              const rx = prevX + (x - prevX) * (prevV / (prevV - val));
+              ctx.lineTo(sx(rx), sy(0));
+            }
+            pen = false;
+          }
+          prevX = x; prevV = val;
         }
       }
-    }, isFrey ? p.c5 : p.primary, 2.5, 0.2);
+    }, isFrey ? p.c5 : p.primary, 2.5, 0.18);
 
+    // ---- MODE C: FREY CURVE (FERMAT'S LAST THEOREM) ----
     if (isFrey) {
       [[-B, "−bⁿ"], [0, "0"], [A, "aⁿ"]].forEach(([rx, lb]) => {
-        ctx.fillStyle = p.warning; ctx.beginPath(); ctx.arc(sx(rx), sy(0), 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = p.warning; ctx.beginPath(); ctx.arc(sx(rx), sy(0), 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = p.card; ctx.lineWidth = 2; ctx.stroke();
         pill(ctx, W, H, sx(rx), sy(0) + 22, lb, p.warning, p);
       });
-      pill(ctx, W, H, W * 0.5, H * 0.14, `Кривая Фрея y² = x(x−aⁿ)(x+bⁿ): немодулярна ⇒ решений Ферма нет!`, p.c5, p);
+      ctx.restore();
+      // Right proof ledger
+      const rx = plotR + 14, ry = plotT;
+      ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(rx, ry, panelW, plotH, 6); else ctx.rect(rx, ry, panelW, plotH); ctx.fill(); ctx.stroke();
+      let ty = ry + 26;
+      ctx.fillStyle = p.fg; ctx.font = "600 13px 'Inter', system-ui, sans-serif";
+      ctx.fillText(ru ? "Кривая Фрея (ВТФ)" : "Frey Curve (FLT)", rx + 14, ty); ty += 22;
+      ctx.fillStyle = p.c5; ctx.font = "600 11.5px 'IBM Plex Mono', monospace";
+      ctx.fillText("y² = x(x − aⁿ)(x + bⁿ)", rx + 14, ty); ty += 26;
+      const stepsTxt = ru ? [
+        "1. Допустим aⁿ + bⁿ = cⁿ.",
+        "2. Строим кривую Фрея с 3 корнями.",
+        "3. Рибет: её уровень падает до N = 2.",
+        "4. Уайлс: она обязана быть модулярной.",
+        "5. Но пространство S₂(Γ₀(2)) пусто!",
+        "⇒ Противоречие: решений нет."
+      ] : [
+        "1. Suppose aⁿ + bⁿ = cⁿ.",
+        "2. Build Frey curve from (aⁿ, bⁿ).",
+        "3. Ribet: level lowers down to N = 2.",
+        "4. Wiles: curve must be modular.",
+        "5. Yet cusp space S₂(Γ₀(2)) = {0}!",
+        "⇒ Contradiction: no solutions."
+      ];
+      ctx.font = "11.5px 'Inter', system-ui, sans-serif";
+      stepsTxt.forEach((ln, idx) => {
+        ctx.fillStyle = idx === stepsTxt.length - 1 ? p.success : p.muted;
+        ctx.fillText(ln, rx + 14, ty); ty += 22;
+      });
       const discF = 16 * (A * B * (A + B)) ** 2;
-      return `Кривая Фрея · Δ = 16(aⁿbⁿcⁿ)² ≈ ${discF.toFixed(1)} (проверено в Lean 4 ✓)`;
+      return `Кривая Фрея · Δ = 16(aⁿbⁿcⁿ)² ≈ ${discF.toFixed(1)}`;
     }
 
-    const steps = Math.max(st.chain, Math.round(1 + v4 * 7));
-    let x1 = st.px; if (f(x1) < 0.02) { for (let t = -2.5; t < 3; t += 0.05) if (f(t) > 0.15) { x1 = t; break; } }
-    let x2 = st.qx; if (f(x2) < 0.02 || Math.abs(x2 - x1) < 0.25) { for (let t = x1 + 0.6; t < 3.2; t += 0.05) if (f(t) > 0.15) { x2 = t; break; } }
-    let curX = x1, curY = Math.sqrt(Math.max(0, f(x1))), y2 = Math.sqrt(Math.max(0, f(x2)));
-    const cols = [p.c2, p.c3, p.c5, p.c4, p.c6, p.primary];
-    let lastPt = null;
-    for (let step = 0; step < steps; step++) {
-      const m = Math.abs(curX - x2) > 0.04 ? (curY - y2) / (curX - x2) : df(curX) / (2 * Math.max(0.05, curY));
-      const x3 = m * m - curX - x2, y3n = curY + m * (x3 - curX), y3 = -y3n;
-      if (!Number.isFinite(x3) || Math.abs(x3) > 4.5) break;
-      ctx.strokeStyle = cols[step % cols.length]; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(sx(curX), sy(curY)); ctx.lineTo(sx(x3), sy(y3n)); ctx.stroke();
-      ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(sx(x3), sy(y3n)); ctx.lineTo(sx(x3), sy(y3)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalAlpha = 1; ctx.fillStyle = cols[step % cols.length]; ctx.beginPath(); ctx.arc(sx(x3), sy(y3), 5.5, 0, Math.PI * 2); ctx.fill();
-      curX = x3; curY = y3; lastPt = [sx(x3), sy(y3), step + 1];
+    // ---- MODE A: EFFORTLESS DRAGGABLE P + Q GEOMETRY ----
+    const snapToCurve = (mx, my) => {
+      let bestX = st.px, bestSgn = 1, bestDist = 1e9;
+      for (let i = 0; i <= 300; i++) {
+        const tx = Math.max(-3.1, xMin + 0.1) + (i / 300) * (Math.min(3.1, xMax - 0.1) - Math.max(-3.1, xMin + 0.1));
+        const val = f(tx);
+        if (val < 0) continue;
+        const ry = Math.sqrt(val);
+        for (const sgn of [1, -1]) {
+          const dd = Math.hypot(tx - mx, sgn * ry - my);
+          if (dd < bestDist) { bestDist = dd; bestX = tx; bestSgn = sgn; }
+        }
+      }
+      return [bestX, bestSgn];
+    };
+
+    // Ensure P and Q stay valid if user changes curve sliders (a, b)!
+    if (f(st.px) < 0.005) { const [nx, ns] = snapToCurve(st.px, st.pySign * 0.8); st.px = nx; st.pySign = ns; }
+    if (f(st.qx) < 0.005) { const [nx, ns] = snapToCurve(st.qx, st.qySign * 0.8); st.qx = nx; st.qySign = ns; }
+
+    let xP = st.px, yP = st.pySign * Math.sqrt(Math.max(0, f(xP)));
+    let xQ = st.qx, yQ = st.qySign * Math.sqrt(Math.max(0, f(xQ)));
+
+    // Magnetic pointer interaction (hover + drag either P or Q effortlessly!)
+    const ptrX = PTR.x * W, ptrY = PTR.y * H;
+    const inPlot = ptrX >= plotL && ptrX <= plotR && ptrY >= plotT && ptrY <= plotB;
+    const dP = Math.hypot(sx(xP) - ptrX, sy(yP) - ptrY);
+    const dQ = Math.hypot(sx(xQ) - ptrX, sy(yQ) - ptrY);
+    if (!PTR.down) st.drag = null;
+    if (PTR.clicked && inPlot) {
+      if (dP < 34 && dP <= dQ) st.drag = "P";
+      else if (dQ < 34) st.drag = "Q";
+      else st.drag = dP <= dQ ? "P" : "Q";
     }
-    [[x1, Math.sqrt(Math.max(0, f(x1))), "P", p.warning], [x2, y2, "Q", p.success]].forEach(([x, y, lb, col]) => {
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(sx(x), sy(y), 7, 0, Math.PI * 2); ctx.fill();
-      pill(ctx, W, H, sx(x), sy(y) - 20, lb, col, p);
+    if (PTR.down && st.drag && inPlot) {
+      const mx = (ptrX - cx) / sc, my = (cy - ptrY) / sc;
+      const [nx, ns] = snapToCurve(mx, my);
+      if (st.drag === "P") { st.px = nx; st.pySign = ns; xP = nx; yP = ns * Math.sqrt(Math.max(0, f(nx))); }
+      else { st.qx = nx; st.qySign = ns; xQ = nx; yQ = ns * Math.sqrt(Math.max(0, f(nx))); }
+    }
+
+    // Group law steps (default = 1 crystal-clear step; optional multi-step via Action or v4!)
+    const totalSteps = Math.max(st.chain, Math.round(1 + v4 * 5));
+    let curX = xP, curY = yP;
+    let lastRes = null, isTangent = false, lastSlope = 0, outOfView = false;
+
+    for (let step = 0; step < totalSteps; step++) {
+      const isLast = step === totalSteps - 1;
+      const samePt = Math.hypot(curX - xQ, curY - yQ) < 0.08;
+      if (step === 0 && samePt) isTangent = true;
+      // Check vertical line P = -Q -> point at infinity O
+      if (!samePt && Math.abs(curX - xQ) < 0.03) {
+        if (isLast) {
+          ctx.strokeStyle = p.error; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(sx(curX), plotT); ctx.lineTo(sx(curX), plotB); ctx.stroke(); ctx.setLineDash([]);
+          pill(ctx, W, H, sx(curX), plotT + 26, "P + (−P) = O (∞)", p.error, p);
+        }
+        break;
+      }
+      const m = samePt ? (df(curX) / (2 * (Math.abs(curY) < 0.04 ? 0.04 : curY))) : ((yQ - curY) / (xQ - curX));
+      const x3 = m * m - curX - xQ;
+      const y3neg = curY + m * (x3 - curX);
+      const y3 = -y3neg;
+      lastSlope = m;
+      if (!Number.isFinite(x3) || Math.abs(x3) > 12) { outOfView = true; break; }
+
+      ctx.save();
+      ctx.globalAlpha = isLast ? 1 : 0.24;
+      // 1) Full extended secant / tangent line across plot box
+      const lx0 = xMin - 0.5, lx1 = xMax + 0.5;
+      ctx.strokeStyle = isLast ? (p.light ? "#181715" : "#e5e1d8") : p.muted;
+      ctx.lineWidth = isLast ? 1.8 : 1.1;
+      ctx.beginPath();
+      ctx.moveTo(sx(lx0), sy(curY + m * (lx0 - curX)));
+      ctx.lineTo(sx(lx1), sy(curY + m * (lx1 - curX)));
+      ctx.stroke();
+
+      // 2) Hollow circle at 3rd intersection R = -(P+Q)
+      if (sx(x3) >= plotL - 8 && sx(x3) <= plotR + 8 && sy(y3neg) >= plotT - 8 && sy(y3neg) <= plotB + 8) {
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.error; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(sx(x3), sy(y3neg), isLast ? 5.5 : 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // 3) Vertical reflection dashed line + arrowhead from R across y=0 to P+Q!
+        ctx.strokeStyle = p.error; ctx.lineWidth = isLast ? 1.9 : 1.1;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath(); ctx.moveTo(sx(x3), sy(y3neg)); ctx.lineTo(sx(x3), sy(y3)); ctx.stroke();
+        ctx.setLineDash([]);
+        if (isLast && Math.abs(sy(y3) - sy(y3neg)) > 18) {
+          const dir = sy(y3) > sy(y3neg) ? 1 : -1;
+          const ay = sy(y3) - dir * 10;
+          ctx.fillStyle = p.error;
+          ctx.beginPath(); ctx.moveTo(sx(x3), sy(y3) - dir * 6); ctx.lineTo(sx(x3) - 4.5, ay - dir * 5); ctx.lineTo(sx(x3) + 4.5, ay - dir * 5); ctx.closePath(); ctx.fill();
+        }
+        // Highlighted result point P + kQ
+        ctx.fillStyle = p.error;
+        ctx.beginPath(); ctx.arc(sx(x3), sy(y3), isLast ? 7 : 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = p.card; ctx.lineWidth = 2; ctx.stroke();
+        if (isLast) {
+          ctx.fillStyle = p.error; ctx.font = "600 11px 'IBM Plex Mono', monospace";
+          ctx.fillText("R", sx(x3) + 9, sy(y3neg) + 4);
+        }
+      } else if (isLast) {
+        outOfView = true;
+      }
+      ctx.restore();
+      curX = x3; curY = y3; lastRes = [x3, y3, step + 1];
+    }
+
+    // Draw draggable handles P (amber) and Q (emerald) with crisp hover/drag affordance!
+    const drawHandle = (x, y, label, col, active) => {
+      const px = sx(x), py = sy(y);
+      if (active) {
+        ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = p.card; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 10.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+      ctx.fillText(label, px, py + 3.6); ctx.textAlign = "left";
+    };
+    drawHandle(xP, yP, "P", p.warning, st.drag === "P" || (!st.drag && dP < 26));
+    drawHandle(xQ, yQ, "Q", p.success, st.drag === "Q" || (!st.drag && dQ < 26));
+
+    // Crisp floating label for P+Q inside plot
+    if (lastRes && !outOfView) {
+      const resLbl = isTangent && lastRes[2] === 1 ? "2P" : (lastRes[2] === 1 ? "P + Q" : `P + ${lastRes[2]}Q`);
+      pill(ctx, W, H, sx(lastRes[0]), sy(lastRes[1]) + (lastRes[1] >= 0 ? -22 : 22), resLbl, p.error, p);
+    }
+    ctx.restore(); // end plot clip
+
+    // ---- RIGHT SWISS EDITORIAL CONSTRUCTION LEDGER ----
+    const rx = plotR + 14, ry = plotT;
+    ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(rx, ry, panelW, plotH, 6); else ctx.rect(rx, ry, panelW, plotH); ctx.fill(); ctx.stroke();
+
+    const tx = rx + 14; let ty = ry + 24;
+    ctx.fillStyle = p.fg; ctx.font = "600 12.5px 'Inter', system-ui, sans-serif";
+    ctx.fillText(ru ? "Как складываются точки" : "Group law in 3 steps", tx, ty); ty += 20;
+    ctx.fillStyle = p.primary; ctx.font = "500 11.5px 'IBM Plex Mono', monospace";
+    const sA = a >= 0 ? `+ ${a.toFixed(1)}x` : `− ${Math.abs(a).toFixed(1)}x`;
+    const sB = b >= 0 ? `+ ${b.toFixed(1)}` : `− ${Math.abs(b).toFixed(1)}`;
+    ctx.fillText(`y² = x³ ${sA} ${sB}`, tx, ty); ty += 22;
+
+    const stepsList = ru ? [
+      [p.fg, isTangent ? "1. Касательная в точке P" : "1. Прямая через P и Q"],
+      [p.error, "2. 3-е пересечение R = −(P+Q)"],
+      [p.error, "3. Отражение по оси X → сумма"]
+    ] : [
+      [p.fg, isTangent ? "1. Tangent line at P (2P)" : "1. Line through P and Q"],
+      [p.error, "2. 3rd intersection R"],
+      [p.error, "3. Mirror across X → sum"]
+    ];
+    ctx.font = "11.5px 'Inter', system-ui, sans-serif";
+    stepsList.forEach(([col, txt]) => {
+      ctx.fillStyle = col; ctx.fillText(txt, tx, ty); ty += 18;
     });
-    if (lastPt) pill(ctx, W, H, lastPt[0], lastPt[1] + 20, `P + ${lastPt[2]}Q`, p.c2, p);
+
+    ty += 8;
+    ctx.strokeStyle = p.border; ctx.beginPath(); ctx.moveTo(tx, ty - 6); ctx.lineTo(rx + panelW - 14, ty - 6); ctx.stroke();
+    ty += 12;
+    ctx.font = "500 11px 'IBM Plex Mono', monospace";
+    ctx.fillStyle = p.warning; ctx.fillText(`P = (${xP.toFixed(2)}, ${yP.toFixed(2)})`, tx, ty); ty += 18;
+    ctx.fillStyle = p.success; ctx.fillText(`Q = (${xQ.toFixed(2)}, ${yQ.toFixed(2)})`, tx, ty); ty += 18;
+    if (lastRes) {
+      const rName = isTangent && lastRes[2] === 1 ? "2P" : (lastRes[2] === 1 ? "P+Q" : `P+${lastRes[2]}Q`);
+      ctx.fillStyle = p.error;
+      ctx.fillText(`${rName} = (${lastRes[0].toFixed(2)}, ${lastRes[1].toFixed(2)})`, tx, ty); ty += 20;
+    } else {
+      ctx.fillStyle = p.muted; ctx.fillText(ru ? "Сумма = O (∞)" : "Sum = O (∞)", tx, ty); ty += 20;
+    }
+
     const disc = -16 * (4 * a * a * a + 27 * b * b);
     const jInv = Math.abs(disc) > 1e-4 ? (-1728 * Math.pow(4 * a, 3) / disc) : Infinity;
-    return `Δ = ${disc.toFixed(1)} · j(E) = ${fmtK(jInv)} · шагов группы: ${steps}`;
+    ctx.fillStyle = p.muted; ctx.font = "10.5px 'IBM Plex Mono', monospace";
+    ctx.fillText(`Δ = ${disc.toFixed(1)}`, tx, ty); ty += 16;
+    ctx.fillText(`j(E) = ${fmtK(jInv)}`, tx, ty); ty += 22;
+
+    ctx.fillStyle = p.muted; ctx.font = "11px 'Inter', system-ui, sans-serif";
+    ctx.fillText(ru ? "Тяните кружки P и Q мышкой" : "Drag handles P & Q directly", tx, Math.min(ry + plotH - 28, ty));
+    ctx.fillText(ru ? "прямо вдоль ветвей кривой." : "along either branch of E.", tx, Math.min(ry + plotH - 12, ty + 15));
+
+    return `Δ = ${disc.toFixed(1)} · j(E) = ${fmtK(jInv)} · ${lastRes ? `(${lastRes[0].toFixed(2)}, ${lastRes[1].toFixed(2)})` : "O"}`;
   }
 };
 
@@ -1027,7 +1399,7 @@ ENGINES.tensor = {
       const cConst = 0.4 + v3 * 0.9;
       const pulse = st.pulseT > 0 ? Math.max(0, 1 - (now - st.pulseT) / 1400) : 0;
       const wavePhase = ((now * 0.0012) % 1);
-      const lx = 24, ly = 104, lw = Math.round(W * 0.44), lh = H - 156;
+      const lx = 24, ly = 104, lw = Math.round(W * 0.44), lh = H - 182;
       const midY = ly + lh * 0.5;
 
       // Top circuit box: VP (Determinant det(M) - compact polynomial layered circuit)
@@ -1137,57 +1509,152 @@ ENGINES.tensor = {
       return `r=${petals} · B_r^k`;
     }
 
-    // CLEAR LABELED 3D MATRIX MULTIPLICATION TENSOR CUBE + RANK-1 SLICE PLANES!
-    const cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
-    const proj = ([x, y, z]) => {
-      const x1 = x * cy - z * sy, z1 = x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp + 4.4;
-      const f = (Math.min(W * 0.48, H) * 0.92) / z2; return [W * 0.26 + x1 * f, H * 0.54 - y2 * f, z2];
-    };
-    const cv8 = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(proj);
-    const ce12 = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-    // Draw 3D wireframe cube + axis labels A, B, C
-    ctx.strokeStyle = p.border; ctx.lineWidth = 1.4; ctx.beginPath();
-    ce12.forEach(([a, b]) => { ctx.moveTo(cv8[a][0], cv8[a][1]); ctx.lineTo(cv8[b][0], cv8[b][1]); });
-    ctx.stroke();
-    // Highlight rank-1 decomposition slices inside cube according to st.stage (0: Naive, 1: Strassen, 2: omega=9/4)!
-    const nSlices = st.stage === 0 ? 4 : (st.stage === 1 ? 3 : 2);
-    const sCols = [p.c4, p.c3, p.c2];
-    const activeCol = sCols[st.stage];
-    for (let s = 0; s < nSlices; s++) {
-      const zVal = -0.75 + (s / Math.max(1, nSlices - 1)) * 1.5;
-      const quad = [[-0.95,-0.95,zVal],[0.95,-0.95,zVal],[0.95,0.95,zVal],[-0.95,0.95,zVal]].map(proj);
-      ctx.fillStyle = activeCol; ctx.globalAlpha = 0.16;
-      ctx.beginPath(); quad.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)); ctx.closePath(); ctx.fill();
-      ctx.globalAlpha = 0.85; ctx.strokeStyle = activeCol; ctx.lineWidth = 1.5; ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    // Axis labels
-    [[proj([1.28,-1,-1]), "A (строки)", "A (rows)", p.c1], [proj([-1,1.28,-1]), "B (столбцы)", "B (cols)", p.c2], [proj([-1,-1,1.32]), "C (выход)", "C (out)", p.c3]].forEach(([pt, lr, le, col]) => {
-      ctx.fillStyle = col; ctx.font = "bold 11px ui-monospace, monospace"; ctx.fillText(ru ? lr : le, pt[0] - 18, pt[1]);
-    });
-    const stgLbl = ru
-      ? ["Наивный куб (N³ · 8 умножений для 2×2)", "Штрассен (N^2.81 · 7 слоёв для 2×2)", "Предел OpenAI (ω = 9/4 = 2.25)"][st.stage]
-      : ["Naive cube (N³ · 8 mults for 2×2)", "Strassen (N^2.81 · 7 slices for 2×2)", "OpenAI limit (ω = 9/4 = 2.25)"][st.stage];
-    pill(ctx, W, H, W * 0.26, H * 0.88, stgLbl, activeCol, p);
+    // INTERACTIVE 2x2 MATRIX CONTRACTION LAB (Naive 8 mults vs Strassen 7 products M1..M7 vs omega=9/4!)
+    const lx = 22, ly = 96, lw = Math.max(290, W * 0.46), lh = H - 144;
+    ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(lx, ly, lw, lh, 6); else ctx.rect(lx, ly, lw, lh); ctx.fill(); ctx.stroke();
 
-    const N = Math.round(Math.pow(2, 6 + v1 * 11)), rx = W * 0.52, rw = W * 0.44, ry = 108;
+    const modeCols = [p.error, p.warning, p.success];
+    const activeCol = modeCols[st.stage % 3];
+    const isStrassen = st.stage === 1;
+    const isLimit = st.stage === 2;
+
+    // Step definitions: 8 naive products OR 7 Strassen products!
+    const NAIVE = [
+      { lbl: "p₁ = a₁₁·b₁₁", a: [0], b: [0], c: [0] },
+      { lbl: "p₂ = a₁₂·b₂₁", a: [1], b: [2], c: [0] },
+      { lbl: "p₃ = a₁₁·b₁₂", a: [0], b: [1], c: [1] },
+      { lbl: "p₄ = a₁₂·b₂₂", a: [1], b: [3], c: [1] },
+      { lbl: "p₅ = a₂₁·b₁₁", a: [2], b: [0], c: [2] },
+      { lbl: "p₆ = a₂₂·b₂₁", a: [3], b: [2], c: [2] },
+      { lbl: "p₇ = a₂₁·b₁₂", a: [2], b: [1], c: [3] },
+      { lbl: "p₈ = a₂₂·b₂₂", a: [3], b: [3], c: [3] }
+    ];
+    const STRASSEN = [
+      { lbl: "M₁ = (a₁₁+a₂₂)(b₁₁+b₂₂)", a: [0, 3], b: [0, 3], c: [0, 3] },
+      { lbl: "M₂ = (a₂₁+a₂₂)·b₁₁", a: [2, 3], b: [0], c: [2, 3] },
+      { lbl: "M₃ = a₁₁·(b₁₂−b₂₂)", a: [0], b: [1, 3], c: [1, 3] },
+      { lbl: "M₄ = a₂₂·(b₂₁−b₁₁)", a: [3], b: [2, 0], c: [0, 2] },
+      { lbl: "M₅ = (a₁₁+a₁₂)·b₂₂", a: [0, 1], b: [3], c: [0, 1] },
+      { lbl: "M₆ = (a₂₁−a₁₁)(b₁₁+b₁₂)", a: [2, 0], b: [0, 1], c: [3] },
+      { lbl: "M₇ = (a₁₂−a₂₂)(b₂₁+b₂₂)", a: [1, 3], b: [2, 3], c: [0] }
+    ];
+    const steps = isStrassen || isLimit ? STRASSEN : NAIVE;
+    const stepIdx = Math.floor((now * 0.00075 * (0.4 + v4 * 1.4)) + (st.cellLock || 0)) % steps.length;
+    const curStep = steps[stepIdx];
+
+    // Title & step chips inside left card
+    ctx.fillStyle = p.fg; ctx.font = "600 13px 'Inter', system-ui, sans-serif";
+    const mTitle = ru
+      ? ["Наивное умножение 2×2: 8 произведений", "Алгоритм Штрассена: 7 произведений (−12.5%)", "Тензорный предел: сжатие ранга до ω = 9/4"][st.stage]
+      : ["Naive 2×2 multiplication: 8 products", "Strassen trick: 7 bilinear products (−12.5%)", "Tensor rank limit: compression to ω = 9/4"][st.stage];
+    ctx.fillText(mTitle, lx + 14, ly + 26);
+
+    // Draw 3 crisp 2x2 matrices: A × B = C
+    const cellSz = Math.min(44, Math.floor((lw - 84) / 6));
+    const matSz = cellSz * 2;
+    const matY = ly + 62;
+    const gap = Math.max(22, (lw - 28 - matSz * 3) / 2);
+    const ax0 = lx + 14, bx0 = ax0 + matSz + gap, cx0 = bx0 + matSz + gap;
+    const aLbl = ["a₁₁", "a₁₂", "a₂₁", "a₂₂"], bLbl = ["b₁₁", "b₁₂", "b₂₁", "b₂₂"], cLbl = ["c₁₁", "c₁₂", "c₂₁", "c₂₂"];
+
+    // Allow clicking any cell of C to jump directly to a product contributing to it!
+    if (PTR.clicked) {
+      for (let i = 0; i < 4; i++) {
+        const col = i % 2, row = (i / 2) | 0;
+        const rxC = cx0 + col * cellSz, ryC = matY + row * cellSz;
+        if (PTR.x * W >= rxC && PTR.x * W <= rxC + cellSz && PTR.y * H >= ryC && PTR.y * H <= ryC + cellSz) {
+          st.stage = (st.stage + 1) % 3;
+        }
+      }
+    }
+
+    const drawMat = (mx, name, labels, hiSet, hiCol) => {
+      ctx.fillStyle = p.muted; ctx.font = "600 11.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+      ctx.fillText(name, mx + matSz * 0.5, matY - 10); ctx.textAlign = "left";
+      for (let i = 0; i < 4; i++) {
+        const col = i % 2, row = (i / 2) | 0;
+        const x = mx + col * cellSz, y = matY + row * cellSz, hi = hiSet.includes(i);
+        ctx.fillStyle = hi ? hiCol : p.bg;
+        ctx.globalAlpha = hi ? (p.light ? 0.2 : 0.3) : 1;
+        ctx.fillRect(x, y, cellSz - 2, cellSz - 2);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = hi ? hiCol : p.border; ctx.lineWidth = hi ? 2 : 1;
+        ctx.strokeRect(x, y, cellSz - 2, cellSz - 2);
+        ctx.fillStyle = hi ? p.fg : p.muted;
+        ctx.font = hi ? "600 12px 'IBM Plex Mono', monospace" : "11px 'IBM Plex Mono', monospace";
+        ctx.textAlign = "center"; ctx.fillText(labels[i], x + cellSz * 0.5 - 1, y + cellSz * 0.5 + 4); ctx.textAlign = "left";
+      }
+    };
+    drawMat(ax0, "A", aLbl, curStep.a, p.c1);
+    drawMat(bx0, "B", bLbl, curStep.b, p.c2);
+    drawMat(cx0, "C = A·B", cLbl, curStep.c, activeCol);
+
+    ctx.fillStyle = p.muted; ctx.font = "600 18px 'Inter', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("×", ax0 + matSz + gap * 0.5, matY + cellSz + 6);
+    ctx.fillText("=", bx0 + matSz + gap * 0.5, matY + cellSz + 6);
+    ctx.textAlign = "left";
+
+    // Connecting curved arcs showing active reuse into C!
+    const arcY = matY + matSz + 18;
+    ctx.strokeStyle = activeCol; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(ax0 + matSz * 0.5, matY + matSz + 4);
+    ctx.quadraticCurveTo(bx0 + matSz * 0.5, arcY + 22, cx0 + matSz * 0.5, matY + matSz + 4);
+    ctx.stroke(); ctx.globalAlpha = 1;
+
+    // Formula callout + progress pills (1..8 or M1..M7)
+    const fy = matY + matSz + 46;
+    ctx.fillStyle = p.bg; ctx.strokeStyle = activeCol; ctx.lineWidth = 1.4;
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(lx + 14, fy, lw - 28, 34, 4); else ctx.rect(lx + 14, fy, lw - 28, 34); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = p.fg; ctx.font = "600 12.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+    ctx.fillText(`${curStep.lbl}  →  ${curStep.c.map(i => cLbl[i]).join(", ")}`, lx + lw * 0.5, fy + 21);
+    ctx.textAlign = "left";
+
+    // Step indicator dots
+    const syDots = fy + 52;
+    const dotW = Math.min(34, (lw - 36) / steps.length - 4);
+    steps.forEach((sObj, i) => {
+      const dx = lx + 14 + i * (dotW + 4), on = i === stepIdx;
+      ctx.fillStyle = on ? activeCol : p.bg;
+      ctx.strokeStyle = on ? activeCol : p.border; ctx.lineWidth = 1.2;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(dx, syDots, dotW, 22, 3); else ctx.rect(dx, syDots, dotW, 22); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = on ? "#fff" : p.muted; ctx.font = "600 10.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+      ctx.fillText(isStrassen || isLimit ? `M${i + 1}` : `p${i + 1}`, dx + dotW * 0.5, syDots + 14.5); ctx.textAlign = "left";
+    });
+
+    // Clear 2-line takeaway at bottom of left card
+    ctx.fillStyle = p.muted; ctx.font = "11.5px 'Inter', system-ui, sans-serif";
+    const noteY = Math.min(ly + lh - 30, syDots + 44);
+    if (isStrassen) {
+      ctx.fillText(ru ? `Одно произведение M₁..M₇ обновляет сразу 2 клетки C.` : `A single product M₁..M₇ feeds two entries of C at once.`, lx + 14, noteY);
+      ctx.fillText(ru ? `7 вместо 8 на каждом уровне рекурсии дают N^(log₂7) ≈ N^2.81.` : `7 vs 8 at every recursion level cuts cost to N^(log₂7) ≈ N^2.81.`, lx + 14, noteY + 16);
+    } else if (isLimit) {
+      ctx.fillText(ru ? `OpenAI оценивает тензорный ранг блоков для больших N:` : `OpenAI bounds block tensor rank for large N × N matrices:`, lx + 14, noteY);
+      ctx.fillText(ru ? `число умножений сжимается вплоть до N^(9/4) = N^2.25.` : `multiplications compress down to N^(9/4) = N^2.25.`, lx + 14, noteY + 16);
+    } else {
+      ctx.fillText(ru ? `Школьное правило: каждая из 4 клеток C требует 2 умножения (всего 8).` : `Schoolbook rule: each of 4 entries in C takes 2 products (8 total).`, lx + 14, noteY);
+      ctx.fillText(ru ? `Кликни по матрице C или кнопку ниже, чтобы включить Штрассена (7)!` : `Click matrix C or the action button to switch to Strassen (7)!`, lx + 14, noteY + 16);
+    }
+
+    const N = Math.round(Math.pow(2, 6 + v1 * 11)), rx = lx + lw + 24, rw = W - rx - 22, ry = 108;
     const bars = [
       { lbl: ru ? "Школьный метод (N³)" : "Standard (N³)", w: 3.0, col: p.c4, hi: st.stage === 0 },
       { lbl: ru ? "Штрассен 1969 (N^2.81)" : "Strassen 1969 (N^2.81)", w: 2.807, col: p.c3, hi: st.stage === 1 },
       { lbl: ru ? "Рекорд 2024 (N^2.371)" : "2024 bound (N^2.371)", w: 2.3713, col: p.c1, hi: false },
-      { lbl: ru ? "OpenAI: точный предел ω = 9/4 (2.25)" : "OpenAI: exact exponent ω = 9/4 (2.25)", w: 2.25, col: p.c2, hi: st.stage === 2 },
-      { lbl: ru ? "Нижний порог N² (недостижим, ω ≥ 9/4)" : "Quadratic N² (ruled out, ω ≥ 9/4)", w: 2.0, col: p.muted, dash: true }
+      { lbl: ru ? "OpenAI: предел ω = 9/4 (2.25)" : "OpenAI: exact ω = 9/4 (2.25)", w: 2.25, col: p.c2, hi: st.stage === 2 },
+      { lbl: ru ? "Нижний порог N² (ω ≥ 9/4)" : "Quadratic N² (ruled out, ω ≥ 9/4)", w: 2.0, col: p.muted, dash: true }
     ];
     const maxL = Math.log10(Math.pow(N, 3)), minL = Math.log10(Math.pow(N, 1.8));
     bars.forEach((b, i) => {
       const y = ry + i * 66, ops = Math.pow(N, b.w), frac = Math.max(0.08, Math.min(1, (Math.log10(ops) - minL) / (maxL - minL)));
-      ctx.font = b.hi ? "bold 12px system-ui, sans-serif" : "12px system-ui, sans-serif";
+      ctx.font = b.hi ? "600 12px 'Inter', system-ui, sans-serif" : "12px 'Inter', system-ui, sans-serif";
       ctx.fillStyle = b.hi ? p.fg : p.muted; ctx.fillText(b.lbl, rx, y);
-      ctx.font = "11px ui-monospace, monospace"; ctx.fillStyle = b.hi ? b.col : (b.dash ? p.error : p.muted);
+      ctx.font = "500 11px 'IBM Plex Mono', monospace"; ctx.fillStyle = b.hi ? b.col : (b.dash ? p.error : p.muted);
       const ot = fmtK(ops); ctx.fillText(ot, rx + rw - ctx.measureText(ot).width, y);
-      ctx.fillStyle = p.border; ctx.globalAlpha = 0.35; ctx.fillRect(rx, y + 8, rw, 18); ctx.globalAlpha = 1;
-      if (b.dash) { ctx.strokeStyle = p.error; ctx.setLineDash([4, 3]); ctx.strokeRect(rx + 1, y + 9, rw * frac - 2, 16); ctx.setLineDash([]); }
-      else { ctx.fillStyle = b.col; ctx.fillRect(rx, y + 8, rw * frac, 18); }
+      ctx.fillStyle = p.border; ctx.globalAlpha = 0.4; ctx.fillRect(rx, y + 8, rw, 16); ctx.globalAlpha = 1;
+      if (b.dash) { ctx.strokeStyle = p.error; ctx.setLineDash([4, 3]); ctx.strokeRect(rx + 1, y + 9, rw * frac - 2, 14); ctx.setLineDash([]); }
+      else { ctx.fillStyle = b.col; ctx.fillRect(rx, y + 8, rw * frac, 16); }
     });
     return `N=${N.toLocaleString("en-US")} · ⌈N^(9/4)/2⌉ = ${fmtK(Math.ceil(Math.pow(N, 2.25) / 2))}`;
   }
@@ -1343,7 +1810,7 @@ ENGINES.complexity = {
 // Young/Domino, Banach Holder Dual, Egyptian + Exact Dickman PD(1) Law!)
 // ============================================================================
 
-// --- 10. PERCOLATION / STATMECH 60FPS (Ising + M(t) Oscillograph, XY BKT Vortices, Percolation p_c, Thorp Shuffle) ---
+// --- 10. PERCOLATION / STATMECH (Ising + M(t) Oscillograph, XY BKT Vortices, Percolation p_c, Thorp Shuffle) ---
 ENGINES.percolation = {
   presets: () => [
     { name: "Ферромагнетик (T < T_c)", v1: 0.25, v2: 0.50, v3: 0.55, v4: 0.85 },
@@ -1926,7 +2393,7 @@ ENGINES.blackhole = {
         ctx.beginPath(); ph.tr.forEach(([tx, ty], i) => i === 0 ? ctx.moveTo(tx, ty) : ctx.lineTo(tx, ty)); ctx.stroke();
         if (ph.alive) {
           const last = ph.tr[ph.tr.length - 1];
-          ctx.fillStyle = "#fff"; ctx.globalAlpha = 1;
+          ctx.fillStyle = p.fg; ctx.globalAlpha = 1;
           ctx.beginPath(); ctx.arc(last[0], last[1], 3, 0, Math.PI * 2); ctx.fill();
         }
       }

@@ -25,21 +25,25 @@ let lastFrameT = performance.now();
 
 function cssV(n, fb) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb; }
 function getPal() {
-  const light = document.documentElement.classList.contains("light");
+  const dark = document.documentElement.classList.contains("dark");
+  const light = !dark;
   return {
     light,
-    bg: cssV("--background", light ? "#f8fafc" : "#070b14"),
-    card: cssV("--card", light ? "#ffffff" : "#0f1626"),
-    fg: cssV("--foreground", light ? "#0f172a" : "#f1f5f9"),
-    muted: cssV("--muted-foreground", light ? "#64748b" : "#94a3b8"),
-    border: cssV("--border", light ? "#e2e8f0" : "#1e2b45"),
-    primary: cssV("--primary", light ? "#2563eb" : "#38bdf8"),
-    success: cssV("--success", light ? "#16a34a" : "#34d399"),
-    warning: cssV("--warning", light ? "#d97706" : "#fbbf24"),
-    error: cssV("--error", light ? "#dc2626" : "#f43f5e"),
-    c1: cssV("--chart-1", "#38bdf8"), c2: cssV("--chart-2", "#34d399"),
-    c3: cssV("--chart-3", "#fbbf24"), c4: cssV("--chart-4", "#f43f5e"),
-    c5: cssV("--chart-5", "#a855f7"), c6: cssV("--chart-6", "#14b8a6")
+    bg: cssV("--background", light ? "#f7f5f0" : "#131312"),
+    card: cssV("--card", light ? "#ffffff" : "#1b1a18"),
+    fg: cssV("--foreground", light ? "#181715" : "#efece6"),
+    muted: cssV("--muted-foreground", light ? "#5f5b53" : "#a39d92"),
+    border: cssV("--border", light ? "#ddd8ce" : "#2e2c28"),
+    primary: cssV("--primary", light ? "#1d4ed8" : "#60a5fa"),
+    success: cssV("--success", light ? "#15803d" : "#4ade80"),
+    warning: cssV("--warning", light ? "#b45309" : "#fbbf24"),
+    error: cssV("--error", light ? "#b91c1c" : "#f87171"),
+    c1: cssV("--chart-1", light ? "#1d4ed8" : "#60a5fa"),
+    c2: cssV("--chart-2", light ? "#15803d" : "#4ade80"),
+    c3: cssV("--chart-3", light ? "#b45309" : "#fbbf24"),
+    c4: cssV("--chart-4", light ? "#b91c1c" : "#f87171"),
+    c5: cssV("--chart-5", light ? "#6d28d9" : "#c084fc"),
+    c6: cssV("--chart-6", light ? "#0f766e" : "#2dd4bf")
   };
 }
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -77,22 +81,22 @@ function renderInlineMath(el, rawText) {
 // Clear, concrete, accurate action button label matching what visibly happens on canvas!
 const ACTION_LABELS = {
   fluid:       { ru: { navier_gate: "Переключить биты A / B", _: "Вбросить вихревое кольцо" }, en: { navier_gate: "Flip input bits A / B", _: "Inject vortex ring" } },
-  heat:        { ru: { ricci_flow: "Новая неровная кривая", _: "Новый тепловой импульс" }, en: { ricci_flow: "New bumpy curve", _: "Reset heat pulse" } },
-  color_graph: { ru: { ramsey_edge: "Перекрасить рёбра", expander_net: "Сбросить импульс", _: "Найти раскраску" }, en: { ramsey_edge: "Re-roll edge colors", expander_net: "Drop probability pulse", _: "Solve coloring" } },
-  poly3d:      { ru: { _: "Перезапустить гонку" }, en: { _: "Restart race" } },
+  heat:        { ru: { ricci_flow: "Новая неровная кривая", schrodinger_blowup: "Перезапустить солитон", bernoulli_free: "Изменить волну границы", _: "Новый тепловой импульс" }, en: { ricci_flow: "New bumpy curve", schrodinger_blowup: "Restart soliton", bernoulli_free: "Perturb interface", _: "Reset heat pulse" } },
+  color_graph: { ru: { ramsey_edge: "Перекрасить рёбра", expander_net: "Сбросить импульс", matching_flow: "Добавить поток (путь)", _: "Найти раскраску" }, en: { ramsey_edge: "Re-roll edge colors", expander_net: "Drop probability pulse", matching_flow: "Augment matching", _: "Solve coloring" } },
+  poly3d:      { ru: { borsuk_sphere: "Изменить число частей", tiling_3d: "Сдвинуть фазу мозаики", symplectic_pack: "Проверить сжатие", _: "Перезапустить гонку" }, en: { borsuk_sphere: "Change part count", tiling_3d: "Shift quasicrystal", symplectic_pack: "Toggle squeeze", _: "Restart race" } },
   moat:        { ru: { heilbronn_pts: "Перемешать точки", _: "Запустить волну BFS" }, en: { heilbronn_pts: "Shuffle points", _: "Run BFS wave" } },
-  zeta:        { ru: { fourier_wave: "Сменить форму волны", _: "Переключить границу" }, en: { fourier_wave: "Switch waveform", _: "Toggle zero bound" } },
-  elliptic:    { ru: { fermat_frey: "Сменить корни", _: "Добавить шаг P + kQ" }, en: { fermat_frey: "Shift roots", _: "Add step P + kQ" } },
-  tensor:      { ru: { vp_vnp: "Пустить сигнал по схемам", sunflower_sets: "Выделить ядро", _: "Сменить разложение куба" }, en: { vp_vnp: "Pulse circuit signal", sunflower_sets: "Highlight core", _: "Cycle cube slices" } },
-  complexity:  { ru: { eth_3sat: "Прогнать рост n через n*", _: "Переключить случайность" }, en: { eth_3sat: "Sweep n across n*", _: "Toggle randomness" } },
-  percolation: { ru: { thorp_shuffle: "Сделать раунд тасования", saw_honeycomb: "Новое блуждание", _: "Сбросить решётку" }, en: { thorp_shuffle: "Run shuffle pass", saw_honeycomb: "Restart walk", _: "Reset lattice" } },
-  quantum:     { ru: { shor_exact: "Новая целевая точка", mub_6d: "Повернуть базисы", _: "Сбросить пакет" }, en: { shor_exact: "New target point", mub_6d: "Rotate bases", _: "Reset wavepacket" } },
+  zeta:        { ru: { fourier_wave: "Сменить форму волны", hilbert_tri: "Вбросить резонансный импульс", _: "Переключить границу" }, en: { fourier_wave: "Switch waveform", hilbert_tri: "Inject wave spike", _: "Toggle zero bound" } },
+  elliptic:    { ru: { ec_modp: "Сделать шаг +G", fermat_frey: "Сменить корни", modular_galois: "Применить инверсию −1/τ", hilbert10_dio: "Следующее число D", _: "Добавить шаг +Q" }, en: { ec_modp: "Step +G", fermat_frey: "Shift roots", modular_galois: "Apply inversion −1/τ", hilbert10_dio: "Next Pell D", _: "Add step +Q" } },
+  tensor:      { ru: { vp_vnp: "Пустить сигнал по схемам", sunflower_sets: "Выделить ядро", fft_fast: "Пустить импульс БПФ", _: "Сравнить: 8 / Штрассен 7 / ω=9/4" }, en: { vp_vnp: "Pulse circuit signal", sunflower_sets: "Highlight core", fft_fast: "Pulse FFT wave", _: "Cycle: Naive 8 / Strassen 7 / ω=9/4" } },
+  complexity:  { ru: { eth_3sat: "Прогнать рост n через n*", circuit_depth: "Случайные входные биты", logspace_walk: "Перезапустить обход", _: "Переключить случайность" }, en: { eth_3sat: "Sweep n across n*", circuit_depth: "Randomize input bits", logspace_walk: "Restart walks", _: "Toggle randomness" } },
+  percolation: { ru: { thorp_shuffle: "Сделать раунд тасования", saw_honeycomb: "Новое блуждание", spin_glass: "Новые случайные связи ±J", random_map: "Новое отображение f", _: "Сбросить решётку" }, en: { thorp_shuffle: "Run shuffle pass", saw_honeycomb: "Restart walk", spin_glass: "Re-roll ±J bonds", random_map: "New random map", _: "Reset lattice" } },
+  quantum:     { ru: { shor_exact: "Новая целевая точка", mub_6d: "Повернуть базисы", bec_condensate: "Ускорить вращение", laughlin_gap: "Перемешать электроны", entanglement_key: "Сменить область A", _: "Сбросить пакет" }, en: { shor_exact: "New target point", mub_6d: "Rotate bases", bec_condensate: "Kick rotation", laughlin_gap: "Reseed electrons", entanglement_key: "Resize region A", _: "Reset wavepacket" } },
   blackhole:   { ru: { ads_gravity: "Переключить AdS ↔ BTZ", _: "Залп фотонов" }, en: { ads_gravity: "Toggle AdS ↔ BTZ", _: "Fire photons" } },
   dynamics:    { ru: { billiard_chaos: "Новый луч бильярда", chirikov_map: "Очистить орбиты", ergodic_mix: "Сделать 1 шаг кота", _: "Перезапустить частицы" }, en: { billiard_chaos: "Fire new ray", chirikov_map: "Clear custom orbits", ergodic_mix: "Step Arnold map", _: "Reseed orbits" } },
-  hyperbolic:  { ru: { _: "Вернуться в центр диска" }, en: { _: "Reset to disk center" } },
-  topology:    { ru: { homotopy_loop: "Сменить форму петли", _: "Сменить деформацию" }, en: { homotopy_loop: "Switch loop shape", _: "Cycle surgery" } },
-  algebra:     { ru: { sign_error: "Переключить знак ±1", galois_sym: "Сменить автоморфизм", logic_turing: "Перезапустить ленту", _: "Сбросить диаграмму" }, en: { sign_error: "Toggle sign ±1", galois_sym: "Next automorphism", logic_turing: "Reset tape", _: "Reset partition" } },
-  banach:      { ru: { optimal_transport: "Перемешать цели", operator_spec: "Новые центры матрицы", _: "Сменить норму ℓ_p" }, en: { optimal_transport: "Shuffle targets", operator_spec: "Randomize centers", _: "Cycle ℓ_p norm" } },
+  hyperbolic:  { ru: { cat0_space: "Изменить кривизну", _: "Вернуться в центр диска" }, en: { cat0_space: "Toggle curvature", _: "Reset to disk center" } },
+  topology:    { ru: { homotopy_loop: "Сменить форму петли", spectral_sheaf: "Следующая страница E_r", _: "Сменить деформацию" }, en: { homotopy_loop: "Switch loop shape", spectral_sheaf: "Advance page E_r", _: "Cycle surgery" } },
+  algebra:     { ru: { sign_error: "Переключить знак ±1", galois_sym: "Сменить автоморфизм", logic_turing: "Перезапустить ленту", ideal_lattice: "Сменить идеал I", _: "Сбросить диаграмму" }, en: { sign_error: "Toggle sign ±1", galois_sym: "Next automorphism", logic_turing: "Reset tape", ideal_lattice: "Cycle ideal I", _: "Reset partition" } },
+  banach:      { ru: { optimal_transport: "Перемешать цели", operator_spec: "Новые центры матрицы", metric_embed: "Выровнять узлы", _: "Сменить норму ℓ_p" }, en: { optimal_transport: "Shuffle targets", operator_spec: "Randomize centers", metric_embed: "Reset polygon", _: "Cycle ℓ_p norm" } },
   egypt_arith: { ru: { totient_p1: "Прогнать рост простых p", erdos_ap: "Случайный набор чисел", _: "Следующая дробь" }, en: { totient_p1: "Animate prime growth", erdos_ap: "Randomize set", _: "Next classic fraction" } }
 };
 function getActionLabel(engKey, modeKey) {
@@ -152,25 +156,29 @@ document.getElementById("tb-audio").addEventListener("click", () => {
   if (soundOn && curDemo && curDemo.e === "zeta") startZetaAudio(); else stopAudio();
 });
 
-// Theme switch
+// Theme switch (Editorial warm archival paper default, html.dark for warm graphite dark mode)
 const savedTheme = localStorage.getItem("aimath_theme");
-if (savedTheme === "light") document.documentElement.classList.add("light");
+if (savedTheme === "dark") document.documentElement.classList.add("dark");
 function syncThemeBtn() {
-  const isL = document.documentElement.classList.contains("light");
-  document.getElementById("theme-toggle").textContent = isL ? "Dark" : "Light";
+  const isDark = document.documentElement.classList.contains("dark");
+  const btn = document.getElementById("theme-toggle");
+  if (btn) btn.textContent = isDark ? (T("themeLight") || "Light") : (T("themeDark") || "Dark");
 }
 syncThemeBtn();
 document.getElementById("theme-toggle").addEventListener("click", () => {
-  const isL = document.documentElement.classList.toggle("light");
-  localStorage.setItem("aimath_theme", isL ? "light" : "dark");
+  const isDark = document.documentElement.classList.toggle("dark");
+  localStorage.setItem("aimath_theme", isDark ? "dark" : "light");
   syncThemeBtn();
+  document.getElementById("brand-icon").innerHTML = renderPixelIcon("brand_sigma", getPal().fg, 20);
+  if (DATA) { renderAtlas(); renderDuels(); }
   if (curDemo) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = getPal().bg; ctx.fillRect(0, 0, W, H); }
 });
 
 // ---- APPLY LANGUAGE TO ALL STATIC UI CHROME (30 LANGUAGES!) ----
 function applyStaticI18n() {
   const set = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = T(key); };
-  document.getElementById("brand-icon").innerHTML = renderPixelIcon("Number theory", getPal().primary, 20);
+  document.getElementById("brand-icon").innerHTML = renderPixelIcon("brand_sigma", getPal().fg, 20);
+  syncThemeBtn();
   set("ui-badge-count", "badgeCount");
   set("ui-brand-sub", "brandSub");
   set("nav-atlas", "navAtlas");
@@ -201,6 +209,8 @@ function applyStaticI18n() {
   set("ui-sec-top", "secTopics");
   set("ui-sec-top-sub", "secTopicsSub");
   set("ui-sec-eng", "secEngines");
+  const engSub = document.getElementById("ui-sec-eng-sub");
+  if (engSub) engSub.textContent = CUR_LANG === "ru" ? "Нажмите на любой симулятор, чтобы открыть задачу" : "Click any simulator to open a matching preprint";
   set("bc-atlas", "bcAtlas");
   set("toggle-drawer", "drawerBtn");
   set("st-prev", "prevBtn");
@@ -217,10 +227,13 @@ function applyStaticI18n() {
   document.getElementById("ui-pro-meta").textContent = `${T("proMeta")} ▾`;
   set("btn-wild", "wildBtn");
   set("btn-share-exact", "exactUrlBtn");
+  set("ui-kid-header", "kidHeader");
+  set("ui-kid-what", "kidWhat");
+  set("ui-kid-life", "kidLife");
   set("ui-card-plain", "cardPlain");
   set("ui-card-try", "cardTry");
   set("ui-card-prac", "cardPrac");
-  document.getElementById("ui-card-ex").textContent = CUR_LANG === "ru" ? "Пример из реального мира" : "Real-world example";
+  document.getElementById("ui-card-ex").textContent = CUR_LANG === "ru" ? "Пример и аналогия" : "Real-world example";
   set("ui-duels-title", "duelsTitle");
   set("ui-duels-sub", "duelsSub");
   set("ui-oai-sub", "oaiCardSub");
@@ -264,8 +277,8 @@ function setView(v, skipAutoLaunch = false) {
   document.querySelectorAll("nav [data-view]").forEach(b => {
     const on = b.dataset.view === v;
     b.className = on
-      ? "btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
-      : "btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer";
+      ? "btn px-3 py-1.5 rounded text-xs font-semibold border border-transparent bg-[var(--foreground)] text-[var(--background)] cursor-pointer"
+      : "btn px-3 py-1.5 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--foreground)] cursor-pointer";
   });
   if (v === "studio") {
     resizeStage();
@@ -309,12 +322,12 @@ function renderAtlas() {
   const pls = getPlaylists();
   const plBox = document.getElementById("playlists-grid");
   plBox.innerHTML = pls.map((pl, idx) => `
-    <button data-pl="${idx}" class="topic-card text-left rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 flex items-start gap-3.5 cursor-pointer">
-      <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background:color-mix(in srgb, ${pl.color} 14%, var(--background));border:1px solid color-mix(in srgb, ${pl.color} 36%, var(--border))">
-        ${renderPixelIcon(pl.iconKey, pl.color, 26)}
+    <button data-pl="${idx}" class="topic-card text-left rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 flex items-start gap-3.5 cursor-pointer">
+      <div class="w-10 h-10 rounded flex items-center justify-center shrink-0 bg-[var(--card-2)] border border-[var(--border)]">
+        ${renderPixelIcon(pl.iconKey, pl.color, 24)}
       </div>
       <div class="min-w-0">
-        <div class="font-bold text-sm text-[var(--foreground)]">${esc(pl.title)}</div>
+        <div class="font-semibold text-sm text-[var(--foreground)]">${esc(pl.title)}</div>
         <div class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">${esc(pl.desc)}</div>
       </div>
     </button>
@@ -324,8 +337,8 @@ function renderAtlas() {
   document.querySelectorAll("#atlas-org-filter button").forEach(b => {
     const on = b.dataset.aorg === atlasOrg;
     b.className = on
-      ? "btn px-2.5 py-1 rounded-lg border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer"
-      : "btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] font-semibold cursor-pointer";
+      ? "btn px-2.5 py-1 rounded border border-transparent bg-[var(--foreground)] text-[var(--background)] font-semibold cursor-pointer"
+      : "btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:border-[var(--foreground)] font-medium cursor-pointer";
     b.onclick = () => { atlasOrg = b.dataset.aorg; renderAtlas(); };
   });
 
@@ -339,31 +352,31 @@ function renderAtlas() {
     const feat = subDemos.sort((a, b) => (a.r === "S" ? 0 : 1) - (b.r === "S" ? 0 : 1) || (b.org === "anthropic" ? 1 : 0) - (a.org === "anthropic" ? 1 : 0))[0] || DEMOS[0];
     const tag = CUR_LANG === "ru" ? s.tagline : (s.tagline_en || s.en);
     return `
-      <div data-open-subj="${esc(s.en)}" data-feat="${feat.id}" class="topic-card rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 flex flex-col justify-between gap-3 cursor-pointer">
+      <div data-open-subj="${esc(s.en)}" data-feat="${feat.id}" class="topic-card rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 flex flex-col justify-between gap-3 cursor-pointer">
         <div class="space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:color-mix(in srgb, ${s.color} 14%, var(--background));border:1px solid color-mix(in srgb, ${s.color} 38%, var(--border))">
-                ${renderPixelIcon(s.en, s.color, 26)}
+              <span class="w-9 h-9 rounded flex items-center justify-center shrink-0 bg-[var(--card-2)] border border-[var(--border)]">
+                ${renderPixelIcon(s.en, s.color, 22)}
               </span>
               <div>
-                <div class="font-bold text-sm leading-snug">${esc(subjName(s.en))}</div>
+                <div class="font-semibold text-sm leading-snug">${esc(subjName(s.en))}</div>
                 <div class="text-[11px] font-mono text-[var(--muted-foreground)]">${cnt} · ${leanPct}% Lean</div>
               </div>
             </div>
             <div class="flex flex-col items-end gap-1 shrink-0">
-              ${sCnt ? `<span class="px-1.5 py-0.2 rounded border text-[10px] font-mono font-bold b-S">${sCnt} S</span>` : ""}
-              ${s.anthropic && atlasOrg !== "openai" ? `<span class="px-1.5 py-0.2 rounded border text-[10px] font-mono font-bold b-ant">+${s.anthropic} Ant</span>` : ""}
+              ${sCnt ? `<span class="px-1.5 py-0.2 rounded border text-[10px] font-mono font-semibold b-S">${sCnt} S</span>` : ""}
+              ${s.anthropic && atlasOrg !== "openai" ? `<span class="px-1.5 py-0.2 rounded border text-[10px] font-mono font-semibold b-ant">+${s.anthropic} Ant</span>` : ""}
             </div>
           </div>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(tag)}</p>
-          <div class="w-full h-1.5 rounded-full bg-[var(--background)] overflow-hidden">
+          <div class="w-full h-1 rounded-full bg-[var(--card-2)] overflow-hidden">
             <div class="h-full rounded-full" style="width:${leanPct}%;background:${s.color}"></div>
           </div>
         </div>
         <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2 text-[11px]">
-          <span class="truncate text-[var(--muted-foreground)]">${esc(T("hitLbl"))} <b class="text-[var(--foreground)]">${esc(demoTitle(feat))}</b></span>
-          <span class="font-mono font-bold text-[var(--primary)] shrink-0">→</span>
+          <span class="truncate text-[var(--muted-foreground)]">${esc(T("hitLbl"))} <b class="text-[var(--foreground)] font-medium">${esc(demoTitle(feat))}</b></span>
+          <span class="font-mono font-semibold text-[var(--foreground)] shrink-0">→</span>
         </div>
       </div>
     `;
@@ -372,14 +385,32 @@ function renderAtlas() {
     openFiltered({ subj: el.dataset.openSubj, org: atlasOrg }, parseInt(el.dataset.feat, 10));
   }));
 
+  // Expose ALL 81 distinct interactive simulators (not just 18 broad engines!)
   const engBox = document.getElementById("atlas-engines");
-  engBox.innerHTML = Object.keys(ENGINE_META).map(k => {
-    const cnt = DEMOS.filter(d => d.e === k).length;
-    return `<button data-jeng="${k}" class="btn px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer flex items-center gap-2">${renderPixelIcon(k, getPal().primary, 16)}<span>${esc(engName(k))}</span><span class="font-mono text-[var(--muted-foreground)]">(${cnt})</span></button>`;
-  }).join("");
+  const allSims = [];
+  Object.entries(ENGINE_META).forEach(([ek, meta]) => {
+    (meta.submodes || []).forEach(([sk, ruLbl]) => {
+      const exactMatches = DEMOS.filter(d => d.e === ek && (d.v === sk || (ENGINES[ek] && ENGINES[ek].init(d, null)?.mode === sk)));
+      const fallback = DEMOS.find(d => d.e === ek);
+      const target = exactMatches.sort((a, b) => (a.r === "S" ? 0 : 1) - (b.r === "S" ? 0 : 1))[0] || fallback || DEMOS[0];
+      allSims.push({ ek, sk, label: engSubLabel(ek, sk, ruLbl), count: exactMatches.length, targetId: target.id });
+    });
+  });
+  const secEngEl = document.getElementById("ui-sec-eng");
+  if (secEngEl) {
+    secEngEl.textContent = CUR_LANG === "ru"
+      ? `Интерактивные симуляторы (${allSims.length})`
+      : T("secEngines").replace("81", String(allSims.length));
+  }
+  engBox.innerHTML = allSims.map(sim => `
+    <button data-jeng="${sim.ek}" data-jsub="${sim.sk}" data-jdemo="${sim.targetId}" class="btn px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--foreground)] text-xs font-medium cursor-pointer flex items-center gap-1.5">
+      ${renderPixelIcon(sim.ek, getPal().primary, 14)}
+      <span>${esc(sim.label)}</span>
+      ${sim.count ? `<span class="font-mono text-[11px] text-[var(--muted-foreground)]">(${sim.count})</span>` : ""}
+    </button>
+  `).join("");
   engBox.querySelectorAll("[data-jeng]").forEach(b => b.addEventListener("click", () => {
-    const first = DEMOS.find(d => d.e === b.dataset.jeng);
-    openFiltered({ eng: b.dataset.jeng }, first ? first.id : 1);
+    openFiltered({ eng: b.dataset.jeng }, parseInt(b.dataset.jdemo, 10), b.dataset.jsub);
   }));
 }
 
@@ -388,47 +419,47 @@ function renderDuels() {
   const ru = CUR_LANG === "ru";
   const box = document.getElementById("duels-list");
   box.innerHTML = DATA.duels.map((dl, idx) => `
-    <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3">
-      <div class="font-extrabold text-sm sm:text-base">${esc(T("duelWord"))} #${idx + 1}: ${esc(ru ? dl.topic : (dl.topic_en || dl.topic))}</div>
+    <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3">
+      <div class="font-serif-display font-semibold text-base sm:text-lg">${esc(T("duelWord"))} #${idx + 1}: ${esc(ru ? dl.topic : (dl.topic_en || dl.topic))}</div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-[13px]">
-        <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 flex flex-col justify-between gap-3">
+        <div class="rounded bg-[var(--background)] border border-[var(--border)] p-4 flex flex-col justify-between gap-3">
           <div>
-            <span class="px-2 py-0.5 rounded font-mono font-bold text-[11px] border b-oai">OpenAI · #${dl.oaiId}</span>
+            <span class="px-2 py-0.5 rounded font-mono font-semibold text-[11px] border b-oai">OpenAI · #${dl.oaiId}</span>
             <p class="text-[var(--foreground)] mt-2 leading-relaxed">${esc(ru ? dl.oaiClaim : (dl.oaiClaim_en || dl.oaiClaim))}</p>
           </div>
-          <button data-launch="${dl.oaiId}" class="btn self-start px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-semibold cursor-pointer">${esc(T("openOai"))}</button>
+          <button data-launch="${dl.oaiId}" class="btn self-start px-3 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--foreground)] font-medium cursor-pointer">${esc(T("openOai"))}</button>
         </div>
-        <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 flex flex-col justify-between gap-3">
+        <div class="rounded bg-[var(--background)] border border-[var(--border)] p-4 flex flex-col justify-between gap-3">
           <div>
-            <span class="px-2 py-0.5 rounded font-mono font-bold text-[11px] border b-ant">Anthropic · #${dl.antId}</span>
+            <span class="px-2 py-0.5 rounded font-mono font-semibold text-[11px] border b-ant">Anthropic · #${dl.antId}</span>
             <p class="text-[var(--foreground)] mt-2 leading-relaxed">${esc(ru ? dl.antClaim : (dl.antClaim_en || dl.antClaim))}</p>
           </div>
-          <button data-launch="${dl.antId}" class="btn self-start px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">${esc(T("openAnt"))}</button>
+          <button data-launch="${dl.antId}" class="btn self-start px-3 py-1.5 rounded bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 font-semibold cursor-pointer">${esc(T("openAnt"))}</button>
         </div>
       </div>
-      <div class="text-xs text-[var(--muted-foreground)] border-l-2 border-[var(--primary)] pl-3">${esc(ru ? dl.verdict : (dl.verdict_en || dl.verdict))}</div>
+      <div class="text-xs text-[var(--muted-foreground)] border-s-2 border-[var(--foreground)] ps-3">${esc(ru ? dl.verdict : (dl.verdict_en || dl.verdict))}</div>
     </div>
   `).join("");
 
   const antBox = document.getElementById("anthropic-cards");
   const ants = DEMOS.filter(d => d.org === "anthropic");
   antBox.innerHTML = ants.map(d => `
-    <div class="topic-card rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 flex flex-col justify-between gap-3 text-xs">
+    <div class="topic-card rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 flex flex-col justify-between gap-3 text-xs">
       <div class="space-y-2">
         <div class="flex items-center justify-between gap-1.5 flex-wrap">
-          <span class="font-mono font-bold" style="color:var(--anthropic)">${d.f} · #${d.id}</span>
+          <span class="font-mono font-semibold" style="color:var(--anthropic)">${d.f} · #${d.id}</span>
           <div class="flex gap-1">
             <span class="px-1.5 py-0.2 rounded border font-mono font-semibold b-${d.r}">${esc(T("tierWord"))} ${d.r}</span>
             ${d.l ? `<span class="px-1.5 py-0.2 rounded border font-mono b-L">${esc(T("leanBadge"))}</span>` : `<span class="px-1.5 py-0.2 rounded border border-[var(--border)] font-mono text-[var(--muted-foreground)]">${esc(T("physicsBadge"))}</span>`}
           </div>
         </div>
-        <div class="font-bold text-sm leading-snug">${esc(demoTitle(d))}</div>
-        <p class="ant-sum text-[var(--muted-foreground)] leading-relaxed text-[13px]" data-raw="${esc(demoSummary(d))}"></p>
+        <div class="font-serif-display font-semibold text-[15px] leading-snug">${esc(demoTitle(d))}</div>
+        <p class="ant-sum text-[var(--muted-foreground)] leading-relaxed text-[13px]" data-raw="${esc(CUR_LANG === "ru" ? (d.kw || demoSummary(d)) : (d.ekw || demoSummary(d)))}"></p>
       </div>
       <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--border)] flex-wrap">
-        <button data-launch="${d.id}" class="btn px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">${esc(T("openDemo"))}</button>
+        <button data-launch="${d.id}" class="btn px-3 py-1.5 rounded bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 font-semibold cursor-pointer">${esc(T("openDemo"))}</button>
         <div class="flex items-center gap-2 font-mono">
-          ${d.lu ? `<a href="${esc(expandUrl(d.lu))}" target="_blank" rel="noopener" class="px-2 py-1 rounded border b-L text-[11px] font-bold hover:opacity-85">${esc(T("leanBtn"))} ↗</a>` : ""}
+          ${d.lu ? `<a href="${esc(expandUrl(d.lu))}" target="_blank" rel="noopener" class="px-2 py-1 rounded border b-L text-[11px] font-semibold hover:opacity-85">${esc(T("leanBtn"))} ↗</a>` : ""}
           <a href="${esc(expandUrl(d.url))}" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">${esc(T("sourceLink"))} ↗</a>
         </div>
       </div>
@@ -441,7 +472,7 @@ function renderDuels() {
 }
 
 // ---- FILTERING & LIST ----
-function openFiltered(overrides, demoId) {
+function openFiltered(overrides, demoId, forcedSubmode = null) {
   F.q = ""; F.org = overrides.org || "all"; F.subj = overrides.subj || "all"; F.eng = overrides.eng || "all"; F.tier = overrides.tier || "all"; F.limit = 80;
   document.getElementById("f-search").value = "";
   document.getElementById("f-subj").value = F.subj;
@@ -449,7 +480,7 @@ function openFiltered(overrides, demoId) {
   document.getElementById("f-tier").value = F.tier;
   applyFilter();
   setView("studio", true);
-  launchDemo(demoId || (filtered[0] ? filtered[0].id : 734));
+  launchDemo(demoId || (filtered[0] ? filtered[0].id : 734), forcedSubmode);
 }
 
 function applyFilter() {
@@ -460,7 +491,7 @@ function applyFilter() {
     if (F.eng !== "all" && d.e !== F.eng) return false;
     if (F.tier !== "all" && d.r !== F.tier) return false;
     if (q) {
-      const hay = (d.id + " " + d.f + " " + d.rt + " " + d.t + " " + d.tk + " " + (d.etk || "") + " " + d.fm + " " + subjName(d.s) + " " + engName(d.e) + " " + d.org).toLowerCase();
+      const hay = (d.id + " " + d.f + " " + d.rt + " " + d.t + " " + d.tk + " " + (d.etk || "") + " " + (d.kw || "") + " " + d.fm + " " + subjName(d.s) + " " + engName(d.e) + " " + d.org).toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -468,8 +499,8 @@ function applyFilter() {
   document.querySelectorAll("#f-org-btns button").forEach(b => {
     const on = b.dataset.org === F.org;
     b.className = on
-      ? "btn flex-1 py-1 rounded-md border border-transparent bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-semibold cursor-pointer"
-      : "btn flex-1 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] text-[11px] font-semibold cursor-pointer";
+      ? "btn flex-1 py-1 rounded border border-transparent bg-[var(--foreground)] text-[var(--background)] text-[11px] font-semibold cursor-pointer"
+      : "btn flex-1 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-[var(--foreground)] text-[11px] font-medium cursor-pointer";
   });
   renderList();
 }
@@ -482,7 +513,7 @@ function renderList() {
   box.innerHTML = shown.map(d => {
     const active = curDemo && curDemo.id === d.id;
     return `
-      <button data-did="${d.id}" class="w-full text-left px-2.5 py-2 rounded-lg border text-xs cursor-pointer block transition-colors ${active ? "bg-[var(--primary)]/15 border-[var(--primary)]" : "bg-[var(--background)] border-transparent hover:border-[var(--border)]"}">
+      <button data-did="${d.id}" class="w-full text-left px-2.5 py-2 rounded border text-xs cursor-pointer block transition-colors ${active ? "bg-[var(--card-2)] border-[var(--foreground)]" : "bg-[var(--card)] border-transparent hover:border-[var(--border)]"}">
         <div class="flex items-center justify-between gap-1">
           <span class="font-mono font-bold text-[10px] ${d.org === "anthropic" ? "" : "text-[var(--muted-foreground)]"}" style="${d.org === "anthropic" ? "color:var(--anthropic)" : ""}">
             #${d.id} · ${d.f}
@@ -578,11 +609,21 @@ function launchDemo(id, forcedSubmode, opts = {}) {
   document.getElementById("sl-2").value = v2;
   document.getElementById("sl-3").value = v3;
   document.getElementById("sl-4").value = v4;
-  document.getElementById("lbl-1").textContent = CUR_LANG === "ru" ? found.p1 : ((SLIDER_EN[found.e] && SLIDER_EN[found.e][0]) || T("p1Fallback"));
-  document.getElementById("lbl-2").textContent = CUR_LANG === "ru" ? found.p2 : ((SLIDER_EN[found.e] && SLIDER_EN[found.e][1]) || T("p2Fallback"));
+  const activeMode = ES.mode || curSubmode || found.v;
+  let lbl1 = CUR_LANG === "ru" ? found.p1 : ((SLIDER_EN[found.e] && SLIDER_EN[found.e][0]) || T("p1Fallback"));
+  let lbl2 = CUR_LANG === "ru" ? found.p2 : ((SLIDER_EN[found.e] && SLIDER_EN[found.e][1]) || T("p2Fallback"));
+  if (found.e === "elliptic" && activeMode === "ec_modp") {
+    lbl1 = CUR_LANG === "ru" ? "Простое поле p" : "Prime field p";
+    lbl2 = CUR_LANG === "ru" ? "Множитель k (k·G)" : "Scalar k (k·G)";
+  } else if (found.e === "elliptic" && activeMode === "bsd_rank") {
+    lbl1 = CUR_LANG === "ru" ? "Коэффициент a" : "Parameter a";
+    lbl2 = CUR_LANG === "ru" ? "Коэффициент b" : "Parameter b";
+  }
+  document.getElementById("lbl-1").textContent = lbl1;
+  document.getElementById("lbl-2").textContent = lbl2;
   document.getElementById("lbl-3").textContent = engParam(found.e, "p3");
   document.getElementById("lbl-4").textContent = engParam(found.e, "p4");
-  document.getElementById("btn-act").textContent = getActionLabel(found.e, ES.mode || curSubmode || found.v);
+  document.getElementById("btn-act").textContent = getActionLabel(found.e, activeMode);
 
   const srcUrl = expandUrl(found.url);
   const leanUrl = expandUrl(found.lu);
@@ -632,9 +673,15 @@ function launchDemo(id, forcedSubmode, opts = {}) {
   renderFormulaInto(document.getElementById("h-formula"), found.tex || found.fm, found.fm, false);
   renderFormulaInto(document.getElementById("b-formula-big"), found.tex || found.fm, found.fm, false);
 
+  // Zero-jargon schoolkid plain-language block (FIRST and clearest!)
+  const kidWhatEl = document.getElementById("b-kid-what");
+  const kidLifeEl = document.getElementById("b-kid-life");
+  if (kidWhatEl) kidWhatEl.textContent = CUR_LANG === "ru" ? (found.kw || demoSummary(found)) : (found.ekw || demoSummary(found));
+  if (kidLifeEl) kidLifeEl.textContent = CUR_LANG === "ru" ? (found.ku || demoPrac(found)) : (found.eku || demoPrac(found));
+
   // Above-canvas immediate context strip + Spacious readable documentation with inline KaTeX math!
   document.getElementById("lead-title").textContent = demoTitle(found);
-  renderInlineMath(document.getElementById("lead-brief"), demoSummary(found));
+  renderInlineMath(document.getElementById("lead-brief"), CUR_LANG === "ru" ? (found.kw || demoSummary(found)) : (found.ekw || demoSummary(found)));
   renderInlineMath(document.getElementById("b-plain"), demoSummary(found));
   document.getElementById("b-orig").textContent = found.t;
   renderInlineMath(document.getElementById("b-ex"), demoExample(found));
@@ -648,16 +695,16 @@ function launchDemo(id, forcedSubmode, opts = {}) {
   // Submode pills (localized!)
   const subs = meta.submodes || [];
   const subBox = document.getElementById("submode-pills");
-  subBox.innerHTML = `<span class="text-[var(--muted-foreground)] font-semibold mr-1">${esc(T("modeLbl"))}</span>` + subs.map(([sk, sl]) => {
+  subBox.innerHTML = `<span class="text-[var(--muted-foreground)] font-medium mr-1">${esc(T("modeLbl"))}</span>` + subs.map(([sk, sl]) => {
     const active = (ES.mode || curSubmode || found.v) === sk;
-    return `<button data-sub="${sk}" class="btn px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer ${active ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent" : "bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">${esc(engSubLabel(found.e, sk, sl))}</button>`;
+    return `<button data-sub="${sk}" class="btn px-2.5 py-1 rounded border text-[11px] font-medium cursor-pointer ${active ? "bg-[var(--foreground)] text-[var(--background)] border-transparent font-semibold" : "bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--foreground)]"}">${esc(engSubLabel(found.e, sk, sl))}</button>`;
   }).join("");
   subBox.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => launchDemo(found.id, b.dataset.sub)));
 
   // 3 instant presets
   const preBox = document.getElementById("preset-pills");
-  preBox.innerHTML = `<span class="text-[var(--muted-foreground)] font-semibold mr-1">${esc(T("presetLbl"))}</span>` + pres.map((pr, i) =>
-    `<button data-pre="${i}" class="btn px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-medium cursor-pointer">${esc(pr.name.replace(/^[🎯🔥☢️⚠️💥🍫🌀🧱🔒🌊]+\s*/, ""))}</button>`
+  preBox.innerHTML = `<span class="text-[var(--muted-foreground)] font-medium mr-1">${esc(T("presetLbl"))}</span>` + pres.map((pr, i) =>
+    `<button data-pre="${i}" class="btn px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--foreground)] text-[11px] font-medium cursor-pointer">${esc(pr.name.replace(/^[🎯🔥☢️⚠️💥🍫🌀🧱🔒🌊]+\s*/, ""))}</button>`
   ).join("");
   preBox.querySelectorAll("[data-pre]").forEach(b => b.addEventListener("click", () => {
     const pr = pres[+b.dataset.pre];
