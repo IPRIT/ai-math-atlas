@@ -48,17 +48,21 @@ if (missingIds.length) {
   process.exit(1);
 }
 
-// 4. Headless Canvas simulation stress test (745 demos x 81 submodes x light & dark)
+// 4. Headless Canvas simulation stress test (745 demos x 81 submodes x light & dark + EN zero-Cyrillic gate!)
 let nanCount = 0;
+const cyrRe = /[А-Яа-яЁё]/;
+let enCheckActive = false;
+const enLeaks = [];
 const checkFinite = (...args) => { for (const a of args) if (typeof a === "number" && !Number.isFinite(a)) nanCount++; };
-const makeCtx = () => ({
+const makeCtx = (tag = "") => ({
   fillStyle: "", strokeStyle: "", globalAlpha: 1, lineWidth: 1, lineCap: "butt", lineJoin: "miter",
   font: "", textAlign: "left", textBaseline: "alphabetic", shadowBlur: 0, shadowColor: "",
   save() {}, restore() {}, beginPath() {}, closePath() {}, stroke() {}, fill() {}, clip() {},
   moveTo: checkFinite, lineTo: checkFinite, arc: checkFinite, ellipse: checkFinite, rect: checkFinite, roundRect: checkFinite,
   fillRect: checkFinite, strokeRect: checkFinite, clearRect: checkFinite, quadraticCurveTo: checkFinite, bezierCurveTo: checkFinite,
   translate: checkFinite, rotate: checkFinite, scale: checkFinite, setTransform: checkFinite, setLineDash() {},
-  fillText(_t, x, y) { checkFinite(x, y); }, strokeText(_t, x, y) { checkFinite(x, y); },
+  fillText(t, x, y) { checkFinite(x, y); if (enCheckActive && cyrRe.test(String(t || ""))) enLeaks.push(`${tag} fillText: ${t}`); },
+  strokeText(t, x, y) { checkFinite(x, y); if (enCheckActive && cyrRe.test(String(t || ""))) enLeaks.push(`${tag} strokeText: ${t}`); },
   measureText(t) { return { width: String(t).length * 7 }; },
   createLinearGradient() { return { addColorStop() {} }; },
   createRadialGradient() { return { addColorStop() {} }; },
@@ -80,7 +84,7 @@ const runScript = (rel, exports) => {
   (0, eval)(`${code}\n${exports}`);
 };
 runScript("src/js/pixel-icons.js", "globalThis.renderPixelIcon = renderPixelIcon; globalThis.PIXEL_GRIDS = PIXEL_GRIDS;");
-runScript("src/js/i18n.js", "globalThis.CUR_LANG = CUR_LANG; globalThis.ENGINE_EN = ENGINE_EN; globalThis.T = T; globalThis.subjName = subjName;");
+runScript("src/js/i18n.js", "globalThis.CUR_LANG = CUR_LANG; globalThis.setAppLang = setAppLang; globalThis.ENGINE_EN = ENGINE_EN; globalThis.T = T; globalThis.subjName = subjName; globalThis.engSubLabel = engSubLabel;");
 runScript("src/js/engines.js", "globalThis.ENGINES = ENGINES; globalThis.ENGINE_META = ENGINE_META; globalThis.EC_PRIMES = EC_PRIMES; globalThis.fmtK = fmtK;");
 runScript("src/js/engines-extra.js", "");
 runScript("src/js/mode-specs.js", "globalThis.MODE_SPECS = MODE_SPECS;");
@@ -126,5 +130,77 @@ for (const [ek, meta] of Object.entries(globalThis.ENGINE_META)) {
   }
 }
 
+// 5. Strict English zero-Cyrillic leakage gate across all 81 simulators + all 745 EN demos + resource labels
+globalThis.setAppLang("en");
+globalThis.CUR_LANG = "en";
+const localizeResCheck = (rawLbl, fam) => {
+  if (rawLbl.includes("Папка + README")) return globalThis.T("resFolder");
+  if (rawLbl.includes("Семья")) return globalThis.T("resFamily", { fam });
+  if (rawLbl.includes("Lean-документация")) return globalThis.T("resLeanDoc");
+  if (rawLbl.includes("formalization.yaml")) return globalThis.T("resYaml");
+  if (rawLbl.includes("Comparator")) return rawLbl.replace(/^[^\wA-Za-z0-9]+/, "").trim();
+  if (rawLbl.includes("Обзор openai/math")) return globalThis.T("resOverview");
+  if (rawLbl.includes("Хроника отзыва")) return globalThis.T("resHistory");
+  if (rawLbl.includes("Архивный PDF")) return globalThis.T("resArchived");
+  if (rawLbl.includes("Репозиторий ")) return rawLbl.replace(/^.*?Репозиторий\s+/, "").trim() + " repo";
+  if (rawLbl.includes("Rust-ядро ")) return "Rust kernel " + rawLbl.replace(/^.*?Rust-ядро\s+/, "").trim();
+  if (rawLbl.includes("Папка ")) return "Folder " + rawLbl.replace(/^.*?Папка\s+/, "").trim();
+  return rawLbl.replace(/^[^\wA-Za-z0-9]+/, "").trim();
+};
+enCheckActive = true;
+for (const d of data.demos) {
+  for (const field of ["t", "etk", "ekw", "eku", "eex", "epr", "etr", "abs"]) {
+    if (d[field] && cyrRe.test(String(d[field]))) enLeaks.push(`demo#${d.id}.${field}: ${String(d[field]).slice(0, 60)}`);
+  }
+  for (const [lbl] of (d.rs || [])) {
+    const tr = localizeResCheck(lbl, d.f);
+    if (cyrRe.test(tr)) enLeaks.push(`demo#${d.id}.rs: ${lbl} -> ${tr}`);
+  }
+}
+for (const [ek, meta] of Object.entries(globalThis.ENGINE_META)) {
+  const sample = data.demos.find(d => d.e === ek) || data.demos[0];
+  for (const [sk, ruLbl] of meta.submodes) {
+    const tag = `${ek}/${sk}`;
+    const enCtx = makeCtx(tag);
+    const subLbl = globalThis.engSubLabel(ek, sk, ruLbl);
+    if (cyrRe.test(String(subLbl || ""))) enLeaks.push(`${tag} subLabel: ${subLbl}`);
+    const st = globalThis.ENGINES[ek].init(sample, sk);
+    const sweeps = [
+      [0.05, 0.05, 0.05, 0.05, palLight, true],
+      [0.50, 0.50, 0.50, 0.50, palDark, true],
+      [0.95, 0.95, 0.95, 0.95, palLight, false]
+    ];
+    for (let si = 0; si < sweeps.length; si++) {
+      const [a, b, c, d4, pal, clk] = sweeps[si];
+      const m = globalThis.ENGINES[ek].draw(enCtx, 960, 510, sample, st, pal, 1800 + si * 700, a, b, { x: 0.45 + si * 0.1, y: 0.5, dx: 0.02, dy: -0.01, down: clk, clicked: clk }, 1, c, d4);
+      if (cyrRe.test(String(m || ""))) enLeaks.push(`${tag} metric[${si}]: ${m}`);
+      if (si === 0) globalThis.ENGINES[ek].action(sample, st);
+    }
+    for (const v of [0.1, 0.5, 0.9]) {
+      const f3 = globalThis.ENGINES[ek].fmt3?.(v, sample, st);
+      const f4 = globalThis.ENGINES[ek].fmt4?.(v, sample, st);
+      if (cyrRe.test(String(f3 || ""))) enLeaks.push(`${tag} fmt3(${v}): ${f3}`);
+      if (cyrRe.test(String(f4 || ""))) enLeaks.push(`${tag} fmt4(${v}): ${f4}`);
+      const sp = globalThis.MODE_SPECS[sk];
+      if (sp?.s1 && cyrRe.test(String(sp.s1.fmt(v, sample, st) || ""))) enLeaks.push(`${tag} s1.fmt(${v}): ${sp.s1.fmt(v, sample, st)}`);
+      if (sp?.s2 && cyrRe.test(String(sp.s2.fmt(v, sample, st) || ""))) enLeaks.push(`${tag} s2.fmt(${v}): ${sp.s2.fmt(v, sample, st)}`);
+    }
+    const sp = globalThis.MODE_SPECS[sk];
+    if (sp?.hint?.en && cyrRe.test(sp.hint.en)) enLeaks.push(`${tag} hint.en: ${sp.hint.en}`);
+    if (sp?.s1 && cyrRe.test(String(sp.s1.en || ""))) enLeaks.push(`${tag} s1.en: ${sp.s1.en}`);
+    if (sp?.s2 && cyrRe.test(String(sp.s2.en || ""))) enLeaks.push(`${tag} s2.en: ${sp.s2.en}`);
+    for (const pr of (sp?.presets || [])) {
+      if (cyrRe.test(String(pr.en || ""))) enLeaks.push(`${tag} preset.en: ${pr.en}`);
+    }
+  }
+}
+enCheckActive = false;
+if (enLeaks.length > 0) {
+  const uniq = [...new Set(enLeaks)];
+  console.error(`FAIL Russian leaked in English mode (${uniq.length} cases):`);
+  uniq.slice(0, 30).forEach(x => console.error("  ", x));
+  process.exit(1);
+}
+
 if (nanCount > 0) { console.error(`FAIL NaN coordinates detected: ${nanCount}`); process.exit(1); }
-console.log(`ALL CHECKS PASSED: ${testedDemos}/745 demos, ${testedModes} simulators, 17/17 subject icons, 0 NaN, 0 hygiene issues.`);
+console.log(`ALL CHECKS PASSED: ${testedDemos}/745 demos, ${testedModes} simulators, 17/17 subject icons, 0 EN Cyrillic leaks, 0 NaN, 0 hygiene issues.`);

@@ -181,8 +181,8 @@ ENGINES.fluid = {
   ],
   fmt1: (v) => `Вихрь ${(v * 100).toFixed(0)}%`,
   fmt2: (v) => `Шум ${(v * 100).toFixed(0)}%`,
-  fmt3: (v) => `${Math.round(600 + v * 3400)} частиц`,
-  fmt4: (v) => v > 0.4 ? "Векторы: ВКЛ" : "Векторы: ВЫКЛ",
+  fmt3: (v) => `${Math.round(600 + v * 3400)} ${isRuLang() ? "частиц" : "particles"}`,
+  fmt4: (v) => isRuLang() ? (v > 0.4 ? "Векторы: ВКЛ" : "Векторы: ВЫКЛ") : (v > 0.4 ? "Vectors: ON" : "Vectors: OFF"),
   init(d, sub) {
     const raw = sub || d.v || "navier_gate";
     const mode = ["navier_gate", "plasma_vlasov", "boltzmann_gas"].includes(raw) ? raw : "boltzmann_gas";
@@ -286,14 +286,14 @@ ENGINES.fluid = {
       if (h1 + h0 > 3) st.smooth1 = st.smooth1 * 0.9 + (h1 / (h1 + h0)) * 0.1;
       const gName = ["XOR", "AND", "OR"][st.gateMode];
       ctx.strokeStyle = out ? p.success : p.warning; ctx.lineWidth = 2; ctx.strokeRect(W - 76, H * ty - 44, 66, 88);
-      pill(ctx, W, H, 68, H * 0.28, `Вход A = ${st.bitA}`, p.c1, p);
-      pill(ctx, W, H, 68, H * 0.72, `Вход B = ${st.bitB}`, p.c5, p);
-      pill(ctx, W, H, W * 0.54, H * 0.50, `Вихрь ${gName}`, out ? p.success : p.warning, p);
-      pill(ctx, W, H, W - 70, H * ty, `ВЫХОД = ${out} ✓`, out ? p.success : p.warning, p);
-      return `${st.bitA} ${gName} ${st.bitB} = ${out} · ${N} частиц · канал 1: ${Math.round(st.smooth1 * 100)}%`;
+      pill(ctx, W, H, 68, H * 0.28, `${isRuLang() ? "Вход" : "Input"} A = ${st.bitA}`, p.c1, p);
+      pill(ctx, W, H, 68, H * 0.72, `${isRuLang() ? "Вход" : "Input"} B = ${st.bitB}`, p.c5, p);
+      pill(ctx, W, H, W * 0.54, H * 0.50, `${isRuLang() ? "Вихрь" : "Vortex"} ${gName}`, out ? p.success : p.warning, p);
+      pill(ctx, W, H, W - 70, H * ty, `${isRuLang() ? "ВЫХОД" : "OUTPUT"} = ${out} ✓`, out ? p.success : p.warning, p);
+      return isRuLang() ? `${st.bitA} ${gName} ${st.bitB} = ${out} · ${N} частиц · канал 1: ${Math.round(st.smooth1 * 100)}%` : `${st.bitA} ${gName} ${st.bitB} = ${out} · ${N} particles · ch.1: ${Math.round(st.smooth1 * 100)}%`;
     }
-    pill(ctx, W, H, W * 0.5, H * 0.14, isPlasma ? "Токамак Власова–Максвелла (гладкость 3D плазмы)" : "Строго несжимаемый поток: ∇·u = 0 (функция тока ψ)", p.c1, p);
-    return `${N} частиц · ∇·u = 0 · вихрей: ${uvLen}`;
+    pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? (isPlasma ? "Токамак Власова–Максвелла (гладкость 3D плазмы)" : "Строго несжимаемый поток: ∇·u = 0 (функция тока ψ)") : (isPlasma ? "Vlasov–Maxwell tokamak (3D plasma smoothness)" : "Incompressible flow: ∇·u = 0 (stream function ψ)"), p.c1, p);
+    return isRuLang() ? `${N} частиц · ∇·u = 0 · вихрей: ${uvLen}` : `${N} particles · ∇·u = 0 · vortices: ${uvLen}`;
   }
 };
 
@@ -306,8 +306,8 @@ ENGINES.heat = {
   ],
   fmt1: (v) => `Диффузия ${(0.08 + v * 0.16).toFixed(2)}`,
   fmt2: (v) => v > 0.5 ? "Кисть: 🔥 Жар" : "Кисть: ❄️ Лёд",
-  fmt3: (v) => v > 0.5 ? "Дирихле (u|∂Ω = 0)" : "Нейман (∂_n u = 0)",
-  fmt4: (v) => v > 0.5 ? "Режим: 🧱 Резать стенку" : "Режим: 🔥/❄️ Тепло",
+  fmt3: (v) => isRuLang() ? (v > 0.5 ? "Дирихле (u|∂Ω = 0)" : "Нейман (∂_n u = 0)") : (v > 0.5 ? "Dirichlet (u|∂Ω = 0)" : "Neumann (∂_n u = 0)"),
+  fmt4: (v) => isRuLang() ? (v > 0.5 ? "Кисть: Резать стенку" : "Кисть: Тепло / Холод") : (v > 0.5 ? "Brush: Carve wall" : "Brush: Heat / Cold"),
   init(d, sub) {
     const mode = sub || (d.v === "wave_smooth" || d.v === "schrodinger_blowup" ? "wave_smooth" : "hotspots_pde");
     const GW = 120, GH = 70, N = GW * GH;
@@ -422,15 +422,15 @@ ENGINES.heat = {
     });
 
     const maxEdge = st.de[mi] <= 1.5, minEdge = st.de[ni] <= 1.5;
-    [[mxX, mxY, maxEdge ? "🔥 MAX НА КРАЮ ✓" : "🔥 MAX", "#f97316"],
-     [mnX, mnY, minEdge ? "❄️ MIN НА КРАЮ ✓" : "❄️ MIN", "#38bdf8"]].forEach(([x, y, lb, col]) => {
+    [[mxX, mxY, isRuLang() ? (maxEdge ? "MAX НА КРАЮ ✓" : "MAX") : (maxEdge ? "MAX ON EDGE ✓" : "MAX"), "#f97316"],
+     [mnX, mnY, isRuLang() ? (minEdge ? "MIN НА КРАЮ ✓" : "MIN") : (minEdge ? "MIN ON EDGE ✓" : "MIN"), "#38bdf8"]].forEach(([x, y, lb, col]) => {
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.stroke();
       pill(ctx, W, H, x, y - 22, lb, col, p);
     });
-    if (isDirichlet) pill(ctx, W, H, W * 0.5, H * 0.14, "Граница Дирихле (u=0): холод у стенок держит жар ВНУТРИ!", p.c1, p);
-    else if (st.mode === "hotspots_hole") pill(ctx, W, H, W * 0.5, H * 0.14, "⚠️ Дырки ломают односвязность — жар может застрять внутри!", p.error, p);
-    return `${isDirichlet ? "Дирихле" : "Нейман"} · шаг ${st.step} · 🔥 ${maxEdge ? "КРАЙ ✓" : "d=" + st.de[mi]} · ❄️ ${minEdge ? "КРАЙ ✓" : "d=" + st.de[ni]}`;
+    if (isDirichlet) pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? "Граница Дирихле (u=0): холод у стенок держит максимум ВНУТРИ" : "Dirichlet boundary (u=0): cold walls trap maximum INSIDE", p.c1, p);
+    else if (st.mode === "hotspots_hole") pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? "Отверстия ломают односвязность — максимум тепла может остаться внутри" : "Holes break simple connectivity — hottest spot can stay inside", p.error, p);
+    return isRuLang() ? `${isDirichlet ? "Дирихле" : "Нейман"} · шаг ${st.step} · max: ${maxEdge ? "КРАЙ ✓" : "d=" + st.de[mi]} · min: ${minEdge ? "КРАЙ ✓" : "d=" + st.de[ni]}` : `${isDirichlet ? "Dirichlet" : "Neumann"} · step ${st.step} · max: ${maxEdge ? "EDGE ✓" : "d=" + st.de[mi]} · min: ${minEdge ? "EDGE ✓" : "d=" + st.de[ni]}`;
   }
 };
 
@@ -443,8 +443,8 @@ ENGINES.color_graph = {
   ],
   fmt1: (v, d, st) => st?.mode === "ramsey_edge" ? `Вершин K_${Math.round(5 + v * 4)}` : `Угол θ = ${(5.7 + v * 60.1).toFixed(1)}°`,
   fmt2: (v) => `Цветов: ${v > 0.68 ? 4 : 3}`,
-  fmt3: (v) => `Допуск ±${(0.01 + v * 0.05).toFixed(3)}`,
-  fmt4: (v) => v > 0.5 ? "Круги R=1: ВКЛ" : "Круги R=1: ВЫКЛ",
+  fmt3: (v) => `${isRuLang() ? "Допуск" : "Tolerance"} ±${(0.01 + v * 0.05).toFixed(3)}`,
+  fmt4: (v) => isRuLang() ? (v > 0.5 ? "Круги R=1: ВКЛ" : "Круги R=1: ВЫКЛ") : (v > 0.5 ? "Circles R=1: ON" : "Circles R=1: OFF"),
   init(d, sub) {
     const mode = sub || (d.v === "ramsey_edge" ? "ramsey_edge" : "hadwiger_nelson");
     const st = { mode, k: 3, nodes: [], edges: [], cols: [], eCols: [], hover: -1, lastKey: "" };
@@ -549,8 +549,8 @@ ENGINES.color_graph = {
       st.nodes.forEach((nd, i) => {
         ctx.fillStyle = p.fg; ctx.beginPath(); ctx.arc(cx + nd.x * sc, cy - nd.y * sc, 9, 0, Math.PI * 2); ctx.fill();
       });
-      pill(ctx, W, H, W * 0.5, H * 0.14, tris.length ? `🔺 Пойман одноцветный Δ K₃ (${tris.length} шт.)! При n≥6 их нельзя убрать!` : `✓ 0 одноцветных Δ K₃! (Возможно только при n ≤ 5!)`, tris.length ? p.warning : p.success, p);
-      return `Рамсей K_${n} · Одноцветных треугольников K₃: ${tris.length} (R(3,3)=6)`;
+      pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? (tris.length ? `Найден одноцветный Δ K₃ (${tris.length} шт.) — при n ≥ 6 он неизбежен` : `0 одноцветных Δ K₃ (возможно только при n ≤ 5)`) : (tris.length ? `Monochromatic K₃ found (${tris.length}) — forced for all n ≥ 6` : `0 monochromatic K₃ triangles (only possible for n ≤ 5)`), tris.length ? p.warning : p.success, p);
+      return isRuLang() ? `Рамсей K_${n} · Одноцветных K₃: ${tris.length} (R(3,3)=6)` : `Ramsey K_${n} · Monochromatic K₃: ${tris.length} (R(3,3)=6)`;
     }
 
     st.hover = -1; let bd = 24;
@@ -576,9 +576,9 @@ ENGINES.color_graph = {
       ctx.strokeStyle = i === st.hover ? p.warning : "#fff"; ctx.lineWidth = i === st.hover ? 3 : 2; ctx.stroke();
       ctx.fillStyle = "#fff"; ctx.font = "bold 12px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.fillText(String(st.cols[i] + 1), x, y + 4); ctx.textAlign = "left";
     });
-    if (clashPos) pill(ctx, W, H, clashPos[0], clashPos[1] - 18, "⚡ КОНФЛИКТ: длина = 1.000!", p.error, p);
-    else pill(ctx, W, H, W * 0.5, H * 0.14, "✓ Раскраска чистая! Жми пресет θ* — поймаешь тупик", p.success, p);
-    return `V=${st.nodes.length} · Рёбер длины 1: ${st.edges.length} · Конфликтов: ${clashes}`;
+    if (clashPos) pill(ctx, W, H, clashPos[0], clashPos[1] - 18, isRuLang() ? "КОНФЛИКТ: длина = 1.000" : "CLASH: unit distance = 1.000", p.error, p);
+    else pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? "Раскраска чистая ✓ · Выберите угол θ* для проверки конфликта" : "Valid coloring ✓ · Sweep angle θ to trigger a unit-distance clash", p.success, p);
+    return isRuLang() ? `V=${st.nodes.length} · Рёбер длины 1: ${st.edges.length} · Конфликтов: ${clashes}` : `V=${st.nodes.length} · Unit edges: ${st.edges.length} · Clashes: ${clashes}`;
   }
 };
 
@@ -591,8 +591,8 @@ ENGINES.poly3d = {
   ],
   fmt1: (v) => `Масштаб ${(0.7 + v * 0.7).toFixed(2)}×`,
   fmt2: (v) => `Ценник: ${Math.round(16 + v * 1008)} бит`,
-  fmt3: (v) => `4D-угол XW = ${(v * 360).toFixed(0)}°`,
-  fmt4: (v) => `Перекос ε = ${(0.05 + v * 0.35).toFixed(2)}`,
+  fmt3: (v) => `${isRuLang() ? "4D-угол XW" : "4D angle XW"} = ${(v * 360).toFixed(0)}°`,
+  fmt4: (v) => `${isRuLang() ? "Перекос" : "Skew"} ε = ${(0.05 + v * 0.35).toFixed(2)}`,
   init(d, sub) {
     const mode = sub || (d.v === "torus_iso" || d.v === "symplectic_pack" ? "torus_iso" : (d.v === "mahler_polar" || d.v === "borsuk_sphere" ? "mahler_polar" : "smale_hirsch"));
     // Gray-code Hamiltonian path on 4D hypercube (16 vertices visited by Simplex!)
@@ -643,9 +643,9 @@ ENGINES.poly3d = {
       const spT = Math.min(1, st.prog / 0.18), p0 = v4d[st.gray4[0]], pE = v4d[st.gray4[15]];
       const sq = proj3([p0[0] + (pE[0] - p0[0]) * spT, p0[1] + (pE[1] - p0[1]) * spT, p0[2] + (pE[2] - p0[2]) * spT]);
       glowStroke(ctx, () => { ctx.moveTo(pv[st.gray4[0]][0], pv[st.gray4[0]][1]); ctx.lineTo(sq[0], sq[1]); }, p.success, 3.4, 0.3);
-      pill(ctx, W, H, pv[st.gray4[15]][0], pv[st.gray4[15]][1] - 22, "★ 4D-ОПТИМУМ (Смейл #9 пробил 4D насквозь!)", p.success, p);
-      if (st.prog < 0.96) pill(ctx, W, H, sx, sy0 - 18, `🔴 Симплекс: угол ${Math.ceil(sP + 1)} / 16 (2⁴!)`, p.error, p);
-      return `4D-Тессеракт Клее–Минти · 🔴 Симплекс: ${Math.min(16, Math.ceil(sP + 1))}/16 · 🟢 Смейл #9: ${spT >= 1 ? "ФИНИШ ✓" : "летит"}`;
+      pill(ctx, W, H, pv[st.gray4[15]][0], pv[st.gray4[15]][1] - 22, isRuLang() ? "★ 4D-ОПТИМУМ (Смейл #9)" : "★ 4D OPTIMUM (Smale #9)", p.success, p);
+      if (st.prog < 0.96) pill(ctx, W, H, sx, sy0 - 18, isRuLang() ? `Симплекс: угол ${Math.ceil(sP + 1)} / 16 (2⁴)` : `Simplex: vertex ${Math.ceil(sP + 1)} / 16 (2⁴)`, p.error, p);
+      return isRuLang() ? `4D Клее–Минти · Симплекс: ${Math.min(16, Math.ceil(sP + 1))}/16 · Смейл #9: ${spT >= 1 ? "ФИНИШ ✓" : "в пути"}` : `4D Klee–Minty · Simplex: ${Math.min(16, Math.ceil(sP + 1))}/16 · Smale #9: ${spT >= 1 ? "DONE ✓" : "running"}`;
     }
 
     if (st.mode === "smale_hirsch") {
@@ -678,9 +678,9 @@ ENGINES.poly3d = {
       ctx.stroke(); ctx.setLineDash([]);
       const spT = Math.min(1, st.prog / 0.22), sq = proj3([p0[0] + (pE[0] - p0[0]) * spT, p0[1] + (pE[1] - p0[1]) * spT, p0[2] + (pE[2] - p0[2]) * spT]);
       glowStroke(ctx, () => { ctx.moveTo(pv[0][0], pv[0][1]); ctx.lineTo(sq[0], sq[1]); }, p.success, 3.2, 0.28);
-      pill(ctx, W, H, pv[7][0], pv[7][1] - 24, spT >= 1 ? "★ ОПТИМУМ (Смейл #9 победил!)" : "★ ОПТИМУМ", p.success, p);
-      if (st.prog < 0.96) pill(ctx, W, H, sx, sy0 - 18, `🔴 Симплекс: угол ${Math.ceil(sP + 1)}/8`, p.error, p);
-      return `🔴 Симплекс: ${Math.min(8, Math.ceil(sP + 1))}/8 · 🟡 Внутр.: ${Math.round(iT * 100)}% · 🟢 Смейл #9: ${spT >= 1 ? "ФИНИШ ✓" : "летит"}`;
+      pill(ctx, W, H, pv[7][0], pv[7][1] - 24, isRuLang() ? (spT >= 1 ? "★ ОПТИМУМ (Смейл #9 ✓)" : "★ ОПТИМУМ") : (spT >= 1 ? "★ OPTIMUM (Smale #9 ✓)" : "★ OPTIMUM"), p.success, p);
+      if (st.prog < 0.96) pill(ctx, W, H, sx, sy0 - 18, isRuLang() ? `Симплекс: угол ${Math.ceil(sP + 1)}/8` : `Simplex: vertex ${Math.ceil(sP + 1)}/8`, p.error, p);
+      return isRuLang() ? `Симплекс: ${Math.min(8, Math.ceil(sP + 1))}/8 · Внутр.: ${Math.round(iT * 100)}% · Смейл #9: ${spT >= 1 ? "ФИНИШ ✓" : "в пути"}` : `Simplex: ${Math.min(8, Math.ceil(sP + 1))}/8 · Interior: ${Math.round(iT * 100)}% · Smale #9: ${spT >= 1 ? "DONE ✓" : "running"}`;
     }
 
     if (st.mode === "torus_iso") {
@@ -702,8 +702,8 @@ ENGINES.poly3d = {
         ctx.beginPath(); ctx.arc(c[0], c[1], Math.max(5, (r * 110) / c[2]), 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
-      pill(ctx, W, H, W * 0.5, H * 0.14, "Симплектическая упаковка сфер в 3D-торе", p.c2, p);
-      return `Упаковано сфер: ${nb} · Радиус трубки: ${r.toFixed(2)}`;
+      pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? "Геометрия 3D-тора и упаковка сфер" : "3D torus geometry and sphere packing", p.c2, p);
+      return isRuLang() ? `Сфер: ${nb} · Радиус трубки: ${r.toFixed(2)}` : `Spheres: ${nb} · Tube radius: ${r.toFixed(2)}`;
     }
     const segs = 16, dualSc = 0.45 + v2 * 0.7, rings = [];
     for (let i = 0; i <= 8; i++) {
@@ -722,8 +722,8 @@ ENGINES.poly3d = {
     ctx.stroke(); ctx.globalAlpha = 1;
     const oct = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(q => proj3([q[0]*dualSc, q[1]*dualSc, q[2]*dualSc]));
     glowStroke(ctx, () => { [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]].forEach(([u, vv]) => { ctx.moveTo(oct[u][0], oct[u][1]); ctx.lineTo(oct[vv][0], oct[vv][1]); }); }, p.warning, 2, 0.22);
-    pill(ctx, W, H, W * 0.5, H * 0.14, "Тело K (синее) и его полярный двойник K° (золотой)", p.warning, p);
-    return `Объём Малера Vol(K)·Vol(K°) ≥ 4ⁿ/n!`;
+    pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? "Выпуклое тело K (синее) и его полярный двойник K° (золотой)" : "Convex body K (blue) and its polar dual K° (gold)", p.warning, p);
+    return isRuLang() ? `Объём Малера Vol(K)·Vol(K°) ≥ 4ⁿ/n!` : `Mahler volume Vol(K)·Vol(K°) ≥ 4ⁿ/n!`;
   }
 };
 
@@ -736,8 +736,8 @@ ENGINES.moat = {
   ],
   fmt1: (v) => `Прыжок D = ${(1.42 + v * 3.1).toFixed(2)}`,
   fmt2: (v) => `Зум ${(0.75 + v * 2.1).toFixed(1)}×`,
-  fmt3: (v) => `Глубина BFS: ${v > 0.95 ? "ВСЯ" : Math.round(1 + v * 35)}`,
-  fmt4: (v) => v > 0.5 ? "Круги норм: ВКЛ" : "Круги норм: ВЫКЛ",
+  fmt3: (v) => isRuLang() ? `Глубина BFS: ${v > 0.95 ? "ВСЯ" : Math.round(1 + v * 35)}` : `BFS depth: ${v > 0.95 ? "ALL" : Math.round(1 + v * 35)}`,
+  fmt4: (v) => isRuLang() ? (v > 0.5 ? "Круги норм: ВКЛ" : "Круги норм: ВЫКЛ") : (v > 0.5 ? "Norm rings: ON" : "Norm rings: OFF"),
   init(d, sub) { return { mode: sub === "mosaic" ? "mosaic" : "gaussian_moat", seedA: 1, seedB: 1, waveCap: 9999, anim: false, waveT: 0, mosaic: sub === "mosaic", cacheD: -1, res: null }; },
   bfs(D, sa, sb) {
     const D2 = D * D + 1e-9; let sIdx = 0, best = 1e9;
@@ -776,7 +776,7 @@ ENGINES.moat = {
       ctx.beginPath(); ctx.arc(cx, cy, moatR, 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = 0.9; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(cx, cy, moatR, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      pill(ctx, W, H, cx, cy - moatR - 14, "🚫 НЕПРОХОДИМЫЙ ГАУССОВ РОВ!", p.error, p);
+      pill(ctx, W, H, cx, cy - moatR - 14, isRuLang() ? "НЕПРОХОДИМЫЙ ГАУССОВ РОВ" : "IMPASSABLE GAUSSIAN MOAT", p.error, p);
     }
     ctx.strokeStyle = p.primary; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.1; ctx.beginPath();
     for (let i = 0; i < st.res.edges.length; i++) {
@@ -797,7 +797,7 @@ ENGINES.moat = {
     ctx.globalAlpha = 1;
     ctx.save(); ctx.strokeStyle = p.warning; ctx.globalAlpha = 0.6; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(PTR.x * W, PTR.y * H, D * sc, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    return `Прыжок D=${D.toFixed(2)} · Достижимо: ${st.res.hit ? ">" : ""}${st.res.count} простых · R=${st.res.maxR.toFixed(1)}`;
+    return isRuLang() ? `Прыжок D=${D.toFixed(2)} · Достижимо: ${st.res.hit ? ">" : ""}${st.res.count} простых · R=${st.res.maxR.toFixed(1)}` : `Step D=${D.toFixed(2)} · Reachable: ${st.res.hit ? ">" : ""}${st.res.count} primes · R=${st.res.maxR.toFixed(1)}`;
   }
 };
 
@@ -818,7 +818,7 @@ ENGINES.zeta = {
     if (st?.mode === "fourier_wave") return `${(0.5 + v * 1.5).toFixed(1)}×`;
     return `Re(s) = ${(0.5 + v * 0.48).toFixed(3)}`;
   },
-  fmt3: (v) => v > 0.5 ? "Вид: (ψ(x)−x)/√x" : "Вид: ψ(x) Чебышёва",
+  fmt3: (v) => isRuLang() ? (v > 0.5 ? "Вид: (ψ(x)−x)/√x" : "Вид: ψ(x) Чебышёва") : (v > 0.5 ? "View: (ψ(x)−x)/√x" : "View: Chebyshev ψ(x)"),
   fmt4: (v) => `x_max = ${Math.round(40 + v * 120)}`,
   init(d, sub) {
     const raw = sub || d.v || "quasi_riemann";
@@ -868,7 +868,7 @@ ENGINES.zeta = {
     ctx.strokeStyle = p.border; ctx.strokeRect(lx, ly, lw, lh);
     ctx.fillStyle = p.muted; ctx.font = "11px ui-monospace, monospace";
     ctx.fillText("Re=0", lx, ly + lh + 16); ctx.fillText("1/2", tx(0.5) - 10, ly + lh + 16); ctx.fillText("1", tx(1) - 6, ly + lh + 16);
-    pill(ctx, W, H, tx(shieldLim), ly - 14, st.fullRH ? "🛡️ Полная RH: Re=1/2 (Anthropic)" : "🛡️ Запретная зона > 7/8 (OpenAI)", p.success, p);
+    pill(ctx, W, H, tx(shieldLim), ly - 14, isRuLang() ? (st.fullRH ? "Полная RH: Re = 1/2 (Anthropic)" : "Запретная зона > 7/8 (OpenAI)") : (st.fullRH ? "Full RH: Re = 1/2 (Anthropic)" : "Zero-free bound > 7/8 (OpenAI)"), p.success, p);
 
     // Right panel: Exact von Mangoldt formula (psi(x) OR normalized error (psi(x)-x)/sqrt(x)!)
     const rx = lx + lw + 28, ry = ly, rw = W - rx - 24, rh = lh;
@@ -912,10 +912,9 @@ ENGINES.zeta = {
     }, bad ? p.error : p.primary, 2.3, 0.2);
 
     pill(ctx, W, H, rx + rw * 0.5, ry + 18,
-      bad ? (st.isSiegel ? "☢️ Ноль Ландау–Зигеля: монотонный обвал −x^β/β!" : "☢️ Ошибка взрывается как x^(σ−1/2)!") :
-      (showNormErr ? "✓ При RH: (ψ(x)−x)/√x ограничено O(log² x)!" : `✓ Точная явная формула фон Мангольдта (${nH} нулей)`),
+      isRuLang() ? (bad ? (st.isSiegel ? "Ноль Ландау–Зигеля: монотонный сдвиг −x^β/β" : "Ошибка взрывается как x^(σ−1/2)") : (showNormErr ? "При RH: (ψ(x)−x)/√x ограничено O(log² x)" : `Явная формула фон Мангольдта (${nH} нулей)`)) : (bad ? (st.isSiegel ? "Landau–Siegel zero: monotone drift −x^β/β" : "Error explodes as x^(σ−1/2)") : (showNormErr ? "Under RH: (ψ(x)−x)/√x stays within O(log² x)" : `Explicit von Mangoldt formula (${nH} zeros)`)),
       bad ? p.error : p.primary, p);
-    return `Нулей: ${nH} · Re=${st.rogueSig.toFixed(3)} · max|ψ−x|/√x = ${maxErr.toFixed(2)}`;
+    return isRuLang() ? `Нулей: ${nH} · Re=${st.rogueSig.toFixed(3)} · max|ψ−x|/√x = ${maxErr.toFixed(2)}` : `Zeros: ${nH} · Re=${st.rogueSig.toFixed(3)} · max|ψ−x|/√x = ${maxErr.toFixed(2)}`;
   }
 };
 
@@ -1184,7 +1183,7 @@ ENGINES.elliptic = {
         ctx.fillText(ln, rx + 14, ty); ty += 22;
       });
       const discF = 16 * (A * B * (A + B)) ** 2;
-      return `Кривая Фрея · Δ = 16(aⁿbⁿcⁿ)² ≈ ${discF.toFixed(1)}`;
+      return isRuLang() ? `Кривая Фрея · Δ = 16(aⁿbⁿcⁿ)² ≈ ${discF.toFixed(1)}` : `Frey curve · Δ = 16(aⁿbⁿcⁿ)² ≈ ${discF.toFixed(1)}`;
     }
 
     // ---- MODE A: EFFORTLESS DRAGGABLE P + Q GEOMETRY ----
@@ -1677,8 +1676,8 @@ ENGINES.complexity = {
   ],
   fmt1: (v) => `Константа C = ${(1.5 + v * 9.5).toFixed(1)}`,
   fmt2: (v) => `n ≈ ${fmtK(Math.pow(10, 1.5 + v * 8.5))}`,
-  fmt3: (v) => `Степень (log n)^${(0.3 + v * 0.4).toFixed(2)}`,
-  fmt4: (v) => `Порог 2^(${(0.3 + v * 0.7).toFixed(2)}n)`,
+  fmt3: (v) => `${isRuLang() ? "Степень" : "Exponent"} (log n)^${(0.3 + v * 0.4).toFixed(2)}`,
+  fmt4: (v) => `${isRuLang() ? "Порог" : "Bound"} 2^(${(0.3 + v * 0.7).toFixed(2)}n)`,
   init(d, sub) {
     const mode = sub || (d.v === "eth_3sat" ? "eth_3sat" : "ugc_games");
     const rng = mulberry32(d.id * 313);
@@ -1807,8 +1806,8 @@ ENGINES.complexity = {
       ctx.strokeStyle = i === st.walker ? p.fg : "#fff"; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = "#fff"; ctx.font = "bold 11px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.fillText(String(nd.lbl), x, y + 4); ctx.textAlign = "left";
     });
-    pill(ctx, W, H, W * 0.5, H * 0.14, st.derand ? "✓ Детерминированный обход (L = BPL без случайности!)" : "🎲 Случайное блуждание (нажми действие = убрать монетку)", st.derand ? p.success : p.warning, p);
-    return `${st.derand ? "Дерандомизация L=BPL ✓" : "Случайный обход"} · Ограничений: ${Math.round(sat / Math.max(1, tot) * 100)}%`;
+    pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? (st.derand ? "Детерминированный обход (L = BPL без случайности)" : "Случайное блуждание (кнопка отключает случайность)") : (st.derand ? "Deterministic walk (L = BPL derandomized)" : "Random walk (click action to derandomize)"), st.derand ? p.success : p.warning, p);
+    return isRuLang() ? `${st.derand ? "Дерандомизация L=BPL ✓" : "Случайный обход"} · Ограничений: ${Math.round(sat / Math.max(1, tot) * 100)}%` : `${st.derand ? "Derandomized L=BPL ✓" : "Random walk"} · Constraints: ${Math.round(sat / Math.max(1, tot) * 100)}%`;
   }
 };
 
@@ -1832,8 +1831,8 @@ ENGINES.percolation = {
     return `T = ${(0.6 + v * 3.4).toFixed(3)} (T_c=2.269)`;
   },
   fmt2: (v, d, st) => st?.mode === "thorp_shuffle" ? `Колода: ${Math.round(16 + v * 48)} карт` : `Поле h = ${((v - 0.5) * 1.2).toFixed(2)}`,
-  fmt3: (v) => `${Math.round(400 + v * 11600)} шагов/кадр`,
-  fmt4: (v) => v > 0.4 ? "Осциллограф M(t): ВКЛ" : "Осциллограф M(t): ВЫКЛ",
+  fmt3: (v) => `${Math.round(400 + v * 11600)} ${isRuLang() ? "шагов/кадр" : "steps/frame"}`,
+  fmt4: (v) => isRuLang() ? (v > 0.4 ? "Осциллограф M(t): ВКЛ" : "Осциллограф M(t): ВЫКЛ") : (v > 0.4 ? "M(t) scope: ON" : "M(t) scope: OFF"),
   init(d, sub) {
     const raw = sub || d.v || "ising_spin";
     const mode = ["ising_spin", "xy_vortex", "percolation_pc", "thorp_shuffle"].includes(raw)
@@ -1899,8 +1898,8 @@ ENGINES.percolation = {
         ctx.fillRect(x0 - cw * 0.35, yTop - 16, cw * 0.7, 16);
         ctx.fillRect(x1 - cw * 0.35, yBot, cw * 0.7, 18);
       }
-      pill(ctx, W, H, W * 0.5, H * 0.14, `Тасование Торпа: ${rounds} раундов · Перемешано на ${mixPct}% (порог O(log n) ≈ ${Math.ceil(Math.log2(N))})`, mixPct > 85 ? p.success : p.warning, p);
-      return `N=${N} карт · Раундов: ${rounds} · Инверсий: ${inv}/${maxInv} (${mixPct}%)`;
+      pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? `Тасование Торпа: ${rounds} раундов · Перемешано на ${mixPct}% (порог O(log n) ≈ ${Math.ceil(Math.log2(N))})` : `Thorp shuffle: ${rounds} passes · Mixing ${mixPct}% (O(log n) ≈ ${Math.ceil(Math.log2(N))})`, mixPct > 85 ? p.success : p.warning, p);
+      return isRuLang() ? `N=${N} карт · Раундов: ${rounds} · Инверсий: ${inv}/${maxInv} (${mixPct}%)` : `N=${N} cards · Passes: ${rounds} · Inversions: ${inv}/${maxInv} (${mixPct}%)`;
     }
 
     if (st.mode === "percolation_pc") {
@@ -1938,9 +1937,9 @@ ENGINES.percolation = {
         ctx.fillRect(x * cw + 0.5, y * ch + 0.5, Math.max(1, cw - 1), Math.max(1, ch - 1));
       }
       pill(ctx, W, H, W * 0.5, H * 0.14,
-        spanned ? `🌊 ПРОБОЙ ПЕРКОЛЯЦИИ! Вода прошла сверху донизу (p=${prob.toFixed(3)} ≥ p_c≈0.593)` : `🪨 Закрыто: вода застряла (подними p выше порога p_c ≈ 0.593!)`,
+        isRuLang() ? (spanned ? `Пробой перколяции: путь открыт сверху донизу (p=${prob.toFixed(3)} ≥ p_c≈0.593)` : `Закрыто: путь заблокирован (поднимите p выше p_c ≈ 0.593)`) : (spanned ? `Percolation breakthrough: spanning cluster (p=${prob.toFixed(3)} ≥ p_c≈0.593)` : `Blocked: no spanning path (raise p past p_c ≈ 0.593)`),
         spanned ? p.success : p.warning, p);
-      return `p=${prob.toFixed(3)} · p_c≈0.593 · Промокло: ${wetCnt}/${PW * PH} · ${spanned ? "ПРОБОЙ ✓" : "Нет пути"}`;
+      return isRuLang() ? `p=${prob.toFixed(3)} · p_c≈0.593 · Промокло: ${wetCnt}/${PW * PH} · ${spanned ? "ПРОБОЙ ✓" : "Нет пути"}` : `p=${prob.toFixed(3)} · p_c≈0.593 · Wet: ${wetCnt}/${PW * PH} · ${spanned ? "SPANNING ✓" : "No path"}`;
     }
 
     if (st.mode === "xy_vortex") {
@@ -1983,9 +1982,9 @@ ENGINES.percolation = {
         }
       }
       pill(ctx, W, H, W * 0.5, H * 0.14,
-        vortP + vortM > 6 ? `🌀 Фазовый переход БКТ (T > 0.89): родились свободные вихри (+${vortP} / −${vortM})!` : `🧲 Низкая T: вихри связаны в пары (+${vortP} / −${vortM}) · Клик = вбросить вихрь`,
+        isRuLang() ? (vortP + vortM > 6 ? `Переход БКТ (T > 0.89): свободные вихри (+${vortP} / −${vortM})` : `Низкая T: вихри связаны в пары (+${vortP} / −${vortM}) · Клик вбрасывает вихрь`) : (vortP + vortM > 6 ? `BKT transition (T > 0.89): unbound vortices (+${vortP} / −${vortM})` : `Low T: bound vortex pairs (+${vortP} / −${vortM}) · Click to inject vortex`),
         vortP + vortM > 6 ? p.error : p.success, p);
-      return `XY-модель · T=${T.toFixed(2)} · Вихри +1: ${vortP} · Антивихри −1: ${vortM}`;
+      return isRuLang() ? `XY-модель · T=${T.toFixed(2)} · Вихри +1: ${vortP} · Антивихри −1: ${vortM}` : `XY model · T=${T.toFixed(2)} · Vortices +1: ${vortP} · Antivortices −1: ${vortM}`;
     }
 
     // EXACT 2D ISING METROPOLIS-HASTINGS (GW=80, GH=50) + Live M(t) Oscillograph!
@@ -2035,10 +2034,9 @@ ENGINES.percolation = {
 
     const nearTc = Math.abs(T - 2.269) < 0.16;
     pill(ctx, W, H, W * 0.5, H * 0.14,
-      nearTc ? `🔥 КРИТИЧЕСКАЯ ТОЧКА T_c = 2.269! Фрактальные островки всех масштабов!` :
-      (T < 2.269 ? `🧲 Порядок (T < 2.269): спины выстраиваются в магнит (|M|=${Math.abs(M).toFixed(2)})` : `💨 Хаос (T > 2.269): тепло разрушило магнит (|M|=${Math.abs(M).toFixed(2)})`),
+      isRuLang() ? (nearTc ? `Критическая точка T_c = 2.269: фрактальные кластеры всех масштабов` : (T < 2.269 ? `Порядок (T < 2.269): спины выстраиваются в магнит (|M|=${Math.abs(M).toFixed(2)})` : `Хаос (T > 2.269): тепло разрушило порядок (|M|=${Math.abs(M).toFixed(2)})`)) : (nearTc ? `Critical point T_c = 2.269: fractal clusters at all scales` : (T < 2.269 ? `Ordered phase (T < 2.269): aligned domains (|M|=${Math.abs(M).toFixed(2)})` : `Disordered phase (T > 2.269): thermal chaos (|M|=${Math.abs(M).toFixed(2)})`)),
       nearTc ? p.warning : (T < 2.269 ? p.primary : p.error), p);
-    return `T=${T.toFixed(3)} (T_c=2.269) · M=${M.toFixed(3)} · ${sweeps} спинов/кадр`;
+    return isRuLang() ? `T=${T.toFixed(3)} (T_c=2.269) · M=${M.toFixed(3)} · ${sweeps} спинов/кадр` : `T=${T.toFixed(3)} (T_c=2.269) · M=${M.toFixed(3)} · ${sweeps} flips/frame`;
   }
 };
 
@@ -2051,8 +2049,8 @@ ENGINES.quantum = {
   ],
   fmt1: (v, d, st) => st?.mode === "mub_6d" ? `Базисов: ${Math.round(2 + v * 5)} (макс. 3!)` : (st?.mode === "shor_exact" ? `Период r = ${Math.round(3 + v * 11)}` : `Беспорядок W = ${(v * 5).toFixed(2)}`),
   fmt2: (v, d, st) => st?.mode === "shor_exact" ? `Перекос решётки ${(v * 100).toFixed(0)}%` : `Ширина пакета ${(4 + v * 14).toFixed(1)}`,
-  fmt3: (v) => `Импульс k₀ = ${((v - 0.5) * 2.4).toFixed(2)}`,
-  fmt4: (v) => v > 0.45 ? "Re(ψ) и Im(ψ): ВКЛ" : "Только |ψ|²",
+  fmt3: (v) => `${isRuLang() ? "Импульс" : "Momentum"} k₀ = ${((v - 0.5) * 2.4).toFixed(2)}`,
+  fmt4: (v) => isRuLang() ? (v > 0.45 ? "Re(ψ) и Im(ψ): ВКЛ" : "Только |ψ|²") : (v > 0.45 ? "Re(ψ) & Im(ψ): ON" : "|ψ|² only"),
   init(d, sub) {
     const raw = sub || d.v || "anderson_loc";
     const mode = ["anderson_loc", "mub_6d", "shor_exact"].includes(raw) ? raw : (raw === "entanglement_key" ? "mub_6d" : "anderson_loc");
@@ -2120,9 +2118,9 @@ ENGINES.quantum = {
       }
       ctx.textAlign = "left";
       pill(ctx, W, H, W * 0.5, H * 0.14,
-        mubCount <= 3 ? `✓ d=6: ${mubCount} базиса идеально несмещены (|<e|f>|² = 1/6 ≈ 0.17)` : `⛔ ПРОТИВОРЕЧИЕ! 4-й базис в ℂ⁶ невозможен (дефект Грама = ${err.toFixed(3)})`,
+        isRuLang() ? (mubCount <= 3 ? `d=6: ${mubCount} базиса идеально несмещены (|⟨e|f⟩|² = 1/6)` : `Противоречие: 4-й базис в ℂ⁶ невозможен (дефект Грама = ${err.toFixed(3)})`) : (mubCount <= 3 ? `d=6: ${mubCount} bases mutually unbiased (|⟨e|f⟩|² = 1/6)` : `Obstruction: a 4th MUB in ℂ⁶ is impossible (Gram defect = ${err.toFixed(3)})`),
         mubCount <= 3 ? p.success : p.error, p);
-      return `dim=6 · Базисов: ${mubCount} · Целевое |⟨e|f⟩|²=1/6 · Ошибка=${err.toFixed(3)}`;
+      return isRuLang() ? `dim=6 · Базисов: ${mubCount} · Целевое |⟨e|f⟩|²=1/6 · Ошибка=${err.toFixed(3)}` : `dim=6 · Bases: ${mubCount} · Target |⟨e|f⟩|²=1/6 · Error=${err.toFixed(3)}`;
     }
 
     if (st.mode === "shor_exact") {
@@ -2150,7 +2148,7 @@ ENGINES.quantum = {
       ctx.strokeStyle = p.warning; ctx.setLineDash([4, 3]); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(st.targetX * W, st.targetY * H); ctx.lineTo(bestP[0], bestP[1]); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = p.error; ctx.beginPath(); ctx.arc(st.targetX * W, st.targetY * H, 6, 0, Math.PI * 2); ctx.fill();
-      pill(ctx, W, H, W * 0.28, H * 0.88, `Решётка L(B) · CVP d=${bestD.toFixed(2)} (тяни красную точку!)`, p.c5, p);
+      pill(ctx, W, H, W * 0.28, H * 0.88, isRuLang() ? `Решётка L(B) · CVP d=${bestD.toFixed(2)} (тяни точку)` : `Lattice L(B) · CVP d=${bestD.toFixed(2)} (drag target)`, p.c5, p);
 
       // Right half: Exact QFT spectrum |QFT(r)|^2 with peaks at k * Q / r!
       const rx = W * 0.58, rw = W * 0.38, ry = 104, rh = H - 168, Q = 128;
@@ -2164,8 +2162,8 @@ ENGINES.quantum = {
           if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
       }, p.primary, 2.2, 0.22);
-      pill(ctx, W, H, rx + rw * 0.5, ry + 18, `Спектр QFT (Шор / решётки): ${rPer} пиков при k·Q/${rPer}!`, p.primary, p);
-      return `Постквантовая решётка · Период r=${rPer} · dist(CVP)=${bestD.toFixed(2)}`;
+      pill(ctx, W, H, rx + rw * 0.5, ry + 18, isRuLang() ? `Спектр QFT: ${rPer} пиков при k·Q/${rPer}` : `QFT spectrum: ${rPer} peaks at k·Q/${rPer}`, p.primary, p);
+      return isRuLang() ? `Решётка и QFT · Период r=${rPer} · dist(CVP)=${bestD.toFixed(2)}` : `Lattice & QFT · Period r=${rPer} · dist(CVP)=${bestD.toFixed(2)}`;
     }
 
     // EXACT UNITARY 1D SCHRODINGER ANDERSON LOCALIZATION (RK4 Integration!)
@@ -2239,9 +2237,9 @@ ENGINES.quantum = {
     }, Wdis > 2.2 ? p.c5 : p.primary, 2.6, 0.25);
 
     pill(ctx, W, H, W * 0.5, H * 0.14,
-      Wdis > 2.2 ? `🔒 Локализация Андерсона! Беспорядок W=${Wdis.toFixed(1)} запер волну (ξ ≈ ${locLen.toFixed(1)} узлов)` : `🌊 Металл (W=${Wdis.toFixed(1)}): квантовая волна свободно течёт · Клик = коллапс!`,
+      isRuLang() ? (Wdis > 2.2 ? `Локализация Андерсона: беспорядок W=${Wdis.toFixed(1)} запер волну (ξ ≈ ${locLen.toFixed(1)})` : `Металл (W=${Wdis.toFixed(1)}): волна течёт свободно · Клик сбрасывает пакет`) : (Wdis > 2.2 ? `Anderson localization: disorder W=${Wdis.toFixed(1)} traps the wave (ξ ≈ ${locLen.toFixed(1)})` : `Metallic phase (W=${Wdis.toFixed(1)}): wave propagates freely · Click to reset`),
       Wdis > 2.2 ? p.c5 : p.primary, p);
-    return `Унитарная эволюция ‖ψ‖²=${norm.toFixed(3)} · W=${Wdis.toFixed(2)} · Длина локал. ξ=${locLen.toFixed(1)}`;
+    return isRuLang() ? `‖ψ‖²=${norm.toFixed(3)} · W=${Wdis.toFixed(2)} · Длина локал. ξ=${locLen.toFixed(1)}` : `‖ψ‖²=${norm.toFixed(3)} · W=${Wdis.toFixed(2)} · Loc. length ξ=${locLen.toFixed(1)}`;
   }
 };
 
@@ -2254,8 +2252,8 @@ ENGINES.blackhole = {
   ],
   fmt1: (v, d, st) => st?.mode === "ads_gravity" ? `Температура T = ${(0.05 + v * 0.35).toFixed(3)}` : `Прицельный b = ${(2.5 + v * 6.5).toFixed(2)}M`,
   fmt2: (v, d, st) => st?.mode === "ads_gravity" ? `Заряд c = ${Math.round(12 + v * 108)}` : `Спин Керра a = ${(v * 0.98).toFixed(2)}M`,
-  fmt3: (v) => `Заряд Q = ${(v * 0.85).toFixed(2)}M`,
-  fmt4: (v) => `Шлейф: ${Math.round(14 + v * 56)} точек`,
+  fmt3: (v) => `${isRuLang() ? "Заряд" : "Charge"} Q = ${(v * 0.85).toFixed(2)}M`,
+  fmt4: (v) => isRuLang() ? `Шлейф: ${Math.round(14 + v * 56)} точек` : `Trail: ${Math.round(14 + v * 56)} pts`,
   init(d, sub) {
     const raw = sub || d.v || "penrose_mass";
     const mode = (raw === "ads_gravity" || raw === "qft_conformal") ? "ads_gravity" : "penrose_mass";
@@ -2427,8 +2425,8 @@ ENGINES.dynamics = {
   ],
   fmt1: (v, d, st) => st?.mode === "chirikov_map" ? `Хаос K = ${(v * 4.0).toFixed(3)} (K_c≈0.972)` : (st?.mode === "billiard_chaos" ? `Угол Δ = ${(v * 45).toFixed(1)}°` : `Циклов: ${Math.round(1 + v * 3)}`),
   fmt2: (v, d, st) => st?.mode === "chirikov_map" ? `Орбит: ${Math.round(14 + v * 34)}` : (st?.mode === "billiard_chaos" ? `Отскоков: ${Math.round(8 + v * 42)}` : `Перекос ${(v * 100).toFixed(0)}%`),
-  fmt3: (v) => `Жёсткость μ = ${(0.25 + v * 2.25).toFixed(2)}`,
-  fmt4: (v) => `Плотность: ${Math.round(120 + v * 780)}`,
+  fmt3: (v) => `${isRuLang() ? "Жёсткость" : "Stiffness"} μ = ${(0.25 + v * 2.25).toFixed(2)}`,
+  fmt4: (v) => `${isRuLang() ? "Плотность" : "Density"}: ${Math.round(120 + v * 780)}`,
   init(d, sub) {
     const raw = sub || d.v || "limit_cycles";
     const mode = ["limit_cycles", "billiard_chaos", "chirikov_map"].includes(raw)
@@ -2471,9 +2469,9 @@ ENGINES.dynamics = {
       st.customOrbits.forEach(([th0, p0]) => drawOrbit(th0, p0, p.warning, 2.5));
       const broken = K > 0.971635;
       pill(ctx, W, H, W * 0.5, H * 0.14,
-        broken ? `🌀 K = ${K.toFixed(3)} > 0.9716: последний золотой тор КАМ разрушен — глобальный хаос!` : `✓ K = ${K.toFixed(3)} < 0.9716: инвариантные торы КАМ живы (орбиты заперты!)`,
+        isRuLang() ? (broken ? `K = ${K.toFixed(3)} > 0.9716: последний тор КАМ разрушен — глобальный хаос` : `K = ${K.toFixed(3)} < 0.9716: инвариантные торы КАМ сохраняют устойчивость`) : (broken ? `K = ${K.toFixed(3)} > 0.9716: last KAM torus broken — global chaos` : `K = ${K.toFixed(3)} < 0.9716: invariant KAM tori remain intact`),
         broken ? p.error : p.success, p);
-      return `Карта Чирикова · K=${K.toFixed(3)} · Точек: ${(nOrb + st.customOrbits.length) * iters}`;
+      return isRuLang() ? `Карта Чирикова · K=${K.toFixed(3)} · Точек: ${(nOrb + st.customOrbits.length) * iters}` : `Chirikov map · K=${K.toFixed(3)} · Points: ${(nOrb + st.customOrbits.length) * iters}`;
     }
 
     if (st.mode === "billiard_chaos") {
@@ -2507,8 +2505,8 @@ ENGINES.dynamics = {
       };
       const e1 = traceRay(0, p.c2), e2 = traceRay(0.004 + v3 * 0.008, p.c4);
       const div = Math.hypot(e1[0] - e2[0], e1[1] - e2[1]);
-      pill(ctx, W, H, W * 0.5, H * 0.14, `Два луча (Δθ=0.2°) через ${bounces} отскоков разошлись на ${Math.round(div)} px!`, div > 90 ? p.error : p.success, p);
-      return `Бильярд · Отскоков: ${bounces} · Расхождение близнецов: ${div.toFixed(0)} px`;
+      pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? `Два луча (Δθ=0.2°) за ${bounces} отскоков разошлись на ${Math.round(div)} px` : `Two rays (Δθ=0.2°) diverged by ${Math.round(div)} px after ${bounces} bounces`, div > 90 ? p.error : p.success, p);
+      return isRuLang() ? `Бильярд · Отскоков: ${bounces} · Расхождение: ${div.toFixed(0)} px` : `Billiard · Bounces: ${bounces} · Divergence: ${div.toFixed(0)} px`;
     }
 
     // HILBERT'S 16TH PROBLEM: Genuine Multi-Limit-Cycle Polynomial ODE!
@@ -2555,8 +2553,8 @@ ENGINES.dynamics = {
       st.x[i] = nx; st.y[i] = ny;
     }
     ctx.stroke();
-    pill(ctx, W, H, W * 0.5, H * 0.14, `16-я проблема Гильберта: ${mCyc} вложенных предельных цикла (зелёные = притягивают, красные = отталкивают)`, p.success, p);
-    return `Циклов: ${mCyc} · Траекторий: ${N} · μ=${mu.toFixed(2)}`;
+    pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? `16-я проблема Гильберта: ${mCyc} предельных цикла (зелёные притягивают, красные отталкивают)` : `Hilbert 16th: ${mCyc} nested limit cycles (green attract, red repel)`, p.success, p);
+    return isRuLang() ? `Циклов: ${mCyc} · Траекторий: ${N} · μ=${mu.toFixed(2)}` : `Cycles: ${mCyc} · Trajectories: ${N} · μ=${mu.toFixed(2)}`;
   }
 };
 
@@ -2569,8 +2567,8 @@ ENGINES.hyperbolic = {
   ],
   fmt1: (v) => `Ветвление p = ${Math.round(3 + v * 4)}`,
   fmt2: (v) => `Глубина: ${Math.round(2 + v * 2)}`,
-  fmt3: (v) => `Гиперб. шаг r = ${(0.36 + v * 0.34).toFixed(2)}`,
-  fmt4: (v) => v > 0.45 ? "Орициклы: ВКЛ" : "Орициклы: ВЫКЛ",
+  fmt3: (v) => `${isRuLang() ? "Гиперб. шаг" : "Hyperbolic step"} r = ${(0.36 + v * 0.34).toFixed(2)}`,
+  fmt4: (v) => isRuLang() ? (v > 0.45 ? "Орициклы: ВКЛ" : "Орициклы: ВЫКЛ") : (v > 0.45 ? "Horocycles: ON" : "Horocycles: OFF"),
   init(d, sub) {
     const raw = sub || d.v || "poincare_disk";
     const mode = (raw === "free_group_factor" || raw === "cayley_tree") ? "free_group_factor" : "poincare_disk";
@@ -2681,9 +2679,8 @@ ENGINES.hyperbolic = {
     const aNorm = Math.min(0.999, Math.hypot(st.ax, st.ay));
     const dHyp = 2 * Math.atanh(aNorm);
     pill(ctx, W, H, W * 0.5, H * 0.14,
-      isTree ? `Дерево Кэли свободной группы F_${Math.max(2, Math.floor(deg / 2))}: ${nodes.length} вершин · точные 90° дуги Пуанкаре!` :
-      `Диск Пуанкаре: точные ортогональные геодезические + изометрия Мёбиуса!`, p.primary, p);
-    return `Вершин: ${nodes.length} · Сдвиг d_H(0,a) = ${dHyp.toFixed(2)} · Кривизна K = −1`;
+      isRuLang() ? (isTree ? `Дерево Кэли свободной группы F_${Math.max(2, Math.floor(deg / 2))}: ${nodes.length} вершин · ортогональные дуги Пуанкаре` : `Диск Пуанкаре: ортогональные геодезические и изометрия Мёбиуса`) : (isTree ? `Cayley tree of free group F_${Math.max(2, Math.floor(deg / 2))}: ${nodes.length} vertices · orthogonal Poincaré arcs` : `Poincaré disk: orthogonal geodesics and Möbius isometry`), p.primary, p);
+    return isRuLang() ? `Вершин: ${nodes.length} · Сдвиг d_H(0,a) = ${dHyp.toFixed(2)} · K = −1` : `Nodes: ${nodes.length} · Shift d_H(0,a) = ${dHyp.toFixed(2)} · K = −1`;
   }
 };
 
@@ -2696,8 +2693,8 @@ ENGINES.topology = {
   ],
   fmt1: (v) => `Витков p = ${Math.round(2 + v * 5)}`,
   fmt2: (v) => `Витков q = ${Math.round(3 + v * 6)}`,
-  fmt3: (v) => `Толщина ${(4 + v * 12).toFixed(0)} px`,
-  fmt4: (v) => `Гомотопия ${(v * 100).toFixed(0)}%`,
+  fmt3: (v) => `${isRuLang() ? "Толщина" : "Tube"} ${(4 + v * 12).toFixed(0)} px`,
+  fmt4: (v) => `${isRuLang() ? "Гомотопия" : "Homotopy"} ${(v * 100).toFixed(0)}%`,
   init(d, sub) {
     const raw = sub || d.v || "knot_surgery";
     const mode = raw === "manifold_4d" ? "manifold_4d" : "knot_surgery";
@@ -2753,10 +2750,9 @@ ENGINES.topology = {
 
     const g = gcd(pw, qw), genus = ((pw - 1) * (qw - 1)) >> 1, cross = Math.min(pw * (qw - 1), qw * (pw - 1));
     pill(ctx, W, H, W * 0.5, H * 0.14,
-      st.mode === "manifold_4d" ? `4D-многообразие: сцепленные ручки Кирби (хирургия #${st.surgery + 1})` :
-      (g === 1 ? `Торический узел T(${pw},${qw}) · Род Зейферта g = ${genus} · Перехлёстов: ${cross}` : `Зацепление T(${pw},${qw}): ${g} сцепленных компонент!`),
+      isRuLang() ? (st.mode === "manifold_4d" ? `4D-многообразие: ручки Кирби (хирургия #${st.surgery + 1})` : (g === 1 ? `Торический узел T(${pw},${qw}) · Род Зейферта g = ${genus} · Перехлёстов: ${cross}` : `Зацепление T(${pw},${qw}): ${g} компонент`)) : (st.mode === "manifold_4d" ? `4D manifold: linked Kirby handles (surgery #${st.surgery + 1})` : (g === 1 ? `Torus knot T(${pw},${qw}) · Seifert genus g = ${genus} · Crossings: ${cross}` : `Torus link T(${pw},${qw}): ${g} components`)),
       g === 1 ? p.primary : p.c5, p);
-    return `T(${pw},${qw}) · Компонент: ${g} · g=${genus} · c=${cross}`;
+    return isRuLang() ? `T(${pw},${qw}) · Компонент: ${g} · g=${genus} · c=${cross}` : `T(${pw},${qw}) · Components: ${g} · g=${genus} · c=${cross}`;
   }
 };
 
@@ -2769,8 +2765,8 @@ ENGINES.algebra = {
   ],
   fmt1: (v, d, st) => st?.mode === "sign_error" ? (v < 0.5 ? "Знак: −1 (ОШИБКА!)" : "Знак: +1 (Верно)") : `Строк: ${Math.round(2 + v * 5)}`,
   fmt2: (v, d, st) => st?.mode === "sign_error" ? `Скорость падения ${(0.5 + v * 1.5).toFixed(1)}×` : `Ширина λ₁ = ${Math.round(3 + v * 6)}`,
-  fmt3: (v) => v > 0.5 ? "Транспонировать λ'" : "Обычная λ",
-  fmt4: (v) => v > 0.45 ? "Карта крюков h(i,j): ВКЛ" : "Карта крюков: ВЫКЛ",
+  fmt3: (v) => isRuLang() ? (v > 0.5 ? "Транспонировать λ'" : "Обычная λ") : (v > 0.5 ? "Transpose λ'" : "Standard λ"),
+  fmt4: (v) => isRuLang() ? (v > 0.45 ? "Карта крюков h(i,j): ВКЛ" : "Карта крюков: ВЫКЛ") : (v > 0.45 ? "Hook map h(i,j): ON" : "Hook map: OFF"),
   init(d, sub) {
     const raw = sub || d.v || "young_diagram";
     const mode = raw === "sign_error" ? "sign_error" : "young_diagram";
@@ -2791,10 +2787,10 @@ ENGINES.algebra = {
       if (PTR.clicked) { st.signBroken = !st.signBroken; if (st.signBroken) st.fallT = 0; }
 
       const doms = [
-        { t: "Знак Вейля", sub: broken ? "−1 (БАГ!)" : "+1 ✓", col: broken ? p.error : p.success },
-        { t: "Куга–Сатаке", sub: "Изогения", col: p.c1 },
-        { t: "Циклы Ходжа", sub: "на K3 × K3", col: p.c5 },
-        { t: "3 препринта", sub: "Отзыв 7 окт!", col: p.warning }
+        { t: isRuLang() ? "Знак Вейля" : "Weil sign", sub: broken ? (isRuLang() ? "−1 (сбой)" : "−1 (bug)") : "+1 ✓", col: broken ? p.error : p.success },
+        { t: isRuLang() ? "Куга–Сатаке" : "Kuga–Satake", sub: isRuLang() ? "Изогения" : "Isogeny", col: p.c1 },
+        { t: isRuLang() ? "Циклы Ходжа" : "Hodge cycles", sub: isRuLang() ? "на K3 × K3" : "on K3 × K3", col: p.c5 },
+        { t: isRuLang() ? "3 препринта" : "3 preprints", sub: isRuLang() ? "Отзыв 6 окт" : "Withdrawn", col: p.warning }
       ];
       const baseY = H * 0.76, dw = 68, dh = 158, gap = Math.min(180, (W - 140) / 4);
       const startX = W * 0.5 - 1.5 * gap;
@@ -2815,9 +2811,9 @@ ENGINES.algebra = {
       });
       ctx.textAlign = "left";
       pill(ctx, W, H, W * 0.5, H * 0.14,
-        broken ? "💥 ОДИН НЕВЕРНЫЙ МИНУС (−1 вместо +1) обвалил 3 неформализованные статьи Ходжа за 36 часов!" : "✓ Знак +1 исправлен (но без Lean 4 человек пропустил минус!). Кликни = уронить снова!",
+        isRuLang() ? (broken ? "Одна ошибка знака (−1 вместо +1) привела к отзыву 3 неформализованных статей Ходжа" : "Знак +1 исправлен: цепочка держится · Кликните, чтобы проверить сбой") : (broken ? "A single sign flip (−1 instead of +1) invalidated 3 unformalized Hodge preprints" : "Sign +1 restored: proof chain holds · Click to test failure"),
         broken ? p.error : p.success, p);
-      return broken ? "Отозвано 7 окт 2026 · Урок: без Lean 4 один знак рушит всё!" : "Знак +1 · Цепочка стоит (кликни = тест на ошибку знака)";
+      return isRuLang() ? (broken ? "Отозвано 6 окт 2026 · Ошибка знака в лемме" : "Знак +1 · Цепочка устойчива") : (broken ? "Withdrawn Oct 6, 2026 · Sign error in key lemma" : "Sign +1 · Proof chain intact");
     }
 
     // INTERACTIVE YOUNG DIAGRAM + EXACT HOOK-LENGTH FORMULA f^lambda = n! / prod h(i,j)!
@@ -2875,7 +2871,7 @@ ENGINES.algebra = {
       ctx.fillText(String(h), x + cell * 0.5, y + cell * 0.56);
     }
     ctx.textAlign = "left";
-    pill(ctx, W, H, W * 0.5, H * 0.14, `Формула крюков: f^λ = ${nBoxes}! / Π h(i,j) = ${fmtK(dimRep)} · Наведи = подсветка L-крюка!`, p.primary, p);
+    pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? `Формула крюков: f^λ = ${nBoxes}! / Π h(i,j) = ${fmtK(dimRep)} · Наведение подсвечивает крюк` : `Hook-length formula: f^λ = ${nBoxes}! / Π h(i,j) = ${fmtK(dimRep)} · Hover to highlight hook`, p.primary, p);
     return `λ=(${diag.join(",")}) · n=${nBoxes} · dim V_λ = ${dimRep < 1e9 ? dimRep.toLocaleString("ru-RU") : fmtK(dimRep)}`;
   }
 };
@@ -2889,8 +2885,8 @@ ENGINES.banach = {
   ],
   fmt1: (v, d, st) => st?.mode === "optimal_transport" ? `Время геодез. t = ${v.toFixed(2)}` : `Норма p = ${(v > 0.96 ? "∞" : Math.pow(10, -0.38 + v * 1.55).toFixed(2))}`,
   fmt2: (v, d, st) => st?.mode === "optimal_transport" ? `Точек N = ${Math.round(8 + v * 20)}` : `Угол касат. ${(v * 360).toFixed(0)}°`,
-  fmt3: (v) => v > 0.35 ? "Полярный шар ℓ_q: ВКЛ" : "Полярный шар ℓ_q: ВЫКЛ",
-  fmt4: (v) => `Поворот ${(v * 90).toFixed(0)}°`,
+  fmt3: (v) => isRuLang() ? (v > 0.35 ? "Полярный шар ℓ_q: ВКЛ" : "Полярный шар ℓ_q: ВЫКЛ") : (v > 0.35 ? "Polar ball ℓ_q: ON" : "Polar ball ℓ_q: OFF"),
+  fmt4: (v) => `${isRuLang() ? "Поворот" : "Rotation"} ${(v * 90).toFixed(0)}°`,
   init(d, sub) {
     const raw = sub || d.v || "lp_ball";
     const mode = raw === "optimal_transport" ? "optimal_transport" : "lp_ball";
@@ -2939,8 +2935,8 @@ ENGINES.banach = {
         ctx.fillStyle = p.success; ctx.beginPath(); ctx.arc(mx, my, 4.2, 0, Math.PI * 2); ctx.fill();
       }
       const W2 = Math.sqrt(w2 / N) / Math.min(W, H);
-      pill(ctx, W, H, W * 0.5, H * 0.14, `Оптимальный транспорт Бренье (W₂): 0 пересечений стрелок! Тяни правое облако мышкой`, p.success, p);
-      return `N=${N} пар · Расстояние Вассерштейна W₂ = ${W2.toFixed(3)} · t=${tInterp.toFixed(2)}`;
+      pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? `Оптимальный транспорт Бренье (W₂): 0 пересечений · Перетащите правое облако` : `Brenier optimal transport (W₂): 0 crossing paths · Drag the right cloud`, p.success, p);
+      return isRuLang() ? `N=${N} пар · W₂ = ${W2.toFixed(3)} · t=${tInterp.toFixed(2)}` : `N=${N} pairs · Wasserstein W₂ = ${W2.toFixed(3)} · t=${tInterp.toFixed(2)}`;
     }
 
     // EXACT l_p UNIT BALL + HOLDER DUAL l_q UNIT BALL (1/p + 1/q = 1)!
@@ -2987,11 +2983,9 @@ ENGINES.banach = {
 
     const pTxt = pv > 35 ? "∞" : pv.toFixed(2), qTxt = pv > 35 ? "1.00" : (qv > 35 ? "∞" : qv.toFixed(2));
     pill(ctx, W, H, W * 0.5, H * 0.14,
-      pv < 1 ? `⚠️ p = ${pTxt} < 1: шар НЕВЫПУКЛЫЙ — неравенство треугольника сломано!` :
-      (Math.abs(pv - 2) < 0.08 ? `✨ p = q = 2: Гильбертово пространство — единственное самодвойственное и инвариантное к повороту!` :
-      (hasDual ? `Двойственность Гёльдера: ℓ_${pTxt} (синий) и полярный ℓ_${qTxt} (золотой), 1/p + 1/q = 1!` : `Единичный шар Банаха B_p при p = ${pTxt}`)),
+      isRuLang() ? (pv < 1 ? `p = ${pTxt} < 1: шар невыпуклый — неравенство треугольника нарушено` : (Math.abs(pv - 2) < 0.08 ? `p = q = 2: Гильбертово пространство — самодвойственно и инвариантно к повороту` : (hasDual ? `Двойственность Гёльдера: ℓ_${pTxt} (синий) и полярный ℓ_${qTxt} (золотой), 1/p + 1/q = 1` : `Единичный шар Банаха B_p при p = ${pTxt}`))) : (pv < 1 ? `p = ${pTxt} < 1: non-convex ball — triangle inequality fails` : (Math.abs(pv - 2) < 0.08 ? `p = q = 2: Hilbert space — uniquely self-dual and rotation-invariant` : (hasDual ? `Hölder duality: ℓ_${pTxt} (blue) and polar ℓ_${qTxt} (gold), 1/p + 1/q = 1` : `Banach unit ball B_p for p = ${pTxt}`))),
       pv < 1 ? p.error : (Math.abs(pv - 2) < 0.08 ? p.success : p.primary), p);
-    return `ℓ_p (p=${pTxt})${hasDual ? ` ↔ ℓ_q (q=${qTxt})` : ""} · Поворот ${(v4 * 90).toFixed(0)}°`;
+    return isRuLang() ? `ℓ_p (p=${pTxt})${hasDual ? ` ↔ ℓ_q (q=${qTxt})` : ""} · Поворот ${(v4 * 90).toFixed(0)}°` : `ℓ_p (p=${pTxt})${hasDual ? ` ↔ ℓ_q (q=${qTxt})` : ""} · Rot ${(v4 * 90).toFixed(0)}°`;
   }
 };
 
@@ -3004,8 +2998,8 @@ ENGINES.egypt_arith = {
   ],
   fmt1: (v, d, st) => st?.mode === "totient_p1" ? `Простые p ≤ ${Math.round(250 + v * 24750).toLocaleString("ru-RU")}` : (st?.mode === "erdos_ap" ? `Чисел N = ${Math.round(20 + v * 60)}` : `Знаменатель b = ${Math.round(5 + v * 42)}`),
   fmt2: (v, d, st) => st?.mode === "totient_p1" ? `Корзин: ${Math.round(10 + v * 18)}` : (st?.mode === "erdos_ap" ? `Плотность ${(20 + v * 65).toFixed(0)}%` : `Числитель a = ${Math.max(2, Math.round(2 + v * 16))}`),
-  fmt3: (v) => v > 0.5 ? "Режим 4/n Эрдёша–Штрауса ✓" : "Произвольная дробь a/b",
-  fmt4: (v) => v > 0.4 ? "Кривая Дикмана PD(1): ВКЛ" : "Кривая Дикмана: ВЫКЛ",
+  fmt3: (v) => isRuLang() ? (v > 0.5 ? "Режим 4/n Эрдёша–Штрауса ✓" : "Произвольная дробь a/b") : (v > 0.5 ? "Erdős–Straus 4/n mode ✓" : "General fraction a/b"),
+  fmt4: (v) => isRuLang() ? (v > 0.4 ? "Кривая Дикмана PD(1): ВКЛ" : "Кривая Дикмана: ВЫКЛ") : (v > 0.4 ? "Dickman PD(1) curve: ON" : "Dickman curve: OFF"),
   init(d, sub) {
     const raw = sub || d.v || "egypt_frac";
     const mode = ["egypt_frac", "totient_p1", "erdos_ap"].includes(raw)
@@ -3079,8 +3073,8 @@ ENGINES.egypt_arith = {
       [0, 0.25, 0.5, 0.75, 1].forEach(t => ctx.fillText(t.toFixed(2), padL + t * pw - 12, padT + ph + 16));
       const pctHalf = (gtHalf / Math.max(1, cnt)) * 100;
       pill(ctx, W, H, W * 0.5, H * 0.14,
-        `Реальные простые p ≤ ${xLim}: ${pctHalf.toFixed(1)}% имеют делитель p−1 > √p (теория PD(1): ln 2 = 69.3%!)`, p.warning, p);
-      return `n=${cnt} простых · P(P⁺(p−1) > √p) = ${pctHalf.toFixed(1)}% (ln 2 = 69.3%)`;
+        isRuLang() ? `Простые p ≤ ${xLim}: ${pctHalf.toFixed(1)}% имеют делитель p−1 > √p (теория PD(1): ln 2 = 69.3%)` : `Primes p ≤ ${xLim}: ${pctHalf.toFixed(1)}% have a factor of p−1 > √p (PD(1) theory: ln 2 = 69.3%)`, p.warning, p);
+      return isRuLang() ? `n=${cnt} простых · P(P⁺(p−1) > √p) = ${pctHalf.toFixed(1)}% (ln 2 = 69.3%)` : `n=${cnt} primes · P(P⁺(p−1) > √p) = ${pctHalf.toFixed(1)}% (ln 2 = 69.3%)`;
     }
 
     if (st.mode === "erdos_ap") {
@@ -3116,9 +3110,9 @@ ENGINES.egypt_arith = {
       }
       ctx.textAlign = "left";
       pill(ctx, W, H, W * 0.5, H * 0.14,
-        ap ? `⚡ Поймана 3-прогрессия (${ap[0]}, ${ap[1]}, ${ap[2]})! Всего: ${apCount} (кликни число — убери!)` : `✓ 0 прогрессий при ${sel}/${N} числах! Попробуй добавить ещё без 3-AP`,
+        isRuLang() ? (ap ? `Поймана 3-прогрессия (${ap[0]}, ${ap[1]}, ${ap[2]}) · Всего: ${apCount} (кликните число, чтобы убрать)` : `0 прогрессий при ${sel}/${N} числах — попробуйте добавить ещё без 3-AP`) : (ap ? `3-AP caught (${ap[0]}, ${ap[1]}, ${ap[2]}) · Total: ${apCount} (click any number to toggle)` : `0 progressions among ${sel}/${N} numbers — try adding more without 3-AP`),
         ap ? p.error : p.success, p);
-      return `N=${N} · Выбрано: ${sel} (${Math.round(sel / N * 100)}%) · 3-AP: ${apCount}`;
+      return isRuLang() ? `N=${N} · Выбрано: ${sel} (${Math.round(sel / N * 100)}%) · 3-AP: ${apCount}` : `N=${N} · Selected: ${sel} (${Math.round(sel / N * 100)}%) · 3-AP: ${apCount}`;
     }
 
     // EGYPTIAN FRACTIONS: Side-by-Side Greedy Fibonacci vs Optimal Short Decomposition + Remainder Cascade + Click-to-Split!
@@ -3233,7 +3227,7 @@ ENGINES.egypt_arith = {
     st.steps.slice(0, 4).forEach((stTxt, i) => {
       const colX = padX + 14 + (i >= 2 ? bw * 0.5 : 0);
       const rowY = boxY + 46 + (i % 2) * 24;
-      ctx.fillText(`Шаг ${i + 1}: ${stTxt}`, colX, rowY);
+      ctx.fillText(`${isRuLang() ? "Шаг" : "Step"} ${i + 1}: ${stTxt}`, colX, rowY);
     });
 
     const savedX = gMax > oMax ? (gMax / Math.max(1, oMax)).toFixed(1) : "1.0";

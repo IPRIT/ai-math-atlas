@@ -192,7 +192,7 @@
             ? (ru() ? `Возврат Пуанкаре на шаге ${st.step}: картинка полностью собралась обратно из хаоса` : `Poincaré recurrence at step ${st.step}: image reassembled out of chaos`)
             : (ru() ? `Кот Арнольда (x,y) → (2x+y, x+y) mod 40 · Шаг ${st.step} (на шаге 30 соберётся обратно)` : `Arnold's Cat Map (x,y) → (2x+y, x+y) mod 40 · Step ${st.step} (recurs at step 30)`),
           pct === 100 && st.step > 0 ? p.success : p.primary, p);
-        return `Шаг ${st.step} · Совпадение: ${pct}% · Период тора 40×40 = 30`;
+        return ru() ? `Шаг ${st.step} · Совпадение: ${pct}% · Период тора 40×40 = 30` : `Step ${st.step} · Match: ${pct}% · 40×40 torus period = 30`;
       }
     }
   );
@@ -253,7 +253,7 @@
           ru() ? `Поток кривизны ∂_t γ = κN: любая кривая сглаживается в идеальный круг (4πA/L² = ${iso.toFixed(4)} · тяни край мышкой)` :
                  `Curvature flow ∂_t γ = κN: any loop smooths into a round circle (4πA/L² = ${iso.toFixed(4)} · push boundary with mouse)`,
           iso > 0.99 ? p.success : p.warning, p);
-        return `Шаг ${st.step} · Круглость 4πA/L² = ${iso.toFixed(4)}`;
+        return ru() ? `Шаг ${st.step} · Круглость 4πA/L² = ${iso.toFixed(4)}` : `Step ${st.step} · Roundness 4πA/L² = ${iso.toFixed(4)}`;
       }
     }
   );
@@ -448,7 +448,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Машина Тьюринга BB(3): клик по ячейке ленты меняет бит · Шагов: ${st.steps}, единиц: ${ones}` :
                  `Turing Machine BB(3): click any tape cell to flip bit · Steps: ${st.steps}, ones: ${ones}`, st.halted ? p.success : p.primary, p);
-        return `BB(3) · Шагов: ${st.steps} · Единиц: ${ones} · ${st.halted ? "Останов ✓" : "Вычисление"}`;
+        return ru() ? `BB(3) · Шагов: ${st.steps} · Единиц: ${ones} · ${st.halted ? "Останов ✓" : "Вычисление"}` : `BB(3) · Steps: ${st.steps} · Ones: ${ones} · ${st.halted ? "Halted ✓" : "Running"}`;
       }
     }
   );
@@ -501,7 +501,7 @@
           ru() ? `Граф-экспандер: вероятность быстро выравнивается (TV = ${tvDist.toFixed(3)}) · Кликни по любой вершине` :
                  `Expander mixing: probability rapidly approaches uniform (TV = ${tvDist.toFixed(3)}) · Click any vertex`,
           tvDist < 0.05 ? p.success : p.warning, p);
-        return `Шаг t=${st.step} · Отклонение TV=${tvDist.toFixed(3)}`;
+        return ru() ? `Шаг t=${st.step} · Отклонение TV=${tvDist.toFixed(3)}` : `Step t=${st.step} · TV distance=${tvDist.toFixed(3)}`;
       }
     }
   );
@@ -550,7 +550,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Задача Хейльбронна (n=${wantN}): тяни точки, чтобы сделать красный минимальный Δ как можно крупнее` :
                  `Heilbronn problem (n=${wantN}): drag points to maximize the red smallest-area triangle`, p.warning, p);
-        return `n=${wantN} · min Δ = ${minA.toFixed(4)} (порог 1/n² ≈ ${(1 / (wantN * wantN)).toFixed(4)})`;
+        return ru() ? `n=${wantN} · min Δ = ${minA.toFixed(4)} (порог 1/n² ≈ ${(1 / (wantN * wantN)).toFixed(4)})` : `n=${wantN} · min Δ = ${minA.toFixed(4)} (1/n² ≈ ${(1 / (wantN * wantN)).toFixed(4)})`;
       }
     }
   );
@@ -596,7 +596,7 @@
           ru() ? `Проблема Борсука (${st.caps} части на S²): вращай сферу — уменьши радиус шапок, чтобы избежать антиподов` :
                  `Borsuk partition (${st.caps} caps on S²): rotate sphere and adjust cap angle to avoid antipodal pairs`,
           antipodalHit ? p.error : p.success, p);
-        return `Частей: ${st.caps} · Угол шапки: ${((0.65 + v1 * 0.85) * 57.3).toFixed(0)}° · Антиподы: ${antipodalHit ? "Да" : "Нет"}`;
+        return ru() ? `Частей: ${st.caps} · Угол шапки: ${((0.65 + v1 * 0.85) * 57.3).toFixed(0)}° · Антиподы: ${antipodalHit ? "Да" : "Нет"}` : `Caps: ${st.caps} · Angle: ${((0.65 + v1 * 0.85) * 57.3).toFixed(0)}° · Antipodes: ${antipodalHit ? "Yes" : "No"}`;
       }
     }
   );
@@ -639,7 +639,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Квазикристалл де Брёйна (${sym}-кратная симметрия): ${tiles} ромбов без периодического сдвига` :
                  `De Bruijn quasicrystal (${sym}-fold symmetry): ${tiles} rhombi with no periodic translation`, p.c1, p);
-        return `Симметрия: ${sym}-fold · Плиток: ${tiles}`;
+        return ru() ? `Симметрия: ${sym}-fold · Плиток: ${tiles}` : `Symmetry: ${sym}-fold · Tiles: ${tiles}`;
       }
     }
   );
@@ -714,7 +714,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Бозе-конденсат во вращении (Ω=${omega.toFixed(2)}): квантованные вихри строятся в треугольную решётку (${nV} шт.)` :
                  `Rotating Bose-Einstein condensate (Ω=${omega.toFixed(2)}): quantized vortices form an Abrikosov lattice (${nV})`, p.warning, p);
-        return `Ω=${omega.toFixed(2)} · Квантованных вихрей: ${nV}`;
+        return ru() ? `Ω=${omega.toFixed(2)} · Квантованных вихрей: ${nV}` : `Ω=${omega.toFixed(2)} · Quantized vortices: ${nV}`;
       }
     }
   );
@@ -755,7 +755,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Состояние Лафлина ν = 1/${mPow}: электроны равномерно расталкиваются в несжимаемую квантовую жидкость` :
                  `Laughlin state ν = 1/${mPow}: mutually repelling electrons form an incompressible quantum droplet`, p.c2, p);
-        return `Заполнение ν = 1/${mPow} · Частиц: ${pts.length} · Щель Δ > 0`;
+        return ru() ? `Заполнение ν = 1/${mPow} · Частиц: ${pts.length} · Щель Δ > 0` : `Filling ν = 1/${mPow} · Particles: ${pts.length} · Gap Δ > 0`;
       }
     }
   );
@@ -823,7 +823,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Спиновое стекло: ${frust} фрустрированных клеток (красный фон — все 4 связи нельзя удовлетворить одновременно · кликни узел)` :
                  `Spin glass: ${frust} frustrated plaquettes (red squares cannot satisfy all 4 bonds simultaneously · click any spin)`, p.error, p);
-        return `Фрустрировано клеток: ${frust} · Неудовлетворённых связей: ${unsat}`;
+        return ru() ? `Фрустрировано клеток: ${frust} · Неудовлетворённых связей: ${unsat}` : `Frustrated plaquettes: ${frust} · Unsatisfied bonds: ${unsat}`;
       }
     }
   );
@@ -870,7 +870,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Случайное отображение f: {1..${n}} → {1..${n}}: золотые узлы в циклах (${cycCnt} шт. · ожидание √(πn/2) ≈ ${Math.sqrt(Math.PI * n / 2).toFixed(1)})` :
                  `Random mapping f: {1..${n}} → {1..${n}}: gold cycle nodes (${cycCnt} · expected √(πn/2) ≈ ${Math.sqrt(Math.PI * n / 2).toFixed(1)})`, p.warning, p);
-        return `N=${n} · В циклах: ${cycCnt} · Теория √(πN/2)≈${Math.sqrt(Math.PI * n / 2).toFixed(1)}`;
+        return ru() ? `N=${n} · В циклах: ${cycCnt} · Теория √(πN/2)≈${Math.sqrt(Math.PI * n / 2).toFixed(1)}` : `N=${n} · Cycle nodes: ${cycCnt} · Expected √(πN/2)≈${Math.sqrt(Math.PI * n / 2).toFixed(1)}`;
       }
     }
   );
@@ -907,7 +907,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Сеть бабочек БПФ (N=${N}): ${stages} слоёв · ${N * stages} операций вместо ${N * N} (экономия ${(N / stages).toFixed(1)}×)` :
                  `Cooley-Tukey FFT butterfly (N=${N}): ${stages} stages · ${N * stages} ops vs ${N * N} naive (${(N / stages).toFixed(1)}× speedup)`, p.c1, p);
-        return `N=${N} · Слоёв log₂N=${stages} · БПФ=${N * stages} vs N²=${N * N}`;
+        return ru() ? `N=${N} · Слоёв log₂N=${stages} · БПФ=${N * stages} vs N²=${N * N}` : `N=${N} · Stages log₂N=${stages} · FFT=${N * stages} vs N²=${N * N}`;
       }
     }
   );
@@ -950,7 +950,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Би-липшицево вложение цикла C₈ в ℝ²: искажение D = ${dist.toFixed(2)} (красное = макс. растяжение · тяни узлы)` :
                  `Bi-Lipschitz embedding of C₈ into ℝ²: distortion D = ${dist.toFixed(2)} (red = max stretch · drag nodes)`, p.primary, p);
-        return `Искажение D = max/min = ${dist.toFixed(2)} (оптимум ≈ 1.57)`;
+        return ru() ? `Искажение D = max/min = ${dist.toFixed(2)} (оптимум ≈ 1.57)` : `Distortion D = max/min = ${dist.toFixed(2)} (optimal ≈ 1.57)`;
       }
     }
   );
@@ -984,7 +984,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Пространство CAT(0): геодезический треугольник "тоньше" евклидова (хорда ${(ratio * 100).toFixed(0)}% от евклидовой)` :
                  `CAT(0) curvature: geodesic triangle is thinner than its Euclidean comparison (${(ratio * 100).toFixed(0)}% chord ratio)`, p.c2, p);
-        return `CAT(0) · Хорда d_X / d_E = ${ratio.toFixed(3)} ≤ 1`;
+        return ru() ? `CAT(0) · Хорда d_X / d_E = ${ratio.toFixed(3)} ≤ 1` : `CAT(0) · Chord d_X / d_E = ${ratio.toFixed(3)} ≤ 1`;
       }
     }
   );
@@ -1028,7 +1028,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Уравнение Пелля x² − ${D}y² = 1 на целой решётке ℤ²: золотые узлы — точные целые решения (${sols.length} в окне)` :
                  `Pell equation x² − ${D}y² = 1 on integer lattice ℤ²: gold dots mark exact integer solutions (${sols.length} shown)`, p.warning, p);
-        return `x² − ${D}y² = 1 · Решений в окне: ${sols.map(s => `(${s[0]},${s[1]})`).join(", ")}`;
+        return ru() ? `x² − ${D}y² = 1 · Решений в окне: ${sols.map(s => `(${s[0]},${s[1]})`).join(", ")}` : `x² − ${D}y² = 1 · Solutions in window: ${sols.map(s => `(${s[0]},${s[1]})`).join(", ")}`;
       }
     }
   );
@@ -1107,7 +1107,7 @@
         ctx.fillStyle = p.fg; ctx.font = "600 11px 'IBM Plex Mono', monospace";
         ctx.fillText(`Σ|Λ_k| = ${sumLam.toFixed(1)} ≤ 40·‖f‖₃‖g‖₃‖h‖₃`, rx + 14, ceilY - 6);
 
-        return `Шкала 2^${kScale} · Σ|Λ_k(f,g,h)| = ${sumLam.toFixed(1)} ≤ 40 (L³ граница верна ✓)`;
+        return ru() ? `Шкала 2^${kScale} · Σ|Λ_k(f,g,h)| = ${sumLam.toFixed(1)} ≤ 40 (L³ граница верна ✓)` : `Scale 2^${kScale} · Σ|Λ_k(f,g,h)| = ${sumLam.toFixed(1)} ≤ 40 (L³ bound holds ✓)`;
       }
     }
   );
@@ -1189,7 +1189,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Модулярная область ℍ/SL₂(ℤ) и круги Форда (q ≤ ${maxQ}): перетащи точку τ и следи за орбитой τ±1, −1/τ` :
                  `Modular domain ℍ/SL₂(ℤ) & Ford circles (q ≤ ${maxQ}): drag τ to trace its SL₂(ℤ) orbit τ±1, −1/τ`, p.primary, p);
-        return `τ = ${st.tx.toFixed(2)} + ${st.ty.toFixed(2)}i · Кругов Форда q ≤ ${maxQ}`;
+        return ru() ? `τ = ${st.tx.toFixed(2)} + ${st.ty.toFixed(2)}i · Кругов Форда q ≤ ${maxQ}` : `τ = ${st.tx.toFixed(2)} + ${st.ty.toFixed(2)}i · Ford circles q ≤ ${maxQ}`;
       }
     }
   );
@@ -1237,7 +1237,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Лестница мономов k[x,y]/I: кликни любую клетку xᵃyᵇ, чтобы добавить генератор · Белых мономов: ${quotDim}` :
                  `Monomial staircase k[x,y]/I: click any cell xᵃyᵇ to toggle an ideal generator · Quotient dim: ${quotDim}`, p.warning, p);
-        return `Генераторов: ${st.gens.length} · dim(k[x,y]/I) = ${quotDim}`;
+        return ru() ? `Генераторов: ${st.gens.length} · dim(k[x,y]/I) = ${quotDim}` : `Generators: ${st.gens.length} · dim(k[x,y]/I) = ${quotDim}`;
       }
     }
   );
@@ -1303,7 +1303,7 @@
           ru() ? `Страница ${pageLbl}: дифференциалы d_${rShow}: (p,q) → (p+${rShow}, q−${rShow - 1}) сокращают пары · Выжило групп: ${alive}` :
                  `Page ${pageLbl}: differentials d_${rShow}: (p,q) → (p+${rShow}, q−${rShow - 1}) cancel pairs · Surviving classes: ${alive}`,
           rShow === 4 ? p.success : p.error, p);
-        return `Страница ${pageLbl} · Стрелок d_r: ${arrows.length} · Выжило классов: ${alive}`;
+        return ru() ? `Страница ${pageLbl} · Стрелок d_r: ${arrows.length} · Выжило классов: ${alive}` : `Page ${pageLbl} · Differentials d_r: ${arrows.length} · Surviving: ${alive}`;
       }
     }
   );
@@ -1380,7 +1380,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Теорема Холла и Куна: найдено паросочетаний ${matchedPairs.size} / 6 (клик по ребру отключает дорогу)` :
                  `Hall & Kuhn matching: ${matchedPairs.size} / 6 pairs matched (click any edge to toggle capacity)`, p.success, p);
-        return `Паросочетание: ${matchedPairs.size} / 6 · Максимальный поток = ${matchedPairs.size}`;
+        return ru() ? `Паросочетание: ${matchedPairs.size} / 6 · Максимальный поток = ${matchedPairs.size}` : `Matching: ${matchedPairs.size} / 6 · Max flow = ${matchedPairs.size}`;
       }
     }
   );
@@ -1438,7 +1438,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Схема глубины 3 (AC⁰): кликай биты x₁..x₆ внизу · Выход = ${outVal} (истинная чётность = ${parityTrue})` :
                  `Depth-3 circuit (AC⁰): click inputs x₁..x₆ below · Output = ${outVal} (true Parity = ${parityTrue})`, p.primary, p);
-        return `Вход: ${st.bits.join("")} · Выход схемы: ${outVal} · Чётность Parity: ${parityTrue}`;
+        return ru() ? `Вход: ${st.bits.join("")} · Выход схемы: ${outVal} · Чётность Parity: ${parityTrue}` : `Input: ${st.bits.join("")} · Circuit out: ${outVal} · True Parity: ${parityTrue}`;
       }
     }
   );
@@ -1495,7 +1495,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Теорема L = BPL: случайность можно полностью убрать без потери логарифмической памяти` :
                  `L = BPL derandomization: deterministic O(log n)-space traversal matches randomized reachability`, p.primary, p);
-        return `Случайный (BPL): ${st.rSteps} шагов · Детерминированный (L): ${st.dSteps} шагов`;
+        return ru() ? `Случайный (BPL): ${st.rSteps} шагов · Детерминированный (L): ${st.dSteps} шагов` : `Random (BPL): ${st.rSteps} steps · Deterministic (L): ${st.dSteps} steps`;
       }
     }
   );
@@ -1547,7 +1547,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Свободная граница Бернулли: Δu = 0 снаружи, на золотой границе |∇u| = Q = ${Q.toFixed(2)}` :
                  `Bernoulli free boundary: Δu = 0 outside, free interface satisfies |∇u| = Q = ${Q.toFixed(2)}`, p.warning, p);
-        return `Свободная граница · |∇u| = Q = ${Q.toFixed(2)} · Изолинии потенциала`;
+        return ru() ? `Свободная граница · |∇u| = Q = ${Q.toFixed(2)} · Изолинии потенциала` : `Free boundary · |∇u| = Q = ${Q.toFixed(2)} · Potential contours`;
       }
     }
   );
@@ -1592,7 +1592,7 @@
           fits ? (ru() ? `Теорема Громова: R=${rCyl.toFixed(2)} ≥ r=${rBall.toFixed(2)} — шар B⁴(r) симплектически помещается в цилиндр Z(R) ✓` : `Gromov non-squeezing: R=${rCyl.toFixed(2)} ≥ r=${rBall.toFixed(2)} — symplectic embedding exists ✓`)
                : (ru() ? `Запрет Громова: R=${rCyl.toFixed(2)} < r=${rBall.toFixed(2)} — объём позволяет, но симплектическая тень πr² не сжимается!` : `Gromov obstruction: R=${rCyl.toFixed(2)} < r=${rBall.toFixed(2)} — volume fits, yet symplectic shadow πr² cannot shrink!`),
           fits ? p.success : p.error, p);
-        return `Шар r=${rBall.toFixed(2)} · Цилиндр R=${rCyl.toFixed(2)} · ${fits ? "Вложение есть ✓" : "Запрет Громова ✗"}`;
+        return ru() ? `Шар r=${rBall.toFixed(2)} · Цилиндр R=${rCyl.toFixed(2)} · ${fits ? "Вложение есть ✓" : "Запрет Громова ✗"}` : `Ball r=${rBall.toFixed(2)} · Cylinder R=${rCyl.toFixed(2)} · ${fits ? "Fits ✓" : "Gromov obstruction ✗"}`;
       }
     }
   );
@@ -1647,7 +1647,7 @@
         pill(ctx, W, H, W * 0.5, H * 0.14,
           ru() ? `Закон площадей 2D (PEPS): запутанность S(A) растёт как граница |∂A| = ${cuts} золотых связей, а НЕ как объём |A| = ${vol}` :
                  `2D Area Law (PEPS): entanglement S(A) scales with boundary |∂A| = ${cuts} cut bonds, NOT bulk volume |A| = ${vol}`, p.warning, p);
-        return `Объём |A| = ${vol} спинов · Разрез границы |∂A| = ${cuts} связей · S(A) ≤ c·|∂A|`;
+        return ru() ? `Объём |A| = ${vol} спинов · Разрез границы |∂A| = ${cuts} связей · S(A) ≤ c·|∂A|` : `Volume |A| = ${vol} spins · Boundary cut |∂A| = ${cuts} bonds · S(A) ≤ c·|∂A|`;
       }
     }
   );

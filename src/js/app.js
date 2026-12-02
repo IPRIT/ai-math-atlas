@@ -590,10 +590,13 @@ function localizeResLabel(rawLbl, fam) {
   if (rawLbl.includes("Семья")) return T("resFamily", { fam });
   if (rawLbl.includes("Lean-документация")) return T("resLeanDoc");
   if (rawLbl.includes("formalization.yaml")) return T("resYaml");
-  if (rawLbl.includes("Comparator")) return T("resComp");
+  if (rawLbl.includes("Comparator")) return rawLbl.replace(/^[^\wA-Za-z0-9]+/, "").trim();
   if (rawLbl.includes("Обзор openai/math")) return T("resOverview");
   if (rawLbl.includes("Хроника отзыва")) return T("resHistory");
   if (rawLbl.includes("Архивный PDF")) return T("resArchived");
+  if (rawLbl.includes("Репозиторий ")) return rawLbl.replace(/^.*?Репозиторий\s+/, "").trim() + " repo";
+  if (rawLbl.includes("Rust-ядро ")) return "Rust kernel " + rawLbl.replace(/^.*?Rust-ядро\s+/, "").trim();
+  if (rawLbl.includes("Папка ")) return "Folder " + rawLbl.replace(/^.*?Папка\s+/, "").trim();
   return rawLbl.replace(/^[^\wA-Za-z0-9]+/, "").trim();
 }
 

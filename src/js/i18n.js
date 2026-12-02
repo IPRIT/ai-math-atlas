@@ -834,6 +834,7 @@ function engSubLabel(ek, sk, ruFallback) {
 function setAppLang(code) {
   if (!LANG_LIST.some(l => l.code === code)) code = "en";
   CUR_LANG = code;
+  if (typeof globalThis !== "undefined") globalThis.CUR_LANG = code;
   localStorage.setItem("aimath_lang", code);
   const meta = LANG_LIST.find(l => l.code === code) || LANG_LIST[0];
   document.documentElement.lang = code;
