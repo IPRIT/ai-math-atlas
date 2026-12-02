@@ -77,6 +77,7 @@ out.push("│       ├── pixel-icons.js      # Crisp 16x16 SVG pixel emblem
 out.push("│       ├── i18n.js             # UI localization and RTL support");
 out.push("│       ├── engines.js          # 18 core interactive Canvas 2D engines");
 out.push("│       ├── engines-extra.js    # 31 additional bespoke mathematical laboratories (81 total)");
+out.push("│       ├── mode-specs.js       # Per-simulator control, slider, preset, and hint specs (81/81)");
 out.push("│       └── app.js              # Catalog controller, filters, formula rendering, hash routing");
 out.push("└── scripts/");
 out.push("    ├── verify.mjs              # Automated syntax, hygiene, and 745-demo x 81-simulator check");

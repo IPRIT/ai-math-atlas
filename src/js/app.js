@@ -536,11 +536,16 @@ function renderList() {
   }));
 }
 
+function getModeSpec(modeKey) {
+  return (typeof MODE_SPECS !== "undefined" && MODE_SPECS[modeKey]) || null;
+}
+
 function updateSliderLabels() {
   if (!curDemo) return;
   const eng = ENGINES[curDemo.e];
-  document.getElementById("val-1").textContent = eng.fmt1 ? eng.fmt1(v1, curDemo, ES) : v1.toFixed(2);
-  document.getElementById("val-2").textContent = eng.fmt2 ? eng.fmt2(v2, curDemo, ES) : v2.toFixed(2);
+  const spec = getModeSpec(ES.mode || curSubmode || curDemo.v);
+  document.getElementById("val-1").textContent = (spec?.s1?.fmt ? spec.s1.fmt(v1, curDemo, ES) : (eng.fmt1 ? eng.fmt1(v1, curDemo, ES) : v1.toFixed(2)));
+  document.getElementById("val-2").textContent = (spec?.s2?.fmt ? spec.s2.fmt(v2, curDemo, ES) : (eng.fmt2 ? eng.fmt2(v2, curDemo, ES) : v2.toFixed(2)));
   document.getElementById("val-3").textContent = eng.fmt3 ? eng.fmt3(v3, curDemo, ES) : v3.toFixed(2);
   document.getElementById("val-4").textContent = eng.fmt4 ? eng.fmt4(v4, curDemo, ES) : v4.toFixed(2);
 }
@@ -612,20 +617,31 @@ function launchDemo(id, forcedSubmode, opts = {}) {
   document.getElementById("sl-3").value = v3;
   document.getElementById("sl-4").value = v4;
   const activeMode = ES.mode || curSubmode || found.v;
-  let lbl1 = CUR_LANG === "ru" ? found.p1 : ((SLIDER_EN[found.e] && SLIDER_EN[found.e][0]) || T("p1Fallback"));
-  let lbl2 = CUR_LANG === "ru" ? found.p2 : ((SLIDER_EN[found.e] && SLIDER_EN[found.e][1]) || T("p2Fallback"));
-  if (found.e === "elliptic" && activeMode === "ec_modp") {
-    lbl1 = CUR_LANG === "ru" ? "Простое поле p" : "Prime field p";
-    lbl2 = CUR_LANG === "ru" ? "Множитель k (k·G)" : "Scalar k (k·G)";
-  } else if (found.e === "elliptic" && activeMode === "bsd_rank") {
-    lbl1 = CUR_LANG === "ru" ? "Коэффициент a" : "Parameter a";
-    lbl2 = CUR_LANG === "ru" ? "Коэффициент b" : "Parameter b";
-  }
+  const spec = getModeSpec(activeMode);
+
+  // Show ONLY sliders that genuinely control this simulator, with 100% matched labels!
+  const hasS1 = spec ? !!spec.s1 : true;
+  const hasS2 = spec ? !!spec.s2 : true;
+  const slGrid = document.getElementById("sliders-grid");
+  document.getElementById("sl-1-wrap").classList.toggle("hidden", !hasS1);
+  document.getElementById("sl-2-wrap").classList.toggle("hidden", !hasS2);
+  slGrid.classList.toggle("hidden", !hasS1 && !hasS2);
+  slGrid.classList.toggle("md:grid-cols-2", hasS1 && hasS2);
+  slGrid.classList.toggle("md:grid-cols-1", !(hasS1 && hasS2));
+
+  const lbl1 = spec?.s1 ? (CUR_LANG === "ru" ? spec.s1.ru : spec.s1.en) : (CUR_LANG === "ru" ? found.p1 : ((SLIDER_EN[found.e] && SLIDER_EN[found.e][0]) || T("p1Fallback")));
+  const lbl2 = spec?.s2 ? (CUR_LANG === "ru" ? spec.s2.ru : spec.s2.en) : (CUR_LANG === "ru" ? found.p2 : ((SLIDER_EN[found.e] && SLIDER_EN[found.e][1]) || T("p2Fallback")));
   document.getElementById("lbl-1").textContent = lbl1;
   document.getElementById("lbl-2").textContent = lbl2;
   document.getElementById("lbl-3").textContent = engParam(found.e, "p3");
   document.getElementById("lbl-4").textContent = engParam(found.e, "p4");
   document.getElementById("btn-act").textContent = getActionLabel(found.e, activeMode);
+
+  // Hide Advanced v3/v4 panel and Audio toggle when this simulator doesn't use them!
+  const proEl = document.getElementById("pro-lab");
+  if (proEl) proEl.classList.toggle("hidden", spec ? !spec.pro : false);
+  const audioEl = document.getElementById("tb-audio");
+  if (audioEl) audioEl.classList.toggle("hidden", spec ? !spec.audio : found.e !== "zeta");
 
   const srcUrl = expandUrl(found.url);
   const leanUrl = expandUrl(found.lu);
@@ -669,7 +685,7 @@ function launchDemo(id, forcedSubmode, opts = {}) {
   lEl.textContent = found.l ? T("leanBadge") : T("noLeanBadge");
   lEl.className = found.l ? "px-1.5 py-0.2 rounded border font-mono text-[10px] b-L" : "px-1.5 py-0.2 rounded border border-[var(--border)] font-mono text-[10px] text-[var(--muted-foreground)]";
   document.getElementById("h-title").textContent = demoTitle(found);
-  document.getElementById("h-hint").textContent = engHint(found.e);
+  document.getElementById("h-hint").textContent = spec?.hint ? (CUR_LANG === "ru" ? spec.hint.ru : spec.hint.en) : engHint(found.e);
 
   // Render real KaTeX formulas in HUD and Lead Documentation Box!
   renderFormulaInto(document.getElementById("h-formula"), found.tex || found.fm, found.fm, false);
@@ -696,27 +712,35 @@ function launchDemo(id, forcedSubmode, opts = {}) {
   ctx.fillStyle = getPal().bg; ctx.fillRect(0, 0, W, H);
   updateSliderLabels();
 
-  // Submode pills (localized!)
-  const subs = meta.submodes || [];
+  // Submode pills: show ONLY genuinely related sibling modes for this specific problem!
+  const allSubs = meta.submodes || [];
+  const allowedSubs = spec ? (spec.siblings ? allSubs.filter(([sk]) => spec.siblings.includes(sk)) : []) : allSubs;
   const subBox = document.getElementById("submode-pills");
-  subBox.innerHTML = `<span class="text-[var(--muted-foreground)] font-medium mr-1">${esc(T("modeLbl"))}</span>` + subs.map(([sk, sl]) => {
-    const active = (ES.mode || curSubmode || found.v) === sk;
+  const showSubs = allowedSubs.length > 1;
+  subBox.classList.toggle("hidden", !showSubs);
+  subBox.innerHTML = showSubs ? (`<span class="text-[var(--muted-foreground)] font-medium mr-1">${esc(T("modeLbl"))}</span>` + allowedSubs.map(([sk, sl]) => {
+    const active = activeMode === sk;
     return `<button data-sub="${sk}" class="btn px-2.5 py-1 rounded border text-[11px] font-medium cursor-pointer ${active ? "bg-[var(--foreground)] text-[var(--background)] border-transparent font-semibold" : "bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--foreground)]"}">${esc(engSubLabel(found.e, sk, sl))}</button>`;
-  }).join("");
+  }).join("")) : "";
   subBox.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => launchDemo(found.id, b.dataset.sub)));
 
-  // 3 instant presets
+  // Contextual presets tailored specifically to THIS simulator!
+  const activePresets = spec ? (spec.presets || []) : pres;
   const preBox = document.getElementById("preset-pills");
-  preBox.innerHTML = `<span class="text-[var(--muted-foreground)] font-medium mr-1">${esc(T("presetLbl"))}</span>` + pres.map((pr, i) =>
-    `<button data-pre="${i}" class="btn px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--foreground)] text-[11px] font-medium cursor-pointer">${esc(pr.name.replace(/^[🎯🔥☢️⚠️💥🍫🌀🧱🔒🌊]+\s*/, ""))}</button>`
-  ).join("");
+  const showPresets = activePresets.length > 0;
+  preBox.classList.toggle("hidden", !showPresets);
+  preBox.innerHTML = showPresets ? (`<span class="text-[var(--muted-foreground)] font-medium mr-1">${esc(T("presetLbl"))}</span>` + activePresets.map((pr, i) => {
+    const pLbl = pr.ru ? (CUR_LANG === "ru" ? pr.ru : pr.en) : String(pr.name || "").replace(/^[🎯🔥☢️⚠️💥🍫🌀🧱🔒🌊]+\s*/, "");
+    return `<button data-pre="${i}" class="btn px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[var(--foreground)] text-[11px] font-medium cursor-pointer">${esc(pLbl)}</button>`;
+  }).join("")) : "";
   preBox.querySelectorAll("[data-pre]").forEach(b => b.addEventListener("click", () => {
-    const pr = pres[+b.dataset.pre];
-    if (pr.sub && (ES.mode || curSubmode) !== pr.sub) {
+    const pr = activePresets[+b.dataset.pre];
+    if (pr.sub && activeMode !== pr.sub) {
       launchDemo(found.id, pr.sub, { v1: pr.v1, v2: pr.v2, v3: pr.v3, v4: pr.v4 });
       return;
     }
-    v1 = pr.v1; v2 = pr.v2;
+    if (pr.v1 !== undefined) v1 = pr.v1;
+    if (pr.v2 !== undefined) v2 = pr.v2;
     if (pr.v3 !== undefined) v3 = pr.v3;
     if (pr.v4 !== undefined) v4 = pr.v4;
     document.getElementById("sl-1").value = v1;
@@ -725,8 +749,10 @@ function launchDemo(id, forcedSubmode, opts = {}) {
     document.getElementById("sl-4").value = v4;
     updateSliderLabels();
   }));
+  const topBar = document.getElementById("controls-top-bar");
+  if (topBar) topBar.classList.toggle("hidden", !showSubs && !showPresets);
 
-  if (soundOn) { if (found.e === "zeta") startZetaAudio(); else stopAudio(); }
+  if (soundOn) { if (spec?.audio) startZetaAudio(); else stopAudio(); }
 
   curIdx = Math.max(0, filtered.findIndex(x => x.id === found.id));
   document.getElementById("st-pos").textContent = `${curIdx + 1} / ${filtered.length || DEMOS.length}`;

@@ -47,6 +47,7 @@ ai-math-atlas/
 │       ├── i18n.js             # UI localization and RTL support
 │       ├── engines.js          # 18 core interactive Canvas 2D engines
 │       ├── engines-extra.js    # 31 additional bespoke mathematical laboratories (81 total)
+│       ├── mode-specs.js       # Per-simulator control, slider, preset, and hint specs (81/81)
 │       └── app.js              # Catalog controller, filters, formula rendering, hash routing
 └── scripts/
     ├── verify.mjs              # Automated syntax, hygiene, and 745-demo x 81-simulator check

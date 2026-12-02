@@ -1149,8 +1149,8 @@
         ctx.arc(sx(0), sy(0), sc, -Math.PI / 3, -2 * Math.PI / 3, true);
         ctx.closePath(); ctx.fill(); ctx.restore();
 
-        // Classic SL_2(Z) geodesic arcs + Ford circles for Farey fractions p/q (q <= 6)
-        const maxQ = Math.round(3 + v2 * 4);
+        // Classic SL_2(Z) geodesic arcs + Ford circles for Farey fractions p/q (q <= 7)
+        const maxQ = Math.round(3 + v1 * 4);
         const gcd = (a, b) => b ? gcd(b, a % b) : a;
         for (let q = 1; q <= maxQ; q++) {
           for (let num = -2 * q; num <= 2 * q; num++) {
@@ -1206,7 +1206,7 @@
       },
       draw(ctx, W, H, d, st, p, now, v1, v2, PTR) {
         drawBackdrop(ctx, W, H, p);
-        const GX = 9, GY = 7;
+        const GX = Math.round(6 + v1 * 5), GY = Math.round(5 + v1 * 4);
         const cell = Math.min((W - 180) / GX, (H - 180) / GY);
         const ox = W * 0.5 - (GX * cell) * 0.5, oy = H - 56;
         if (PTR.clicked) {

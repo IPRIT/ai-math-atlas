@@ -15,6 +15,7 @@ const JS_FILES = [
   "src/js/i18n.js",
   "src/js/engines.js",
   "src/js/engines-extra.js",
+  "src/js/mode-specs.js",
   "src/js/app.js"
 ];
 
@@ -80,8 +81,9 @@ const runScript = (rel, exports) => {
 };
 runScript("src/js/pixel-icons.js", "globalThis.renderPixelIcon = renderPixelIcon; globalThis.PIXEL_GRIDS = PIXEL_GRIDS;");
 runScript("src/js/i18n.js", "globalThis.CUR_LANG = CUR_LANG; globalThis.ENGINE_EN = ENGINE_EN; globalThis.T = T; globalThis.subjName = subjName;");
-runScript("src/js/engines.js", "globalThis.ENGINES = ENGINES; globalThis.ENGINE_META = ENGINE_META;");
+runScript("src/js/engines.js", "globalThis.ENGINES = ENGINES; globalThis.ENGINE_META = ENGINE_META; globalThis.EC_PRIMES = EC_PRIMES; globalThis.fmtK = fmtK;");
 runScript("src/js/engines-extra.js", "");
+runScript("src/js/mode-specs.js", "globalThis.MODE_SPECS = MODE_SPECS;");
 
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, "data/demos.json"), "utf8"));
 const palLight = { light: true, bg: "#f7f5f0", card: "#ffffff", fg: "#181715", muted: "#5f5b53", border: "#ddd8ce", primary: "#1d4ed8", success: "#15803d", warning: "#b45309", error: "#b91c1c", c1: "#1d4ed8", c2: "#15803d", c3: "#b45309", c4: "#b91c1c", c5: "#6d28d9", c6: "#0f766e" };
@@ -106,8 +108,17 @@ for (const d of data.demos) {
 
 for (const [ek, meta] of Object.entries(globalThis.ENGINE_META)) {
   const sample = data.demos.find(d => d.e === ek) || data.demos[0];
+  const validKeys = new Set(meta.submodes.map(([sk]) => sk));
   for (const [sk] of meta.submodes) {
+    const spec = globalThis.MODE_SPECS[sk];
+    if (!spec) { console.error(`FAIL missing MODE_SPECS entry for ${ek}/${sk}`); process.exit(1); }
+    if (!spec.hint?.ru || !spec.hint?.en) { console.error(`FAIL missing hint for ${sk}`); process.exit(1); }
+    if (spec.siblings) {
+      for (const sib of spec.siblings) if (!validKeys.has(sib)) { console.error(`FAIL invalid sibling ${sib} in ${ek}/${sk}`); process.exit(1); }
+    }
     const st = globalThis.ENGINES[ek].init(sample, sk);
+    if (spec.s1 && !spec.s1.fmt(0.5, sample, st)) { console.error(`FAIL empty s1.fmt in ${sk}`); process.exit(1); }
+    if (spec.s2 && !spec.s2.fmt(0.5, sample, st)) { console.error(`FAIL empty s2.fmt in ${sk}`); process.exit(1); }
     globalThis.ENGINES[ek].draw(ctx, 960, 510, sample, st, palLight, 2000, 0.5, 0.5, { x: 0.5, y: 0.5, dx: 0.01, dy: 0.01, down: true, clicked: true }, 1, 0.5, 0.4);
     globalThis.ENGINES[ek].action(sample, st);
     globalThis.ENGINES[ek].draw(ctx, 960, 510, sample, st, palDark, 2600, 0.7, 0.3, { x: 0.4, y: 0.6, dx: 0, dy: 0, down: false, clicked: false }, 1, 0.5, 0.4);

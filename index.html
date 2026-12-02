@@ -225,20 +225,20 @@
 
         <!-- Crisp Control Deck -->
         <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div id="controls-top-bar" class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
             <div class="flex flex-wrap items-center gap-1.5" id="submode-pills"></div>
             <div class="flex flex-wrap items-center gap-1.5" id="preset-pills"></div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
-            <div>
+          <div id="sliders-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+            <div id="sl-1-wrap">
               <div class="flex justify-between gap-2 mb-2">
                 <label for="sl-1" id="lbl-1" class="font-medium text-xs sm:text-[13px]">—</label>
                 <span id="val-1" class="font-mono font-semibold text-[var(--foreground)] shrink-0">—</span>
               </div>
               <input id="sl-1" type="range" min="0" max="1" step="0.005" value="0.5" class="w-full cursor-pointer" />
             </div>
-            <div>
+            <div id="sl-2-wrap">
               <div class="flex justify-between gap-2 mb-2">
                 <label for="sl-2" id="lbl-2" class="font-medium text-xs sm:text-[13px]">—</label>
                 <span id="val-2" class="font-mono font-semibold text-[var(--foreground)] shrink-0">—</span>
@@ -406,6 +406,7 @@
   <script src="src/js/i18n.js"></script>
   <script src="src/js/engines.js"></script>
   <script src="src/js/engines-extra.js"></script>
+  <script src="src/js/mode-specs.js"></script>
   <script src="src/js/app.js"></script>
 </body>
 </html>
