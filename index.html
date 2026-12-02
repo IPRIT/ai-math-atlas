@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Math Atlas · 745 interactive math preprints (OpenAI &amp; Anthropic)</title>
-  <meta name="description" content="Interactive catalog of 745 mathematical preprints from OpenAI and Anthropic with live models, KaTeX formulas, Lean 4 links, and 30 languages." />
+  <meta name="description" content="Interactive visualizations for 745 mathematical preprints from OpenAI and Anthropic." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
@@ -287,10 +287,10 @@
           </details>
         </div>
 
-        <!-- PLAIN-LANGUAGE CARD FOR ANYONE (ZERO JARGON · SCHOOLKID FRIENDLY!) -->
+        <!-- Plain-language overview card -->
         <section class="rounded-lg bg-[var(--card)] border border-[var(--border)] border-s-4 p-5 sm:p-6 space-y-4" style="border-inline-start-color: var(--warning);">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h2 id="ui-kid-header" class="text-[11px] font-mono font-semibold uppercase tracking-widest text-[var(--warning)]">In plain words · easy for anyone</h2>
+            <h2 id="ui-kid-header" class="text-[11px] font-mono font-semibold uppercase tracking-widest text-[var(--warning)]">In plain words</h2>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div class="space-y-1.5">
@@ -313,6 +313,10 @@
             </div>
             <div id="b-formula-big" class="py-3 px-4 rounded bg-[var(--background)] border border-[var(--border)] text-base overflow-x-auto"></div>
             <p id="b-plain" class="text-[15px] text-[var(--foreground)] leading-relaxed">—</p>
+            <div class="pt-2 space-y-1">
+              <div id="ui-card-abs" class="text-[11px] font-mono font-semibold uppercase tracking-widest text-[var(--muted-foreground)]">Original manuscript abstract</div>
+              <p id="b-abs" class="text-[13.5px] text-[var(--muted-foreground)] leading-relaxed">—</p>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5 border-t border-[var(--border)]">

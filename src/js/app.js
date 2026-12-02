@@ -233,6 +233,8 @@ function applyStaticI18n() {
   set("ui-card-plain", "cardPlain");
   set("ui-card-try", "cardTry");
   set("ui-card-prac", "cardPrac");
+  const absLbl = document.getElementById("ui-card-abs");
+  if (absLbl) absLbl.textContent = CUR_LANG === "ru" ? "Оригинальный абстракт препринта" : "Original manuscript abstract";
   document.getElementById("ui-card-ex").textContent = CUR_LANG === "ru" ? "Пример и аналогия" : "Real-world example";
   set("ui-duels-title", "duelsTitle");
   set("ui-duels-sub", "duelsSub");
@@ -673,16 +675,18 @@ function launchDemo(id, forcedSubmode, opts = {}) {
   renderFormulaInto(document.getElementById("h-formula"), found.tex || found.fm, found.fm, false);
   renderFormulaInto(document.getElementById("b-formula-big"), found.tex || found.fm, found.fm, false);
 
-  // Zero-jargon schoolkid plain-language block (FIRST and clearest!)
+  // Plain-language overview block (supports inline math cleanly!)
   const kidWhatEl = document.getElementById("b-kid-what");
   const kidLifeEl = document.getElementById("b-kid-life");
-  if (kidWhatEl) kidWhatEl.textContent = CUR_LANG === "ru" ? (found.kw || demoSummary(found)) : (found.ekw || demoSummary(found));
-  if (kidLifeEl) kidLifeEl.textContent = CUR_LANG === "ru" ? (found.ku || demoPrac(found)) : (found.eku || demoPrac(found));
+  if (kidWhatEl) renderInlineMath(kidWhatEl, CUR_LANG === "ru" ? (found.kw || demoSummary(found)) : (found.ekw || demoSummary(found)));
+  if (kidLifeEl) renderInlineMath(kidLifeEl, CUR_LANG === "ru" ? (found.ku || demoPrac(found)) : (found.eku || demoPrac(found)));
 
-  // Above-canvas immediate context strip + Spacious readable documentation with inline KaTeX math!
+  // Above-canvas immediate context strip + Spacious readable documentation with inline math
   document.getElementById("lead-title").textContent = demoTitle(found);
   renderInlineMath(document.getElementById("lead-brief"), CUR_LANG === "ru" ? (found.kw || demoSummary(found)) : (found.ekw || demoSummary(found)));
   renderInlineMath(document.getElementById("b-plain"), demoSummary(found));
+  const absEl = document.getElementById("b-abs");
+  if (absEl) renderInlineMath(absEl, found.abs || found.etk || "");
   document.getElementById("b-orig").textContent = found.t;
   renderInlineMath(document.getElementById("b-ex"), demoExample(found));
   renderInlineMath(document.getElementById("b-try"), demoGuide(found));
@@ -936,8 +940,12 @@ async function boot() {
     if (curDemo) {
       renderFormulaInto(document.getElementById("h-formula"), curDemo.tex || curDemo.fm, curDemo.fm, false);
       renderFormulaInto(document.getElementById("b-formula-big"), curDemo.tex || curDemo.fm, curDemo.fm, false);
-      renderInlineMath(document.getElementById("lead-brief"), demoSummary(curDemo));
+      renderInlineMath(document.getElementById("b-kid-what"), CUR_LANG === "ru" ? (curDemo.kw || demoSummary(curDemo)) : (curDemo.ekw || demoSummary(curDemo)));
+      renderInlineMath(document.getElementById("b-kid-life"), CUR_LANG === "ru" ? (curDemo.ku || demoPrac(curDemo)) : (curDemo.eku || demoPrac(curDemo)));
+      renderInlineMath(document.getElementById("lead-brief"), CUR_LANG === "ru" ? (curDemo.kw || demoSummary(curDemo)) : (curDemo.ekw || demoSummary(curDemo)));
       renderInlineMath(document.getElementById("b-plain"), demoSummary(curDemo));
+      const absEl = document.getElementById("b-abs");
+      if (absEl) renderInlineMath(absEl, curDemo.abs || curDemo.etk || "");
       renderInlineMath(document.getElementById("b-ex"), demoExample(curDemo));
       renderInlineMath(document.getElementById("b-try"), demoGuide(curDemo));
       renderInlineMath(document.getElementById("b-prac"), demoPrac(curDemo));
