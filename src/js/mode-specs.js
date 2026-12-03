@@ -905,13 +905,13 @@ const MODE_SPECS = (() => {
     // ---- 19. NEW BESPOKE LABORATORIES (82..93) ----
     invariant_subspace: {
       siblings: null, pro: false,
-      hint: { ru: "Кликайте по любому слоту башни K₀ ⊂ … ⊂ Kₙ · Сравните ε = 0 (орбита заперта в M ⊊ ℓ²) и ε > 0 (контрпример Claude: M = ℓ²)", en: "Click any slot in tower K₀ ⊂ … ⊂ Kₙ · Compare ε = 0 (trapped in M ⊊ ℓ²) vs ε > 0 (Claude's counterexample: M = ℓ²)" },
-      s1: S("Возмущение слотов εₙ", "Slot perturbation εₙ", v => v < 0.04 ? "ε = 0 (trapped)" : `ε = ${(v * 0.28).toFixed(3)}`),
-      s2: S("Глубина башни Kₙ (D × d)", "Tower depth Kₙ (D × d)", v => { const D = v < 0.34 ? 3 : (v < 0.68 ? 4 : 5); const d = v < 0.5 ? 3 : 4; return `${D} slots × ${d} (${D * d}D)`; }),
+      hint: { ru: "Кликни любую комнату — запусти сигнал оттуда · Сдвинь ε к 0 для сравнения с запертой комнатой", en: "Click any room to launch the signal · Drag ε to 0 to compare with a locked room" },
+      s1: S("Лазейки между комнатами (ε)", "Room-to-room leaks (ε)", v => v < 0.04 ? (ru() ? "ε = 0 (заперт)" : "ε = 0 (trapped)") : `ε = ${(v * 0.28).toFixed(3)}`),
+      s2: S("Число комнат в башне", "Rooms in the tower", v => { const D = v < 0.34 ? 3 : (v < 0.68 ? 4 : 5); const d = v < 0.34 ? 3 : 4; return ru() ? `${D} комн. × ${d} (${D * d}D)` : `${D} rooms × ${d} (${D * d}D)`; }),
       presets: [
-        P("Ловушка ε = 0 (M ⊊ ℓ²)", "Trapped at ε = 0 (M ⊊ ℓ²)", 0.0, 0.5),
-        P("Малое ε = 0.08 (M = ℓ²!)", "Tiny ε = 0.08 (M = ℓ²!)", 0.30, 0.5),
-        P("Глубокая башня (5 слотов)", "Deep tower (5 slots)", 0.55, 0.9)
+        P("Обычный оператор (заперт!)", "Ordinary operator (trapped!)", 0.0, 0.5),
+        P("Оператор Claude (прорыв ε)", "Claude's operator (escape ε)", 0.35, 0.5),
+        P("5 комнат · Цепная реакция", "5 rooms · Chain escape", 0.55, 0.9)
       ]
     },
     c_star_alg: {

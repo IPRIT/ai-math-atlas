@@ -96,7 +96,7 @@ const ACTION_LABELS = {
   hyperbolic:  { ru: { cat0_space: "Изменить кривизну", _: "Вернуться в центр диска" }, en: { cat0_space: "Toggle curvature", _: "Reset to disk center" } },
   topology:    { ru: { homotopy_loop: "Сменить форму петли", spectral_sheaf: "Следующая страница E_r", kahler_fibration: "Выполнить флип X⁻ → X⁺", _: "Сменить деформацию" }, en: { homotopy_loop: "Switch loop shape", spectral_sheaf: "Advance page E_r", kahler_fibration: "Run flip X⁻ → X⁺", _: "Cycle surgery" } },
   algebra:     { ru: { sign_error: "Переключить знак ±1", galois_sym: "Сменить автоморфизм", logic_turing: "Перезапустить ленту", ideal_lattice: "Сменить идеал I", zero_divisor: "Сменить характеристику p", _: "Сбросить диаграмму" }, en: { sign_error: "Toggle sign ±1", galois_sym: "Next automorphism", logic_turing: "Reset tape", ideal_lattice: "Cycle ideal I", zero_divisor: "Switch characteristic p", _: "Reset partition" } },
-  banach:      { ru: { optimal_transport: "Перемешать цели", operator_spec: "Новые центры матрицы", metric_embed: "Выровнять узлы", invariant_subspace: "Сменить стартовый вектор v", c_star_alg: "Новый проектор p² = p", _: "Сменить норму ℓ_p" }, en: { optimal_transport: "Shuffle targets", operator_spec: "Randomize centers", metric_embed: "Reset polygon", invariant_subspace: "Switch starting vector v", c_star_alg: "New projection p² = p", _: "Cycle ℓ_p norm" } },
+  banach:      { ru: { optimal_transport: "Перемешать цели", operator_spec: "Новые центры матрицы", metric_embed: "Выровнять узлы", invariant_subspace: "Запустить из другой комнаты", c_star_alg: "Новый проектор p² = p", _: "Сменить норму ℓ_p" }, en: { optimal_transport: "Shuffle targets", operator_spec: "Randomize centers", metric_embed: "Reset polygon", invariant_subspace: "Launch from another room", c_star_alg: "New projection p² = p", _: "Cycle ℓ_p norm" } },
   egypt_arith: { ru: { totient_p1: "Прогнать рост простых p", erdos_ap: "Случайный набор чисел", additive_primes: "Сумма A+B / Корни mod p", _: "Следующая дробь" }, en: { totient_p1: "Animate prime growth", erdos_ap: "Randomize set", additive_primes: "Toggle A+B / Roots mod p", _: "Next classic fraction" } }
 };
 function getActionLabel(engKey, modeKey) {
@@ -973,7 +973,7 @@ async function boot() {
   document.getElementById("loading-screen").textContent = T("loading");
   applyStaticI18n();
 
-  const resp = await fetch("data/demos.json?v=20261203");
+  const resp = await fetch("data/demos.json?v=20261203b");
   DATA = await resp.json();
   DEMOS = DATA.demos;
   DATA.subjects.forEach(s => { SUBJ_MAP[s.en] = s; });

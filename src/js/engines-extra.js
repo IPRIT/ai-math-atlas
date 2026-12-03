@@ -1658,34 +1658,34 @@
 
   // ==========================================================================
   // 82. BANACH -> invariant_subspace (Anthropic / Claude #746: Counterexample to
-  //     the Invariant Subspace Problem on l^2 — real Krylov + Gram-Schmidt tower!)
+  //     the Invariant Subspace Problem on l^2 — intuitive room-trap escape +
+  //     live Gram-Schmidt growth chart + real operator matrix T_hat!)
   // ==========================================================================
   hookSubmode("banach", "invariant_subspace", "Инвариантные подпространства ℓ²", "Invariant Subspace on ℓ²",
     {
-      init(d) {
+      init() {
         return {
           mode: "invariant_subspace",
           seedSlot: 0,
           seedLocal: 0,
           stepAnim: 0,
-          forceZeroEps: false,
           lastEps: -1,
           lastD: -1,
           lastSeed: -1,
           krylovDim: 1,
-          normEst: 0.92,
-          slotEnergy: [],
-          vecAmps: [],
+          normEst: 0.75,
+          spanByStep: [1],
+          reachedByStep: [],
+          orbit: [],
           mat: [],
-          N: 12,
+          N: 16,
           D: 4,
-          dBlock: 3
+          dBlock: 4
         };
       },
       action(d, st) {
-        // Cycle test vector across slots, or toggle unperturbed eps=0 comparison
         st.seedSlot = (st.seedSlot + 1) % Math.max(2, st.D);
-        st.seedLocal = (st.seedLocal + (st.seedSlot === 0 ? 1 : 0)) % Math.max(1, st.dBlock);
+        st.seedLocal = 0;
         st.stepAnim = 0;
         st.lastSeed = -1;
       },
@@ -1693,69 +1693,54 @@
         drawBackdrop(ctx, W, H, p);
         const isRu = ru();
         const D = v2 < 0.34 ? 3 : (v2 < 0.68 ? 4 : 5);
-        const dBlock = v2 < 0.5 ? 3 : 4;
+        const dBlock = v2 < 0.34 ? 3 : 4;
         const N = D * dBlock;
-        const eps = st.forceZeroEps ? 0 : (v1 < 0.04 ? 0 : +(v1 * 0.28).toFixed(3));
-        const seedIdx = ((st.seedSlot % D) * dBlock) + (st.seedLocal % dBlock);
+        const eps = v1 < 0.04 ? 0 : +(v1 * 0.28).toFixed(3);
+        const seedSlot = st.seedSlot % D;
+        const seedIdx = seedSlot * dBlock + (st.seedLocal % dBlock);
 
-        // Layout: Left = Hilbert Block Tower K_0 c K_1 c ... c K_n & Orbit Wheel, Right = Matrix T_hat + Proof Gauge
-        const lx = 20, ly = 74, lw = W * 0.56, lh = H - 118;
+        // Dual architectural plates: Left = Interactive Rooms & Trap Wall, Right = Growth Chart + Matrix Legend
+        const lx = 20, ly = 74, lw = W * 0.54, lh = H - 118;
         const rx = lx + lw + 16, ry = ly, rw = W - rx - 20, rh = lh;
-        const cx = lx + lw * 0.50, cy = ly + lh * 0.52;
-        const wheelR = Math.min(lw, lh) * 0.34;
+        const cx = lx + lw * 0.50, cy = ly + lh * 0.51;
+        const wheelR = Math.min(lw, lh) * 0.33;
 
-        // Click any slot on the wheel to pick a new candidate vector v in M
+        // Click any room on the left wheel to launch the signal from that room!
         if (PTR.clicked && PTR.x * W >= lx && PTR.x * W <= lx + lw && PTR.y * H >= ly && PTR.y * H <= ly + lh) {
           const mx = PTR.x * W - cx, my = PTR.y * H - cy;
           const ang = (Math.atan2(my, mx) + Math.PI * 2 + Math.PI * 0.5) % (Math.PI * 2);
           st.seedSlot = Math.floor((ang / (Math.PI * 2)) * D) % D;
-          const rr = Math.hypot(mx, my);
-          st.seedLocal = Math.min(dBlock - 1, Math.max(0, Math.floor((rr / Math.max(1, wheelR * 1.15)) * dBlock)));
+          st.seedLocal = 0;
           st.stepAnim = 0;
           st.lastSeed = -1;
         }
 
-        // Recompute real operator matrix T_hat = (T_n (x) 1) + eps * R and exact Gram-Schmidt Krylov span!
+        // Recompute real operator T_hat = (T_n (x) 1) + eps * R and exact step-by-step Gram-Schmidt span!
         if (st.lastEps !== eps || st.lastD !== N || st.lastSeed !== seedIdx) {
           st.lastEps = eps; st.lastD = N; st.lastSeed = seedIdx; st.N = N; st.D = D; st.dBlock = dBlock;
           const M = Array.from({ length: N }, () => new Float64Array(N));
-          // Nilpotent shift T_n (x) 1 inside each of the D orthogonal slots of K_n
           const shiftW = 0.72;
           for (let s = 0; s < D; s++) {
             const base = s * dBlock;
-            for (let j = 0; j < dBlock - 1; j++) {
-              M[base + j + 1][base + j] = shiftW;
-            }
+            for (let j = 0; j < dBlock - 1; j++) M[base + j + 1][base + j] = shiftW;
           }
-          // Small perturbation eps * R coupling orthogonal copies (slots) + embedding b -> ([b]_0 + [b]_{D-1})/sqrt(2)
           if (eps > 0) {
             for (let s = 0; s < D; s++) {
               const nextS = (s + 1) % D;
-              // Cyclic transfer from top of slot s to base of slot s+1 (Lemma 3.2: S^d = eps * y)
               M[nextS * dBlock][s * dBlock + dBlock - 1] = eps * (s === D - 1 ? 0.85 : 1.0);
-              // Splitting perturbation distinguishing left fiber V^- (slot 0) and right fiber V^+ (slot D-1)
-              if (dBlock >= 2) {
-                M[nextS * dBlock + 1][s * dBlock] = eps * (0.28 + 0.09 * ((s % 2) ? 1 : -1));
-              }
+              if (dBlock >= 2) M[nextS * dBlock + 1][s * dBlock] = eps * (0.28 + 0.09 * ((s % 2) ? 1 : -1));
             }
-            // Cross-fiber embedding bridge connecting slot 0 (V^-) and slot D-1 (V^+)
             M[(D - 1) * dBlock][0] += eps * 0.36;
           }
 
-          // Estimate operator norm ||T_hat|| via 14 iterations of power method on T^T T
+          // Real power iteration estimate of operator norm ||T_hat|| <= 1
           let u = new Float64Array(N); u[0] = 1;
           let normSq = 0;
           for (let it = 0; it < 14; it++) {
             const tu = new Float64Array(N);
-            for (let r = 0; r < N; r++) {
-              let sum = 0; for (let c = 0; c < N; c++) sum += M[r][c] * u[c];
-              tu[r] = sum;
-            }
+            for (let r = 0; r < N; r++) { let s = 0; for (let c = 0; c < N; c++) s += M[r][c] * u[c]; tu[r] = s; }
             const ttu = new Float64Array(N);
-            for (let c = 0; c < N; c++) {
-              let sum = 0; for (let r = 0; r < N; r++) sum += M[r][c] * tu[r];
-              ttu[c] = sum;
-            }
+            for (let c = 0; c < N; c++) { let s = 0; for (let r = 0; r < N; r++) s += M[r][c] * tu[r]; ttu[c] = s; }
             let nrm = 0; for (let i = 0; i < N; i++) nrm += ttu[i] * ttu[i];
             nrm = Math.sqrt(nrm) || 1;
             normSq = 0; for (let i = 0; i < N; i++) normSq += tu[i] * tu[i];
@@ -1763,14 +1748,13 @@
           }
           st.normEst = Math.min(0.998, Math.sqrt(normSq));
 
-          // Exact Krylov sequence v_0, T v_0, ..., T^{N-1} v_0 + Modified Gram-Schmidt for exact subspace dimension!
+          // Step-by-step Krylov orbit + Modified Gram-Schmidt recording exact coverage at EVERY step k = 0..N+2
           const v0 = new Float64Array(N); v0[seedIdx] = 1;
-          const basis = [];
-          const orbit = [];
+          const basis = [], orbit = [], spanByStep = [], reachedByStep = [];
+          const cumReach = new Float64Array(N);
           let cur = v0;
-          for (let k = 0; k < N + 3; k++) {
+          for (let k = 0; k <= N + 2; k++) {
             orbit.push(cur);
-            // Orthogonalize copy against basis
             const w = Float64Array.from(cur);
             for (let b = 0; b < basis.length; b++) {
               let dot = 0; for (let i = 0; i < N; i++) dot += w[i] * basis[b][i];
@@ -1782,76 +1766,87 @@
               for (let i = 0; i < N; i++) w[i] /= wn;
               basis.push(w);
             }
-            // Next iterate T * cur (renormalized for visual amplitude tracking)
+            for (let i = 0; i < N; i++) cumReach[i] = Math.max(cumReach[i], Math.abs(cur[i]));
+            spanByStep.push(basis.length);
+            reachedByStep.push(Float64Array.from(cumReach));
+
             const nxt = new Float64Array(N);
-            for (let r = 0; r < N; r++) {
-              let sum = 0; for (let c = 0; c < N; c++) sum += M[r][c] * cur[c];
-              nxt[r] = sum;
-            }
+            for (let r = 0; r < N; r++) { let s = 0; for (let c = 0; c < N; c++) s += M[r][c] * cur[c]; nxt[r] = s; }
             let nn = 0; for (let i = 0; i < N; i++) nn += nxt[i] * nxt[i];
             nn = Math.sqrt(nn);
-            if (nn > 1e-9) { for (let i = 0; i < N; i++) nxt[i] /= nn; }
+            if (nn > 1e-9) for (let i = 0; i < N; i++) nxt[i] /= nn;
             cur = nxt;
-          }
-          // Cumulative support reached across Krylov orbit
-          const reached = new Float64Array(N);
-          for (let b = 0; b < basis.length; b++) {
-            for (let i = 0; i < N; i++) reached[i] = Math.max(reached[i], Math.abs(basis[b][i]));
-          }
-          const slotE = new Float64Array(D);
-          for (let s = 0; s < D; s++) {
-            let mxE = 0;
-            for (let j = 0; j < dBlock; j++) mxE = Math.max(mxE, reached[s * dBlock + j]);
-            slotE[s] = mxE;
           }
           st.mat = M;
           st.krylovDim = basis.length;
           st.orbit = orbit;
-          st.vecAmps = reached;
-          st.slotEnergy = slotE;
+          st.spanByStep = spanByStep;
+          st.reachedByStep = reachedByStep;
+          st.stepAnim = 0;
         }
 
-        st.stepAnim = (st.stepAnim + Math.min(1.5, dt) * 0.045) % Math.max(4, st.N + 2);
-        const curK = Math.floor(st.stepAnim) % st.orbit.length;
+        // Smooth wave animation: climbs step-by-step from k=0 to N, pauses briefly at full result, then replays!
+        const totalFrames = N + 8;
+        st.stepAnim = (st.stepAnim + Math.min(1.5, dt) * 0.055) % totalFrames;
+        const curK = Math.min(N, Math.floor(st.stepAnim));
         const curVec = st.orbit[curK] || new Float64Array(N);
-        const escaped = eps > 0 && st.krylovDim >= N;
+        const curReach = st.reachedByStep[curK] || new Float64Array(N);
+        const curSpan = st.spanByStep[curK] || 1;
+        const finalEscaped = eps > 0 && st.krylovDim >= N;
+        const wallBrokenNow = eps > 0 && curSpan > dBlock;
 
-        // === LEFT PANEL: Nested Hilbert Tower K_0 c K_1 c ... c K_n & D Orthogonal Slots ===
+        let roomsReachedNow = 0;
+        const roomReached = new Uint8Array(D);
+        for (let s = 0; s < D; s++) {
+          for (let j = 0; j < dBlock; j++) {
+            if (curReach[s * dBlock + j] > 0.03) { roomReached[s] = 1; break; }
+          }
+          if (roomReached[s]) roomsReachedNow++;
+        }
+
+        // === LEFT PANEL: Interactive Rooms & Live Trap-Wall Breach ===
         ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
         ctx.fillRect(lx, ly, lw, lh); ctx.strokeRect(lx, ly, lw, lh);
 
-        // Concentric tower shells K_0 c K_1 c K_2
+        ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        const ruRooms = D === 5 ? "5 комнат" : `${D} комнаты`;
+        ctx.fillText(
+          isRu ? `Попробуй запереть сигнал (${ruRooms}) · Кликни любую комнату`
+               : `Try to trap the signal (${D} rooms) · Click any room`,
+          lx + 12, ly + 19
+        );
+
+        // Concentric depth rings
         for (let lv = 1; lv <= 3; lv++) {
-          ctx.strokeStyle = p.border; ctx.lineWidth = lv === 3 ? 1.3 : 1;
+          ctx.strokeStyle = p.border; ctx.lineWidth = lv === 3 ? 1.2 : 0.9;
           ctx.setLineDash(lv < 3 ? [4, 4] : []);
           ctx.beginPath(); ctx.arc(cx, cy, wheelR * (0.34 + lv * 0.25), 0, Math.PI * 2); ctx.stroke();
         }
         ctx.setLineDash([]);
 
-        // Draw slot sectors + candidate invariant subspace trap wall around seedSlot
         const slotCenters = [];
         for (let s = 0; s < D; s++) {
           const a0 = -Math.PI * 0.5 + (s / D) * Math.PI * 2;
           const aMid = a0 + Math.PI / D;
-          const scx = cx + Math.cos(aMid) * (wheelR * 0.78);
-          const scy = cy + Math.sin(aMid) * (wheelR * 0.78);
+          const scx = cx + Math.cos(aMid) * (wheelR * 0.74);
+          const scy = cy + Math.sin(aMid) * (wheelR * 0.74);
           slotCenters.push([scx, scy, aMid]);
-          const isSeed = s === (st.seedSlot % D);
-          const isReached = st.slotEnergy[s] > 0.05;
+          const isSeed = s === seedSlot;
+          const hit = !!roomReached[s];
 
-          // Sector wedge background
-          ctx.fillStyle = isReached ? (escaped ? p.success : p.error) : p.muted;
-          ctx.globalAlpha = isReached ? (p.light ? 0.08 : 0.12) : 0.03;
+          // Room sector fill (lights up green as signal captures each room, or stays red if trapped in Room 1!)
+          ctx.fillStyle = hit ? (finalEscaped ? p.success : p.error) : p.muted;
+          ctx.globalAlpha = hit ? (p.light ? 0.11 : 0.16) : 0.03;
           ctx.beginPath();
           ctx.moveTo(cx, cy);
-          ctx.arc(cx, cy, wheelR * 1.08, a0 + 0.04, a0 + (Math.PI * 2) / D - 0.04);
+          ctx.arc(cx, cy, wheelR * 1.07, a0 + 0.04, a0 + (Math.PI * 2) / D - 0.04);
           ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
 
-          // Candidate invariant subspace wall M around initial slot (solid red lock if trapped, shattered dashed if escaped!)
+          // Candidate Trap Wall M around starting room (solid red lock when intact, dashed amber when broken!)
           if (isSeed) {
-            ctx.strokeStyle = escaped ? p.warning : p.error;
-            ctx.lineWidth = escaped ? 1.6 : 2.6;
-            ctx.setLineDash(escaped ? [5, 5] : []);
+            ctx.strokeStyle = wallBrokenNow ? p.warning : p.error;
+            ctx.lineWidth = wallBrokenNow ? 1.8 : 2.8;
+            ctx.setLineDash(wallBrokenNow ? [6, 5] : []);
             ctx.beginPath();
             ctx.moveTo(cx, cy);
             ctx.arc(cx, cy, wheelR * 1.11, a0 + 0.02, a0 + (Math.PI * 2) / D - 0.02);
@@ -1859,36 +1854,42 @@
             ctx.setLineDash([]);
           }
 
-          // Slot label: Slot 0 = V^-, Slot D-1 = V^+ (exact paper notation!)
+          // Clean native room labels (100% Russian in RU, 100% English in EN!)
           const lxS = cx + Math.cos(aMid) * (wheelR * 1.24);
           const lyS = cy + Math.sin(aMid) * (wheelR * 1.24);
-          ctx.fillStyle = isReached ? p.fg : p.muted;
-          ctx.font = "600 10.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
-          const slotTag = s === 0 ? `Slot 0 (V⁻)` : (s === D - 1 ? `Slot ${s} (V⁺)` : `Slot ${s}`);
-          ctx.fillText(slotTag, lxS, lyS + 3);
+          ctx.fillStyle = hit ? p.fg : p.muted;
+          ctx.font = hit ? "700 11px 'IBM Plex Mono', monospace" : "500 10.5px 'IBM Plex Mono', monospace";
+          ctx.textAlign = "center";
+          const rmName = isRu ? `Комната ${s + 1}` : `Room ${s + 1}`;
+          ctx.fillText(rmName, lxS, lyS + 2);
+          if (isSeed) {
+            ctx.fillStyle = wallBrokenNow ? p.warning : p.error;
+            ctx.font = "600 9.5px 'IBM Plex Mono', monospace";
+            ctx.fillText(
+              wallBrokenNow ? (isRu ? "стена пробита!" : "wall breached!") : (isRu ? "стена-ловушка M" : "trap wall M"),
+              lxS, lyS + 14
+            );
+          }
         }
 
-        // Draw cross-slot perturbation bridges (eps * R: Reach & Split!)
+        // Golden leak bridges (eps) connecting rooms when eps > 0
         if (eps > 0) {
           for (let s = 0; s < D; s++) {
             const [x1, y1] = slotCenters[s];
             const [x2, y2] = slotCenters[(s + 1) % D];
-            const pulse = 0.4 + 0.6 * Math.abs(Math.sin(now * 0.003 - s * 1.1));
-            ctx.strokeStyle = p.warning; ctx.globalAlpha = 0.25 + 0.55 * pulse; ctx.lineWidth = 1.8;
+            const activeBridge = roomReached[s] && roomReached[(s + 1) % D];
+            ctx.strokeStyle = p.warning;
+            ctx.globalAlpha = activeBridge ? 0.85 : 0.25;
+            ctx.lineWidth = activeBridge ? 2.4 : 1.4;
             ctx.beginPath();
             ctx.moveTo(x1, y1);
             ctx.quadraticCurveTo(cx, cy, x2, y2);
             ctx.stroke();
             ctx.globalAlpha = 1;
           }
-          // Embedding b -> ([b]_0 + [b]_{D-1}) / sqrt(2) highlight between V^- and V^+
-          const [x0, y0] = slotCenters[0], [xL, yL] = slotCenters[D - 1];
-          ctx.strokeStyle = p.c5; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(xL, yL); ctx.stroke();
-          ctx.setLineDash([]);
         }
 
-        // Draw individual Hilbert basis nodes inside each slot + live Krylov wave amplitude
+        // Draw basis points inside each room + animated signal wavefront
         for (let s = 0; s < D; s++) {
           const aMid = slotCenters[s][2];
           let prevX = 0, prevY = 0;
@@ -1897,101 +1898,166 @@
             const frac = 0.36 + (j / Math.max(1, dBlock - 1)) * 0.58;
             const bx = cx + Math.cos(aMid) * (wheelR * frac);
             const by = cy + Math.sin(aMid) * (wheelR * frac);
+            const hit = curReach[idx] > 0.03;
             if (j > 0) {
-              // Nilpotent internal shift T_n: e_j -> e_{j+1}
-              ctx.strokeStyle = p.c1; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.6;
+              ctx.strokeStyle = hit ? (finalEscaped ? p.success : p.c1) : p.border;
+              ctx.globalAlpha = hit ? 0.8 : 0.4; ctx.lineWidth = hit ? 2 : 1.3;
               ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(bx, by); ctx.stroke();
               ctx.globalAlpha = 1;
             }
             const amp = Math.abs(curVec[idx] || 0);
-            const reached = st.vecAmps[idx] > 0.04;
             const isSeedNode = idx === seedIdx;
-            if (amp > 0.06) {
-              ctx.fillStyle = p.warning; ctx.globalAlpha = Math.min(0.45, amp * 0.55);
-              ctx.beginPath(); ctx.arc(bx, by, 9 + amp * 12, 0, Math.PI * 2); ctx.fill();
+            if (amp > 0.08) {
+              ctx.fillStyle = p.warning; ctx.globalAlpha = Math.min(0.48, amp * 0.6);
+              ctx.beginPath(); ctx.arc(bx, by, 9 + amp * 13, 0, Math.PI * 2); ctx.fill();
               ctx.globalAlpha = 1;
             }
-            ctx.fillStyle = isSeedNode ? p.warning : (reached ? (escaped ? p.success : p.c1) : p.card);
-            ctx.strokeStyle = isSeedNode ? p.fg : (reached ? p.fg : p.border);
+            ctx.fillStyle = isSeedNode ? p.warning : (hit ? (finalEscaped ? p.success : p.error) : p.card);
+            ctx.strokeStyle = isSeedNode ? p.fg : (hit ? p.fg : p.border);
             ctx.lineWidth = isSeedNode ? 2.2 : 1.3;
-            ctx.beginPath(); ctx.arc(bx, by, isSeedNode ? 7.5 : 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(bx, by, isSeedNode ? 7.5 : 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             prevX = bx; prevY = by;
           }
         }
 
-        // Center tower badge
+        // Center live step & rooms badge
         ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = p.fg; ctx.font = "700 10.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
-        ctx.fillText("K₀⊂Kₙ", cx, cy + 4);
+        ctx.fillText(`k = ${curK}`, cx, cy - 1);
+        ctx.fillStyle = finalEscaped ? p.success : p.error; ctx.font = "600 9.5px 'IBM Plex Mono', monospace";
+        ctx.fillText(`${roomsReachedNow}/${D}`, cx, cy + 12);
 
-        ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
-        ctx.fillText(isRu ? `Башня K₀ ⊂ K₁ ⊂ … ⊂ Kₙ (${D} слотов × ${dBlock}) · Кликни слот` : `Tower K₀ ⊂ K₁ ⊂ … ⊂ Kₙ (${D} slots × ${dBlock}) · Click any slot`, lx + 10, ly + 18);
+        // Clear bottom status pill inside left panel
+        let pillTxt = "";
+        if (!finalEscaped) {
+          pillTxt = isRu
+            ? `ε = 0: сигнал заперт в Комнате ${seedSlot + 1} (ловушка M ⊊ ℓ² держит!)`
+            : `ε = 0: signal trapped in Room ${seedSlot + 1} (invariant trap M ⊊ ℓ² holds)`;
+        } else if (curSpan >= N) {
+          pillTxt = isRu
+            ? `ПРОРЫВ! Лазейки ε сломали стену — захвачено 100% пространства (M = ℓ²)`
+            : `ESCAPED! Bridges ε shattered wall M — 100% of space reached (M = ℓ²)`;
+        } else {
+          pillTxt = isRu
+            ? `Шаг k = ${curK}: сигнал захватывает комнату за комнатой (${roomsReachedNow}/${D})`
+            : `Step k = ${curK}: signal spreading across rooms (${roomsReachedNow}/${D})`;
+        }
+        pill(ctx, W, H, lx + lw * 0.5, ly + lh - 18, pillTxt, finalEscaped ? p.success : p.error, p);
 
-        pill(ctx, W, H, lx + lw * 0.5, ly + lh - 18,
-          escaped
-            ? (isRu ? `ε = ${eps.toFixed(2)}: возмущение εR ломает любую стену M ⇒ span{Tᵏv} = 100% (M = ℓ²)` :
-                      `ε = ${eps.toFixed(2)}: perturbation εR shatters trap M ⇒ span{Tᵏv} = 100% (M = ℓ²)`)
-            : (isRu ? `ε = 0 (без возмущения): орбита заперта в слоте ${st.seedSlot % D} — подпространство M ⊊ ℓ²!` :
-                      `ε = 0 (unperturbed): orbit trapped in slot ${st.seedSlot % D} — invariant subspace M ⊊ ℓ² exists!`),
-          escaped ? p.success : p.error, p);
-
-        // === RIGHT PANEL: Real Operator Matrix T_hat Heatmap + Exact Gram-Schmidt Gauge ===
+        // === RIGHT PANEL: TOP = Intuitive Capture Growth Chart, BOTTOM = Operator Matrix + Legend ===
         ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
         ctx.fillRect(rx, ry, rw, rh); ctx.strokeRect(rx, ry, rw, rh);
 
         ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
-        ctx.fillText(isRu ? `Матрица T̂ₙ = Tₙ⊗1 + εR (${N}×${N})` : `Operator matrix T̂ₙ = Tₙ⊗1 + εR (${N}×${N})`, rx + 10, ry + 18);
+        ctx.fillText(isRu ? "Сколько пространства захватил сигнал?" : "How much of the space is reached?", rx + 12, ry + 19);
 
-        // Matrix heatmap
-        const matSize = Math.min(rw - 28, rh * 0.48);
-        const mx0 = rx + (rw - matSize) * 0.5, my0 = ry + 30;
+        // Growth chart area
+        const gx = rx + 36, gy = ry + 34, gw = rw - 50, gh = rh * 0.36;
+        ctx.strokeStyle = p.border; ctx.lineWidth = 1;
+        ctx.strokeRect(gx, gy, gw, gh);
+
+        // Red trap ceiling line at 1/D (what an ordinary unperturbed operator gets stuck at!)
+        const trapFrac = 1 / D;
+        const trapY = gy + gh * (1 - trapFrac);
+        ctx.strokeStyle = p.error; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(gx, trapY); ctx.lineTo(gx + gw, trapY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = p.error; ctx.font = "600 9.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "right";
+        ctx.fillText(
+          isRu ? `потолок ε=0 (${Math.round(trapFrac * 100)}%)` : `ε=0 trap (${Math.round(trapFrac * 100)}%)`,
+          gx + gw - 4, trapY - 4
+        );
+
+        // Y-axis ticks (100%, 0%)
+        ctx.fillStyle = p.muted; ctx.font = "500 9.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "right";
+        ctx.fillText("100%", gx - 4, gy + 9);
+        ctx.fillText("0%", gx - 4, gy + gh);
+
+        // Plot live Gram-Schmidt curve spanByStep[0..curK] / N
+        ctx.strokeStyle = finalEscaped ? p.success : p.error;
+        ctx.lineWidth = 2.4; ctx.beginPath();
+        for (let k = 0; k <= curK; k++) {
+          const pxC = gx + (k / Math.max(1, N)) * gw;
+          const pyC = gy + gh * (1 - (st.spanByStep[k] || 1) / N);
+          if (k === 0) ctx.moveTo(pxC, pyC); else ctx.lineTo(pxC, pyC);
+        }
+        ctx.stroke();
+
+        // Moving dot at current step curK
+        const dotX = gx + (curK / Math.max(1, N)) * gw;
+        const dotY = gy + gh * (1 - curSpan / N);
+        ctx.fillStyle = finalEscaped ? p.success : p.error;
+        ctx.beginPath(); ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2); ctx.fill();
+
+        const pctNow = Math.round((curSpan / N) * 100);
+        ctx.fillStyle = p.fg; ctx.font = "700 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(
+          isRu ? `Сейчас (шаг ${curK}): ${curSpan}/${N} (${pctNow}%)` : `Now (step ${curK}): ${curSpan}/${N} (${pctNow}%)`,
+          rx + 12, gy + gh + 18
+        );
+
+        // Divider line
+        const divY = gy + gh + 30;
+        ctx.strokeStyle = p.border; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(rx + 12, divY); ctx.lineTo(rx + rw - 12, divY); ctx.stroke();
+
+        // Bottom half: Compact real operator matrix T_hat on left + Plain-language 2-color legend on right!
+        ctx.fillStyle = p.muted; ctx.font = "600 10.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? `Карта оператора T̂ₙ (${N}×${N})` : `Operator map T̂ₙ (${N}×${N})`, rx + 12, divY + 18);
+
+        const matSize = Math.min(rw * 0.44, rh - (divY - ry) - 42);
+        const mx0 = rx + 12, my0 = divY + 26;
         const cell = matSize / N;
         for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
           const val = st.mat[r][c];
           if (Math.abs(val) > 1e-4) {
             const sameSlot = Math.floor(r / dBlock) === Math.floor(c / dBlock);
             ctx.fillStyle = sameSlot ? p.c1 : p.warning;
-            ctx.globalAlpha = Math.min(1, 0.3 + Math.abs(val) * 1.4);
-            ctx.fillRect(mx0 + c * cell + 0.5, my0 + r * cell + 0.5, Math.max(2, cell - 1), Math.max(2, cell - 1));
+            ctx.globalAlpha = Math.min(1, 0.35 + Math.abs(val) * 1.4);
+            ctx.fillRect(mx0 + c * cell + 0.4, my0 + r * cell + 0.4, Math.max(1.8, cell - 0.8), Math.max(1.8, cell - 0.8));
             ctx.globalAlpha = 1;
           }
         }
-        // Slot block borders on diagonal
-        ctx.strokeStyle = p.border; ctx.lineWidth = 1;
-        ctx.strokeRect(mx0, my0, matSize, matSize);
+        ctx.strokeStyle = p.border; ctx.lineWidth = 1; ctx.strokeRect(mx0, my0, matSize, matSize);
         for (let s = 0; s < D; s++) {
-          ctx.strokeStyle = p.primary; ctx.globalAlpha = 0.45;
+          ctx.strokeStyle = p.primary; ctx.globalAlpha = 0.4;
           ctx.strokeRect(mx0 + s * dBlock * cell, my0 + s * dBlock * cell, dBlock * cell, dBlock * cell);
         }
         ctx.globalAlpha = 1;
 
-        // Exact Krylov Span Coverage Bar
-        const gy = my0 + matSize + 24;
-        const cov = st.krylovDim / N;
-        ctx.fillStyle = p.fg; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
-        ctx.fillText(isRu ? `Охват span{Tᵏv}: ${st.krylovDim} / ${N} (${Math.round(cov * 100)}%)` : `Krylov span{Tᵏv}: ${st.krylovDim} / ${N} (${Math.round(cov * 100)}%)`, rx + 12, gy);
-        ctx.fillStyle = p.border; ctx.fillRect(rx + 12, gy + 8, rw - 24, 10);
-        ctx.fillStyle = escaped ? p.success : p.error;
-        ctx.fillRect(rx + 12, gy + 8, (rw - 24) * cov, 10);
+        // Plain-language legend right next to the matrix!
+        const legX = mx0 + matSize + 14;
+        let legY = my0 + 12;
+        ctx.fillStyle = p.c1; ctx.fillRect(legX, legY - 8, 9, 9);
+        ctx.fillStyle = p.fg; ctx.font = "600 10.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? "Ходы внутри комнаты" : "Moves inside a room", legX + 14, legY);
+        legY += 20;
 
-        ctx.fillStyle = p.muted; ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
-        ctx.fillText(`‖T̂ₙ‖ ≈ ${st.normEst.toFixed(3)} ≤ 1   ·   k = ${curK}`, rx + 12, gy + 36);
+        ctx.fillStyle = p.warning; ctx.fillRect(legX, legY - 8, 9, 9);
+        ctx.fillStyle = eps > 0 ? p.fg : p.muted;
+        ctx.fillText(isRu ? "Лазейки ε (Claude)" : "Leaks ε (Claude)", legX + 14, legY);
+        legY += 24;
 
-        // 3-step Proof Pipeline from Section 5 of the paper: Fibers -> Splitting -> Limit
-        const steps = isRu
-          ? ["1. Fibers: вложение в слоты V⁻ и V⁺", "2. Reach & Split: εR пробивает барьер M", "3. Limit: M = {0} или M = ℓ² (Thm 1.1)"]
-          : ["1. Fibers: embed into slots V⁻ & V⁺", "2. Reach & Split: εR breaches trap M", "3. Limit: M = {0} or M = ℓ² (Thm 1.1)"];
-        const sy0 = gy + 56;
-        steps.forEach((txt, idx) => {
-          const active = escaped || idx === 0;
-          ctx.fillStyle = active ? (escaped && idx === 2 ? p.success : p.fg) : p.muted;
-          ctx.fillText(txt, rx + 12, sy0 + idx * 17);
-        });
+        ctx.fillStyle = p.muted; ctx.font = "500 10px 'IBM Plex Mono', monospace";
+        ctx.fillText(`‖T̂ₙ‖ = ${st.normEst.toFixed(2)} ≤ 1`, legX, legY);
+        legY += 15;
+        ctx.fillText(isRu ? "(сигнал не растёт)" : "(bounded contraction)", legX, legY);
+        legY += 22;
 
+        ctx.fillStyle = finalEscaped ? p.success : p.error;
+        ctx.font = "700 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillText(
+          finalEscaped ? (isRu ? "Итог: ловушек нет!" : "Verdict: no trap!")
+                       : (isRu ? "Итог: есть ловушка" : "Verdict: trapped!"),
+          legX, legY
+        );
+
+        const covFinal = Math.round((st.krylovDim / N) * 100);
         return isRu
-          ? `dim span{Tᵏv} = ${st.krylovDim}/${N} (${Math.round(cov * 100)}%) · ‖T̂‖ ≈ ${st.normEst.toFixed(2)} ≤ 1 · ${escaped ? "M = ℓ² (контрпример!)" : "M ⊊ ℓ² (при ε=0)"}`
-          : `dim span{Tᵏv} = ${st.krylovDim}/${N} (${Math.round(cov * 100)}%) · ‖T̂‖ ≈ ${st.normEst.toFixed(2)} ≤ 1 · ${escaped ? "M = ℓ² (counterexample)" : "M ⊊ ℓ² (at ε=0)"}`;
+          ? `Захват: ${st.krylovDim}/${N} (${covFinal}%) · ‖T‖=${st.normEst.toFixed(2)}≤1 · ${finalEscaped ? "Ловушек нет" : "Заперто"}`
+          : `Reached: ${st.krylovDim}/${N} (${covFinal}%) · ‖T‖=${st.normEst.toFixed(2)}≤1 · ${finalEscaped ? "No trap" : "Trapped"}`;
       }
     }
   );
