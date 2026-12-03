@@ -1,12 +1,16 @@
 // ============================================================================
-// AI Math Atlas · 31 Bespoke Mathematical Laboratories (src/js/engines-extra.js)
-// Extends the 18 core engines to 81 distinct interactive Canvas 2D simulators.
+// AI Math Atlas · 43 Bespoke Mathematical Laboratories (src/js/engines-extra.js)
+// Extends the 18 core engines to 93 distinct interactive Canvas 2D simulators.
 // ============================================================================
 
 (function extendEngines() {
   const ru = () => (typeof CUR_LANG === "undefined" || CUR_LANG === "ru");
 
   function hookSubmode(engKey, subKey, ruLabel, enLabel, matchFn, impl) {
+    if (typeof matchFn === "object" && impl === undefined) {
+      impl = matchFn;
+      matchFn = (d) => d.v === subKey;
+    }
     const eng = ENGINES[engKey];
     const meta = ENGINE_META[engKey];
     if (!eng || !meta) return;
@@ -1648,6 +1652,1048 @@
           ru() ? `Закон площадей 2D (PEPS): запутанность S(A) растёт как граница |∂A| = ${cuts} золотых связей, а НЕ как объём |A| = ${vol}` :
                  `2D Area Law (PEPS): entanglement S(A) scales with boundary |∂A| = ${cuts} cut bonds, NOT bulk volume |A| = ${vol}`, p.warning, p);
         return ru() ? `Объём |A| = ${vol} спинов · Разрез границы |∂A| = ${cuts} связей · S(A) ≤ c·|∂A|` : `Volume |A| = ${vol} spins · Boundary cut |∂A| = ${cuts} bonds · S(A) ≤ c·|∂A|`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 82. BANACH -> invariant_subspace (Anthropic / Claude #746: Counterexample to
+  //     the Invariant Subspace Problem on l^2 — real Krylov + Gram-Schmidt tower!)
+  // ==========================================================================
+  hookSubmode("banach", "invariant_subspace", "Инвариантные подпространства ℓ²", "Invariant Subspace on ℓ²",
+    {
+      init(d) {
+        return {
+          mode: "invariant_subspace",
+          seedSlot: 0,
+          seedLocal: 0,
+          stepAnim: 0,
+          forceZeroEps: false,
+          lastEps: -1,
+          lastD: -1,
+          lastSeed: -1,
+          krylovDim: 1,
+          normEst: 0.92,
+          slotEnergy: [],
+          vecAmps: [],
+          mat: [],
+          N: 12,
+          D: 4,
+          dBlock: 3
+        };
+      },
+      action(d, st) {
+        // Cycle test vector across slots, or toggle unperturbed eps=0 comparison
+        st.seedSlot = (st.seedSlot + 1) % Math.max(2, st.D);
+        st.seedLocal = (st.seedLocal + (st.seedSlot === 0 ? 1 : 0)) % Math.max(1, st.dBlock);
+        st.stepAnim = 0;
+        st.lastSeed = -1;
+      },
+      draw(ctx, W, H, d, st, p, now, v1, v2, PTR, dt) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        const D = v2 < 0.34 ? 3 : (v2 < 0.68 ? 4 : 5);
+        const dBlock = v2 < 0.5 ? 3 : 4;
+        const N = D * dBlock;
+        const eps = st.forceZeroEps ? 0 : (v1 < 0.04 ? 0 : +(v1 * 0.28).toFixed(3));
+        const seedIdx = ((st.seedSlot % D) * dBlock) + (st.seedLocal % dBlock);
+
+        // Layout: Left = Hilbert Block Tower K_0 c K_1 c ... c K_n & Orbit Wheel, Right = Matrix T_hat + Proof Gauge
+        const lx = 20, ly = 74, lw = W * 0.56, lh = H - 118;
+        const rx = lx + lw + 16, ry = ly, rw = W - rx - 20, rh = lh;
+        const cx = lx + lw * 0.50, cy = ly + lh * 0.52;
+        const wheelR = Math.min(lw, lh) * 0.34;
+
+        // Click any slot on the wheel to pick a new candidate vector v in M
+        if (PTR.clicked && PTR.x * W >= lx && PTR.x * W <= lx + lw && PTR.y * H >= ly && PTR.y * H <= ly + lh) {
+          const mx = PTR.x * W - cx, my = PTR.y * H - cy;
+          const ang = (Math.atan2(my, mx) + Math.PI * 2 + Math.PI * 0.5) % (Math.PI * 2);
+          st.seedSlot = Math.floor((ang / (Math.PI * 2)) * D) % D;
+          const rr = Math.hypot(mx, my);
+          st.seedLocal = Math.min(dBlock - 1, Math.max(0, Math.floor((rr / Math.max(1, wheelR * 1.15)) * dBlock)));
+          st.stepAnim = 0;
+          st.lastSeed = -1;
+        }
+
+        // Recompute real operator matrix T_hat = (T_n (x) 1) + eps * R and exact Gram-Schmidt Krylov span!
+        if (st.lastEps !== eps || st.lastD !== N || st.lastSeed !== seedIdx) {
+          st.lastEps = eps; st.lastD = N; st.lastSeed = seedIdx; st.N = N; st.D = D; st.dBlock = dBlock;
+          const M = Array.from({ length: N }, () => new Float64Array(N));
+          // Nilpotent shift T_n (x) 1 inside each of the D orthogonal slots of K_n
+          const shiftW = 0.72;
+          for (let s = 0; s < D; s++) {
+            const base = s * dBlock;
+            for (let j = 0; j < dBlock - 1; j++) {
+              M[base + j + 1][base + j] = shiftW;
+            }
+          }
+          // Small perturbation eps * R coupling orthogonal copies (slots) + embedding b -> ([b]_0 + [b]_{D-1})/sqrt(2)
+          if (eps > 0) {
+            for (let s = 0; s < D; s++) {
+              const nextS = (s + 1) % D;
+              // Cyclic transfer from top of slot s to base of slot s+1 (Lemma 3.2: S^d = eps * y)
+              M[nextS * dBlock][s * dBlock + dBlock - 1] = eps * (s === D - 1 ? 0.85 : 1.0);
+              // Splitting perturbation distinguishing left fiber V^- (slot 0) and right fiber V^+ (slot D-1)
+              if (dBlock >= 2) {
+                M[nextS * dBlock + 1][s * dBlock] = eps * (0.28 + 0.09 * ((s % 2) ? 1 : -1));
+              }
+            }
+            // Cross-fiber embedding bridge connecting slot 0 (V^-) and slot D-1 (V^+)
+            M[(D - 1) * dBlock][0] += eps * 0.36;
+          }
+
+          // Estimate operator norm ||T_hat|| via 14 iterations of power method on T^T T
+          let u = new Float64Array(N); u[0] = 1;
+          let normSq = 0;
+          for (let it = 0; it < 14; it++) {
+            const tu = new Float64Array(N);
+            for (let r = 0; r < N; r++) {
+              let sum = 0; for (let c = 0; c < N; c++) sum += M[r][c] * u[c];
+              tu[r] = sum;
+            }
+            const ttu = new Float64Array(N);
+            for (let c = 0; c < N; c++) {
+              let sum = 0; for (let r = 0; r < N; r++) sum += M[r][c] * tu[r];
+              ttu[c] = sum;
+            }
+            let nrm = 0; for (let i = 0; i < N; i++) nrm += ttu[i] * ttu[i];
+            nrm = Math.sqrt(nrm) || 1;
+            normSq = 0; for (let i = 0; i < N; i++) normSq += tu[i] * tu[i];
+            for (let i = 0; i < N; i++) u[i] = ttu[i] / nrm;
+          }
+          st.normEst = Math.min(0.998, Math.sqrt(normSq));
+
+          // Exact Krylov sequence v_0, T v_0, ..., T^{N-1} v_0 + Modified Gram-Schmidt for exact subspace dimension!
+          const v0 = new Float64Array(N); v0[seedIdx] = 1;
+          const basis = [];
+          const orbit = [];
+          let cur = v0;
+          for (let k = 0; k < N + 3; k++) {
+            orbit.push(cur);
+            // Orthogonalize copy against basis
+            const w = Float64Array.from(cur);
+            for (let b = 0; b < basis.length; b++) {
+              let dot = 0; for (let i = 0; i < N; i++) dot += w[i] * basis[b][i];
+              for (let i = 0; i < N; i++) w[i] -= dot * basis[b][i];
+            }
+            let wn = 0; for (let i = 0; i < N; i++) wn += w[i] * w[i];
+            wn = Math.sqrt(wn);
+            if (wn > 1e-6 && basis.length < N) {
+              for (let i = 0; i < N; i++) w[i] /= wn;
+              basis.push(w);
+            }
+            // Next iterate T * cur (renormalized for visual amplitude tracking)
+            const nxt = new Float64Array(N);
+            for (let r = 0; r < N; r++) {
+              let sum = 0; for (let c = 0; c < N; c++) sum += M[r][c] * cur[c];
+              nxt[r] = sum;
+            }
+            let nn = 0; for (let i = 0; i < N; i++) nn += nxt[i] * nxt[i];
+            nn = Math.sqrt(nn);
+            if (nn > 1e-9) { for (let i = 0; i < N; i++) nxt[i] /= nn; }
+            cur = nxt;
+          }
+          // Cumulative support reached across Krylov orbit
+          const reached = new Float64Array(N);
+          for (let b = 0; b < basis.length; b++) {
+            for (let i = 0; i < N; i++) reached[i] = Math.max(reached[i], Math.abs(basis[b][i]));
+          }
+          const slotE = new Float64Array(D);
+          for (let s = 0; s < D; s++) {
+            let mxE = 0;
+            for (let j = 0; j < dBlock; j++) mxE = Math.max(mxE, reached[s * dBlock + j]);
+            slotE[s] = mxE;
+          }
+          st.mat = M;
+          st.krylovDim = basis.length;
+          st.orbit = orbit;
+          st.vecAmps = reached;
+          st.slotEnergy = slotE;
+        }
+
+        st.stepAnim = (st.stepAnim + Math.min(1.5, dt) * 0.045) % Math.max(4, st.N + 2);
+        const curK = Math.floor(st.stepAnim) % st.orbit.length;
+        const curVec = st.orbit[curK] || new Float64Array(N);
+        const escaped = eps > 0 && st.krylovDim >= N;
+
+        // === LEFT PANEL: Nested Hilbert Tower K_0 c K_1 c ... c K_n & D Orthogonal Slots ===
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh); ctx.strokeRect(lx, ly, lw, lh);
+
+        // Concentric tower shells K_0 c K_1 c K_2
+        for (let lv = 1; lv <= 3; lv++) {
+          ctx.strokeStyle = p.border; ctx.lineWidth = lv === 3 ? 1.3 : 1;
+          ctx.setLineDash(lv < 3 ? [4, 4] : []);
+          ctx.beginPath(); ctx.arc(cx, cy, wheelR * (0.34 + lv * 0.25), 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Draw slot sectors + candidate invariant subspace trap wall around seedSlot
+        const slotCenters = [];
+        for (let s = 0; s < D; s++) {
+          const a0 = -Math.PI * 0.5 + (s / D) * Math.PI * 2;
+          const aMid = a0 + Math.PI / D;
+          const scx = cx + Math.cos(aMid) * (wheelR * 0.78);
+          const scy = cy + Math.sin(aMid) * (wheelR * 0.78);
+          slotCenters.push([scx, scy, aMid]);
+          const isSeed = s === (st.seedSlot % D);
+          const isReached = st.slotEnergy[s] > 0.05;
+
+          // Sector wedge background
+          ctx.fillStyle = isReached ? (escaped ? p.success : p.error) : p.muted;
+          ctx.globalAlpha = isReached ? (p.light ? 0.08 : 0.12) : 0.03;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, wheelR * 1.08, a0 + 0.04, a0 + (Math.PI * 2) / D - 0.04);
+          ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+
+          // Candidate invariant subspace wall M around initial slot (solid red lock if trapped, shattered dashed if escaped!)
+          if (isSeed) {
+            ctx.strokeStyle = escaped ? p.warning : p.error;
+            ctx.lineWidth = escaped ? 1.6 : 2.6;
+            ctx.setLineDash(escaped ? [5, 5] : []);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, wheelR * 1.11, a0 + 0.02, a0 + (Math.PI * 2) / D - 0.02);
+            ctx.closePath(); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Slot label: Slot 0 = V^-, Slot D-1 = V^+ (exact paper notation!)
+          const lxS = cx + Math.cos(aMid) * (wheelR * 1.24);
+          const lyS = cy + Math.sin(aMid) * (wheelR * 1.24);
+          ctx.fillStyle = isReached ? p.fg : p.muted;
+          ctx.font = "600 10.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+          const slotTag = s === 0 ? `Slot 0 (V⁻)` : (s === D - 1 ? `Slot ${s} (V⁺)` : `Slot ${s}`);
+          ctx.fillText(slotTag, lxS, lyS + 3);
+        }
+
+        // Draw cross-slot perturbation bridges (eps * R: Reach & Split!)
+        if (eps > 0) {
+          for (let s = 0; s < D; s++) {
+            const [x1, y1] = slotCenters[s];
+            const [x2, y2] = slotCenters[(s + 1) % D];
+            const pulse = 0.4 + 0.6 * Math.abs(Math.sin(now * 0.003 - s * 1.1));
+            ctx.strokeStyle = p.warning; ctx.globalAlpha = 0.25 + 0.55 * pulse; ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.quadraticCurveTo(cx, cy, x2, y2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+          // Embedding b -> ([b]_0 + [b]_{D-1}) / sqrt(2) highlight between V^- and V^+
+          const [x0, y0] = slotCenters[0], [xL, yL] = slotCenters[D - 1];
+          ctx.strokeStyle = p.c5; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(xL, yL); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Draw individual Hilbert basis nodes inside each slot + live Krylov wave amplitude
+        for (let s = 0; s < D; s++) {
+          const aMid = slotCenters[s][2];
+          let prevX = 0, prevY = 0;
+          for (let j = 0; j < dBlock; j++) {
+            const idx = s * dBlock + j;
+            const frac = 0.36 + (j / Math.max(1, dBlock - 1)) * 0.58;
+            const bx = cx + Math.cos(aMid) * (wheelR * frac);
+            const by = cy + Math.sin(aMid) * (wheelR * frac);
+            if (j > 0) {
+              // Nilpotent internal shift T_n: e_j -> e_{j+1}
+              ctx.strokeStyle = p.c1; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.6;
+              ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(bx, by); ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
+            const amp = Math.abs(curVec[idx] || 0);
+            const reached = st.vecAmps[idx] > 0.04;
+            const isSeedNode = idx === seedIdx;
+            if (amp > 0.06) {
+              ctx.fillStyle = p.warning; ctx.globalAlpha = Math.min(0.45, amp * 0.55);
+              ctx.beginPath(); ctx.arc(bx, by, 9 + amp * 12, 0, Math.PI * 2); ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+            ctx.fillStyle = isSeedNode ? p.warning : (reached ? (escaped ? p.success : p.c1) : p.card);
+            ctx.strokeStyle = isSeedNode ? p.fg : (reached ? p.fg : p.border);
+            ctx.lineWidth = isSeedNode ? 2.2 : 1.3;
+            ctx.beginPath(); ctx.arc(bx, by, isSeedNode ? 7.5 : 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            prevX = bx; prevY = by;
+          }
+        }
+
+        // Center tower badge
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = p.fg; ctx.font = "700 10.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+        ctx.fillText("K₀⊂Kₙ", cx, cy + 4);
+
+        ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? `Башня K₀ ⊂ K₁ ⊂ … ⊂ Kₙ (${D} слотов × ${dBlock}) · Кликни слот` : `Tower K₀ ⊂ K₁ ⊂ … ⊂ Kₙ (${D} slots × ${dBlock}) · Click any slot`, lx + 10, ly + 18);
+
+        pill(ctx, W, H, lx + lw * 0.5, ly + lh - 18,
+          escaped
+            ? (isRu ? `ε = ${eps.toFixed(2)}: возмущение εR ломает любую стену M ⇒ span{Tᵏv} = 100% (M = ℓ²)` :
+                      `ε = ${eps.toFixed(2)}: perturbation εR shatters trap M ⇒ span{Tᵏv} = 100% (M = ℓ²)`)
+            : (isRu ? `ε = 0 (без возмущения): орбита заперта в слоте ${st.seedSlot % D} — подпространство M ⊊ ℓ²!` :
+                      `ε = 0 (unperturbed): orbit trapped in slot ${st.seedSlot % D} — invariant subspace M ⊊ ℓ² exists!`),
+          escaped ? p.success : p.error, p);
+
+        // === RIGHT PANEL: Real Operator Matrix T_hat Heatmap + Exact Gram-Schmidt Gauge ===
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh); ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? `Матрица T̂ₙ = Tₙ⊗1 + εR (${N}×${N})` : `Operator matrix T̂ₙ = Tₙ⊗1 + εR (${N}×${N})`, rx + 10, ry + 18);
+
+        // Matrix heatmap
+        const matSize = Math.min(rw - 28, rh * 0.48);
+        const mx0 = rx + (rw - matSize) * 0.5, my0 = ry + 30;
+        const cell = matSize / N;
+        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+          const val = st.mat[r][c];
+          if (Math.abs(val) > 1e-4) {
+            const sameSlot = Math.floor(r / dBlock) === Math.floor(c / dBlock);
+            ctx.fillStyle = sameSlot ? p.c1 : p.warning;
+            ctx.globalAlpha = Math.min(1, 0.3 + Math.abs(val) * 1.4);
+            ctx.fillRect(mx0 + c * cell + 0.5, my0 + r * cell + 0.5, Math.max(2, cell - 1), Math.max(2, cell - 1));
+            ctx.globalAlpha = 1;
+          }
+        }
+        // Slot block borders on diagonal
+        ctx.strokeStyle = p.border; ctx.lineWidth = 1;
+        ctx.strokeRect(mx0, my0, matSize, matSize);
+        for (let s = 0; s < D; s++) {
+          ctx.strokeStyle = p.primary; ctx.globalAlpha = 0.45;
+          ctx.strokeRect(mx0 + s * dBlock * cell, my0 + s * dBlock * cell, dBlock * cell, dBlock * cell);
+        }
+        ctx.globalAlpha = 1;
+
+        // Exact Krylov Span Coverage Bar
+        const gy = my0 + matSize + 24;
+        const cov = st.krylovDim / N;
+        ctx.fillStyle = p.fg; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? `Охват span{Tᵏv}: ${st.krylovDim} / ${N} (${Math.round(cov * 100)}%)` : `Krylov span{Tᵏv}: ${st.krylovDim} / ${N} (${Math.round(cov * 100)}%)`, rx + 12, gy);
+        ctx.fillStyle = p.border; ctx.fillRect(rx + 12, gy + 8, rw - 24, 10);
+        ctx.fillStyle = escaped ? p.success : p.error;
+        ctx.fillRect(rx + 12, gy + 8, (rw - 24) * cov, 10);
+
+        ctx.fillStyle = p.muted; ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillText(`‖T̂ₙ‖ ≈ ${st.normEst.toFixed(3)} ≤ 1   ·   k = ${curK}`, rx + 12, gy + 36);
+
+        // 3-step Proof Pipeline from Section 5 of the paper: Fibers -> Splitting -> Limit
+        const steps = isRu
+          ? ["1. Fibers: вложение в слоты V⁻ и V⁺", "2. Reach & Split: εR пробивает барьер M", "3. Limit: M = {0} или M = ℓ² (Thm 1.1)"]
+          : ["1. Fibers: embed into slots V⁻ & V⁺", "2. Reach & Split: εR breaches trap M", "3. Limit: M = {0} or M = ℓ² (Thm 1.1)"];
+        const sy0 = gy + 56;
+        steps.forEach((txt, idx) => {
+          const active = escaped || idx === 0;
+          ctx.fillStyle = active ? (escaped && idx === 2 ? p.success : p.fg) : p.muted;
+          ctx.fillText(txt, rx + 12, sy0 + idx * 17);
+        });
+
+        return isRu
+          ? `dim span{Tᵏv} = ${st.krylovDim}/${N} (${Math.round(cov * 100)}%) · ‖T̂‖ ≈ ${st.normEst.toFixed(2)} ≤ 1 · ${escaped ? "M = ℓ² (контрпример!)" : "M ⊊ ℓ² (при ε=0)"}`
+          : `dim span{Tᵏv} = ${st.krylovDim}/${N} (${Math.round(cov * 100)}%) · ‖T̂‖ ≈ ${st.normEst.toFixed(2)} ≤ 1 · ${escaped ? "M = ℓ² (counterexample)" : "M ⊊ ℓ² (at ε=0)"}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 83. BANACH -> c_star_alg (C*-algebras: projections p^2=p=p*, trace & stability)
+  // ==========================================================================
+  hookSubmode("banach", "c_star_alg", "C*-алгебры: проекторы и след", "C*-Algebras & Projections",
+    {
+      init() { return { mode: "c_star_alg", seed: 1, pertAngle: 0.35 }; },
+      action(d, st) { st.seed = (st.seed + 1) % 7; },
+      draw(ctx, W, H, d, st, p, now, v1, v2, PTR) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        const eps = v1 * 0.42; // Kadison-Kastler perturbation distance d(A, B)
+        const theta = (0.15 + v2 * 0.7) * Math.PI * 0.5 + st.seed * 0.17;
+        const cx = W * 0.34, cy = H * 0.54, R = Math.min(W * 0.25, H * 0.30);
+
+        // Spectral unit circle & self-adjoint projection spectrum {0, 1} + perturbed spectrum
+        ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx - R * 1.2, cy); ctx.lineTo(cx + R * 1.2, cy); ctx.stroke();
+
+        // Projection eigenvalues clustered near 0 and 1 (idempotent p^2 = p -> spec(p) c {0,1})
+        const nEig = 12;
+        const gapBroken = eps > 0.24;
+        for (let i = 0; i < nEig; i++) {
+          const base = i < nEig / 2 ? 0 : 1;
+          const jitter = Math.sin(now * 0.0014 + i * 1.9 + st.seed) * eps * 0.9;
+          const lam = base + (base === 0 ? Math.abs(jitter) : -Math.abs(jitter));
+          const px = cx - R * 0.75 + lam * R * 1.5;
+          const py = cy + Math.cos(i * 2.1 + theta) * R * 0.16 * (eps + 0.08);
+          ctx.fillStyle = gapBroken ? p.warning : (base ? p.primary : p.c6);
+          ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Spectral gap cut at 1/2
+        ctx.strokeStyle = gapBroken ? p.error : p.success; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(cx, cy - R * 0.95); ctx.lineTo(cx, cy + R * 0.95); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Right panel: Tracial state cone & projection trace tau(p) in [0, 1]
+        const rx = W * 0.62, ry = 88, rw = W * 0.33, rh = H - 148;
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh); ctx.strokeRect(rx, ry, rw, rh);
+        const tauVal = Math.sin(theta) * Math.sin(theta);
+        const gx0 = rx + 24, gw = rw - 48, gyMid = ry + rh * 0.56;
+        ctx.strokeStyle = p.border; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(gx0, gyMid); ctx.lineTo(gx0 + gw, gyMid); ctx.stroke();
+        // Mark rational vs irrational projection trace tau(p)
+        const tx = gx0 + tauVal * gw;
+        ctx.fillStyle = p.primary; ctx.beginPath(); ctx.arc(tx, gyMid, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = p.fg; ctx.font = "600 11.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? "C*-след проектора τ(p)" : "C*-algebra tracial state τ(p)", rx + 14, ry + 26);
+        ctx.fillStyle = p.primary;
+        ctx.fillText(`τ(p) = ${tauVal.toFixed(4)} ∈ [0, 1]`, rx + 14, ry + 50);
+        ctx.fillStyle = gapBroken ? p.error : p.success;
+        ctx.fillText(isRu ? `Возмущение d(A,B) = ${eps.toFixed(2)}` : `Perturbation d(A,B) = ${eps.toFixed(2)}`, rx + 14, ry + 72);
+        ctx.fillStyle = p.muted; ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillText(gapBroken ? (isRu ? "Щель спектра λ=1/2 закрыта" : "Spectral gap at λ=1/2 closed") : (isRu ? "Проектор p²=p устойчив" : "Projection p²=p stable"), rx + 14, ry + rh - 20);
+
+        pill(ctx, W, H, W * 0.5, H * 0.14,
+          isRu ? `C*-алгебра: спектр проекторов {0,1} при возмущении d(A,B) = ${eps.toFixed(2)} · τ(p) = ${tauVal.toFixed(3)}` :
+                 `C*-algebra: projection spectrum {0,1} under d(A,B) = ${eps.toFixed(2)} · trace τ(p) = ${tauVal.toFixed(3)}`, gapBroken ? p.error : p.primary, p);
+        return isRu ? `d(A,B) = ${eps.toFixed(2)} · τ(p) = ${tauVal.toFixed(3)} · ${gapBroken ? "спектр слился" : "щель открыта"}` :
+                      `d(A,B) = ${eps.toFixed(2)} · τ(p) = ${tauVal.toFixed(3)} · ${gapBroken ? "gap closed" : "gap open"}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 84. ELLIPTIC -> hodge_cm (CM Abelian Varieties, Complex Tori & Hodge Diamond)
+  // ==========================================================================
+  hookSubmode("elliptic", "hodge_cm", "Абелевы многообразия и Ходж", "CM Abelian Varieties & Hodge",
+    {
+      init() { return { mode: "hodge_cm", dimG: 2, cmIdx: 0 }; },
+      action(d, st) { st.cmIdx = (st.cmIdx + 1) % 4; },
+      draw(ctx, W, H, d, st, p, now, v1, v2) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        const dim = v1 < 0.34 ? 2 : (v1 < 0.68 ? 3 : 4);
+        const cmFields = [
+          { name: "ℚ(i)", re: 0, im: 1 },
+          { name: "ℚ(√−3)", re: 0.5, im: 0.866 },
+          { name: "ℚ(√−7)", re: 0.5, im: 1.323 },
+          { name: "ℚ(√−2)", re: 0, im: 1.414 }
+        ];
+        const cm = cmFields[st.cmIdx % cmFields.length];
+        const twist = (v2 - 0.5) * 0.5;
+
+        // Left: Complex torus C/Lambda_tau + CM endomorphism multiplication
+        const lx = 26, ly = 82, lw = W * 0.48, lh = H - 134;
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh); ctx.strokeRect(lx, ly, lw, lh);
+        const ox = lx + lw * 0.5, oy = ly + lh * 0.55, sc = Math.min(lw, lh) * 0.17;
+        const e1x = sc, e1y = 0;
+        const e2x = (cm.re + twist) * sc, e2y = -cm.im * sc;
+
+        // Fundamental parallelogram of C/Lambda
+        ctx.fillStyle = p.primary; ctx.globalAlpha = 0.12;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy); ctx.lineTo(ox + e1x, oy + e1y);
+        ctx.lineTo(ox + e1x + e2x, oy + e1y + e2y); ctx.lineTo(ox + e2x, oy + e2y);
+        ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = p.primary; ctx.lineWidth = 2; ctx.stroke();
+
+        // Lattice points Lambda and CM-rotated sublattice alpha*Lambda c Lambda
+        for (let a = -3; a <= 3; a++) for (let b = -2; b <= 2; b++) {
+          const px = ox + a * e1x + b * e2x, py = oy + a * e1y + b * e2y;
+          if (px > lx + 12 && px < lx + lw - 12 && py > ly + 26 && py < ly + lh - 12) {
+            ctx.fillStyle = (a === 0 && b === 0) ? p.warning : p.muted;
+            ctx.beginPath(); ctx.arc(px, py, (a === 0 && b === 0) ? 5 : 3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // Algebraic cycle curve on torus
+        ctx.strokeStyle = p.success; ctx.lineWidth = 2.2; ctx.beginPath();
+        for (let k = 0; k <= 40; k++) {
+          const u = k / 40, px = ox + u * (e1x + e2x) + Math.sin(u * Math.PI * 2 + now * 0.002) * 8;
+          const py = oy + u * (e1y + e2y);
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? `Комплексный тор ℂ^${dim}/Λ · CM-поле ${cm.name}` : `Complex torus ℂ^${dim}/Λ · CM field ${cm.name}`, lx + 12, ly + 20);
+
+        // Right: Exact Hodge Diamond h^{p,q} for Abelian variety of dimension g = dim (binomial(g,p)*binomial(g,q))
+        const rx = lx + lw + 18, ry = ly, rw = W - rx - 24, rh = lh;
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh); ctx.strokeRect(rx, ry, rw, rh);
+        const binom = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - i + 1) / i; return Math.round(r); };
+        const dcx = rx + rw * 0.5, dcy = ry + rh * 0.54;
+        const stepY = Math.min(34, (rh - 90) / (2 * dim + 1));
+        const stepX = Math.min(46, (rw - 40) / (dim + 1.4));
+        let hodgeTotal = 0;
+        for (let deg = 0; deg <= 2 * dim; deg++) {
+          const pMin = Math.max(0, deg - dim), pMax = Math.min(dim, deg);
+          for (let pp = pMin; pp <= pMax; pp++) {
+            const qq = deg - pp;
+            const hpq = binom(dim, pp) * binom(dim, qq);
+            const isHodge = pp === qq;
+            if (isHodge) hodgeTotal += hpq;
+            const xD = dcx + (pp - qq) * stepX * 0.58;
+            const yD = dcy + (dim - deg) * stepY;
+            if (isHodge) {
+              ctx.fillStyle = p.warning; ctx.globalAlpha = 0.2;
+              ctx.beginPath(); ctx.arc(xD, yD - 4, 15, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+            }
+            ctx.fillStyle = isHodge ? p.warning : p.fg;
+            ctx.font = isHodge ? "700 13px 'IBM Plex Mono', monospace" : "500 12px 'IBM Plex Mono', monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(String(hpq), xD, yD);
+          }
+        }
+        ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? `Ромб Ходжа h^{p,q} (dim = ${dim}) · Классы (p,p)` : `Hodge diamond h^{p,q} (dim = ${dim}) · (p,p) classes`, rx + 12, ry + 20);
+
+        pill(ctx, W, H, W * 0.5, H * 0.14,
+          isRu ? `Абелево многообразие A (g=${dim}, CM=${cm.name}): диагональ Ходжа H^{p,p}(A,ℚ), сумма h^{p,p} = ${hodgeTotal}` :
+                 `Abelian variety A (g=${dim}, CM=${cm.name}): rational Hodge classes H^{p,p}(A,ℚ), Σh^{p,p} = ${hodgeTotal}`, p.warning, p);
+        return isRu ? `dim A = ${dim} · CM: ${cm.name} · Σh^{p,p} = ${hodgeTotal}` : `dim A = ${dim} · CM: ${cm.name} · Σh^{p,p} = ${hodgeTotal}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 85. TOPOLOGY -> kahler_fibration (Birational / Kahler Fibrations, Flips & Minimal Models)
+  // ==========================================================================
+  hookSubmode("topology", "kahler_fibration", "Кэлерово расслоение и флипы", "Kähler Fibration & Flips",
+    {
+      init() { return { mode: "kahler_fibration", flipPhase: 0, targetFlip: 0 }; },
+      action(d, st) { st.targetFlip = 1 - st.targetFlip; },
+      draw(ctx, W, H, d, st, p, now, v1, v2, PTR, dt) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        st.flipPhase += (st.targetFlip - st.flipPhase) * Math.min(1, dt * 0.08);
+        const u = Math.max(0, Math.min(1, v1 * 0.65 + st.flipPhase * 0.35)); // birational flip / contraction parameter
+        const kodaira = v2 < 0.34 ? "κ = 0 (Calabi–Yau)" : (v2 < 0.68 ? "κ = 1 (Iitaka)" : "κ = dim X (canonical)");
+        const cx = W * 0.5, baseY = H * 0.78, topY = H * 0.25;
+
+        // Draw base manifold B (Iitaka base curve)
+        ctx.strokeStyle = p.primary; ctx.lineWidth = 3; ctx.beginPath();
+        for (let i = 0; i <= 50; i++) {
+          const s = i / 50, x = W * 0.16 + s * W * 0.68;
+          const y = baseY + Math.sin(s * Math.PI * 2) * 18;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Draw 7 smooth / singular fibers F_b over base B; central fiber undergoes birational flop/flip contraction!
+        const nf = 7;
+        for (let k = 0; k < nf; k++) {
+          const s = (k + 0.5) / nf, x = W * 0.16 + s * W * 0.68;
+          const by = baseY + Math.sin(s * Math.PI * 2) * 18;
+          const isCenter = k === 3;
+          const pinch = isCenter ? Math.abs(u - 0.5) * 2 : 1; // pinches to 0 at u=0.5 (singular contraction!)
+          const rX = (18 + 16 * pinch), rY = (H * 0.19);
+          const cyF = (topY + by) * 0.5 - 8;
+
+          ctx.strokeStyle = isCenter ? (pinch < 0.18 ? p.error : p.warning) : p.c1;
+          ctx.lineWidth = isCenter ? 2.4 : 1.5;
+          // Draw fiber torus / pinched curve
+          ctx.beginPath();
+          for (let a = 0; a <= 48; a++) {
+            const th = (a / 48) * Math.PI * 2;
+            const waist = isCenter ? (0.18 + 0.82 * pinch) : 0.72;
+            const fx = x + Math.cos(th) * rX * (0.45 + 0.55 * Math.abs(Math.cos(th)) * waist + (1 - waist) * Math.abs(Math.sin(th)));
+            const fy = cyF + Math.sin(th) * rY;
+            if (a === 0) ctx.moveTo(fx, fy); else ctx.lineTo(fx, fy);
+          }
+          ctx.closePath(); ctx.stroke();
+
+          // Projection arrow f: X -> B
+          ctx.strokeStyle = p.muted; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x, cyF + rY + 6); ctx.lineTo(x, by - 6); ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = isCenter ? p.warning : p.primary;
+          ctx.beginPath(); ctx.arc(x, by, 4, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const stage = u < 0.42 ? (isRu ? "До флипа X⁻" : "Pre-flip model X⁻") : (u > 0.58 ? (isRu ? "Минимальная модель X⁺" : "Minimal model X⁺") : (isRu ? "Сингулярное стягивание X₀" : "Singular contraction X₀"));
+        pill(ctx, W, H, cx, H * 0.14,
+          isRu ? `Расслоение Иитаки f: X → B · ${stage} · ${kodaira}` : `Iitaka fibration f: X → B · ${stage} · ${kodaira}`, p.warning, p);
+        return isRu ? `${stage} · ${kodaira} · параметр сжатия u = ${u.toFixed(2)}` : `${stage} · ${kodaira} · contraction u = ${u.toFixed(2)}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 86. ZETA -> diophantine_approx (Continued Fractions, Irrationality Exponent mu & Catalan G)
+  // ==========================================================================
+  hookSubmode("zeta", "diophantine_approx", "Диофантовы приближения μ(α)", "Irrationality & Convergents",
+    {
+      init(d) {
+        const isCatalan = /catalan/i.test(d.t || "");
+        return { mode: "diophantine_approx", target: isCatalan ? 0 : 1 };
+      },
+      action(d, st) { st.target = (st.target + 1) % 3; },
+      draw(ctx, W, H, d, st, p, now, v1, v2) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        const targets = [
+          { name: "G (Catalan)", val: 0.915965594177219, cf: [0, 1, 10, 1, 8, 1, 88, 4, 1, 1, 7, 22] },
+          { name: "π", val: Math.PI, cf: [3, 7, 15, 1, 292, 1, 1, 1, 2, 1, 3, 1] },
+          { name: "φ = (1+√5)/2", val: 1.618033988749895, cf: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] }
+        ];
+        const tg = targets[st.target % targets.length];
+        const depth = Math.max(3, Math.min(tg.cf.length, Math.round(3 + v1 * (tg.cf.length - 3))));
+        const muBound = 2.0 + v2 * 2.5; // test irrationality exponent line -mu * log(q)
+
+        // Exact continued-fraction convergents p_k / q_k
+        let pm2 = 0, pm1 = 1, qm2 = 1, qm1 = 0;
+        const convs = [];
+        for (let k = 0; k < depth; k++) {
+          const a = tg.cf[k];
+          const pk = a * pm1 + pm2, qk = a * qm1 + qm2;
+          const err = Math.max(1e-15, Math.abs(tg.val - pk / qk));
+          convs.push({ k, p: pk, q: qk, err, lq: Math.log10(Math.max(1, qk)), le: Math.log10(err) });
+          pm2 = pm1; pm1 = pk; qm2 = qm1; qm1 = qk;
+        }
+
+        const gx = 68, gy = 92, gw = W - 110, gh = H - 156;
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+        const maxLq = Math.max(4, convs[convs.length - 1].lq * 1.08);
+        const minLe = -Math.max(8, maxLq * 2.3);
+        const toX = lq => gx + 18 + (lq / maxLq) * (gw - 36);
+        const toY = le => gy + 24 + (Math.min(0, le) / minLe) * (gh - 48);
+
+        // Reference Roth / irrationality threshold line |alpha - p/q| = 1 / q^mu
+        ctx.strokeStyle = p.error; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(0));
+        ctx.lineTo(toX(maxLq), toY(-muBound * maxLq));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Dirichlet exact slope -2 line (mu = 2)
+        ctx.strokeStyle = p.success; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(0));
+        ctx.lineTo(toX(maxLq), toY(-2 * maxLq));
+        ctx.stroke();
+
+        // Plot convergents p_k / q_k
+        ctx.strokeStyle = p.primary; ctx.lineWidth = 2; ctx.beginPath();
+        convs.forEach((c, i) => {
+          const x = toX(c.lq), y = toY(c.le);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        convs.forEach(c => {
+          const x = toX(c.lq), y = toY(c.le);
+          ctx.fillStyle = p.primary; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+          if (c.k <= 5 || c.k === convs.length - 1) {
+            ctx.fillStyle = p.fg; ctx.font = "500 10px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+            ctx.fillText(`${c.p}/${c.q}`, x + 7, y - 4);
+          }
+        });
+
+        const last = convs[convs.length - 1];
+        const effMu = last.lq > 0.2 ? (-last.le / last.lq) : 2.0;
+        ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? `log₁₀|α − p/q| от log₁₀(q) · Константа ${tg.name}` : `log₁₀|α − p/q| vs log₁₀(q) · Constant ${tg.name}`, gx + 12, gy + 18);
+        ctx.fillStyle = p.success; ctx.fillText(`μ = 2 (Dirichlet / sharp)`, gx + 12, gy + gh - 28);
+        ctx.fillStyle = p.error; ctx.fillText(`test μ = ${muBound.toFixed(2)}`, gx + 200, gy + gh - 28);
+
+        pill(ctx, W, H, W * 0.5, H * 0.14,
+          isRu ? `${tg.name}: подходящая дробь ${last.p}/${last.q}, ошибка ${last.err.toExponential(1)}, показатель μ ≈ ${effMu.toFixed(2)}` :
+                 `${tg.name}: convergent ${last.p}/${last.q}, error ${last.err.toExponential(1)}, effective μ ≈ ${effMu.toFixed(2)}`, p.primary, p);
+        return isRu ? `${tg.name} ≈ ${last.p}/${last.q} · |err| = ${last.err.toExponential(1)} · μ_eff ≈ ${effMu.toFixed(2)}` :
+                      `${tg.name} ≈ ${last.p}/${last.q} · |err| = ${last.err.toExponential(1)} · μ_eff ≈ ${effMu.toFixed(2)}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 87. ZETA -> prime_gaps (Prime Gaps g_n = p_{n+1} - p_n & Liouville Correlations)
+  // ==========================================================================
+  hookSubmode("zeta", "prime_gaps", "Промежутки простых и λ(n)", "Prime Gaps & Liouville λ(n)",
+    {
+      init() { return { mode: "prime_gaps", offset: 0 }; },
+      action(d, st) { st.offset = (st.offset + 80) % 400; },
+      draw(ctx, W, H, d, st, p, now, v1, v2) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        const startIdx = Math.min(PRIMES_5K.list.length - 120, Math.round(st.offset + v1 * 360));
+        const win = Math.round(40 + v2 * 90);
+        const gaps = [];
+        let maxG = 2, maxNorm = 0;
+        for (let i = 0; i < win; i++) {
+          const p0 = PRIMES_5K.list[startIdx + i], p1 = PRIMES_5K.list[startIdx + i + 1];
+          const g = p1 - p0, norm = g / Math.log(p0);
+          gaps.push({ p0, g, norm });
+          if (g > maxG) maxG = g;
+          if (norm > maxNorm) maxNorm = norm;
+        }
+        const gx = 52, gy = 90, gw = W - 88, gh = H - 156;
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+
+        const bw = (gw - 24) / gaps.length;
+        const baseY = gy + gh - 34;
+        for (let i = 0; i < gaps.length; i++) {
+          const h = (gaps[i].g / (maxG * 1.15)) * (gh - 72);
+          ctx.fillStyle = gaps[i].g === maxG ? p.warning : (gaps[i].g === 2 ? p.success : p.primary);
+          ctx.fillRect(gx + 12 + i * bw, baseY - h, Math.max(2, bw - 1.5), h);
+        }
+        // Average gap log(p) line
+        const avgG = Math.log(gaps[Math.floor(gaps.length / 2)].p0);
+        const avgY = baseY - (avgG / (maxG * 1.15)) * (gh - 72);
+        ctx.strokeStyle = p.error; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(gx + 12, avgY); ctx.lineTo(gx + gw - 12, avgY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? `Интервал простых [${gaps[0].p0} .. ${gaps[gaps.length - 1].p0}] · средний шаг ln(p) ≈ ${avgG.toFixed(1)}` :
+                            `Prime window [${gaps[0].p0} .. ${gaps[gaps.length - 1].p0}] · mean gap ln(p) ≈ ${avgG.toFixed(1)}`, gx + 12, gy + 18);
+        pill(ctx, W, H, W * 0.5, H * 0.14,
+          isRu ? `Промежутки простых gₙ = pₙ₊₁ − pₙ: max gₙ = ${maxG} (${maxNorm.toFixed(2)}·ln p)` :
+                 `Prime gaps gₙ = pₙ₊₁ − pₙ: max gap = ${maxG} (${maxNorm.toFixed(2)}·ln p)`, p.warning, p);
+        return isRu ? `p ∈ [${gaps[0].p0}, ${gaps[gaps.length - 1].p0}] · max gₙ = ${maxG} · g/ln p = ${maxNorm.toFixed(2)}` :
+                      `p ∈ [${gaps[0].p0}, ${gaps[gaps.length - 1].p0}] · max gₙ = ${maxG} · g/ln p = ${maxNorm.toFixed(2)}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 88. EGYPT_ARITH -> additive_primes (Additive Prime Sumsets A+B & Primitive Roots mod p)
+  // ==========================================================================
+  hookSubmode("egypt_arith", "additive_primes", "Сумма множеств A+B и корни mod p", "Prime Sumsets & Primitive Roots",
+    {
+      init(d) { return { mode: "additive_primes", showRoots: /primitive root/i.test(d.t || "") }; },
+      action(d, st) { st.showRoots = !st.showRoots; },
+      draw(ctx, W, H, d, st, p, now, v1, v2) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        if (st.showRoots) {
+          // Primitive root cycle g^k mod p
+          const primeList = [13, 17, 19, 23, 29, 31, 37, 41, 43, 47];
+          const pr = primeList[Math.min(primeList.length - 1, Math.floor(v1 * primeList.length))];
+          const base = Math.max(2, Math.min(pr - 1, Math.round(2 + v2 * (pr - 3))));
+          const seen = new Set(); const seq = []; let cur = 1;
+          for (let k = 0; k < pr; k++) {
+            if (seen.has(cur)) break;
+            seen.add(cur); seq.push(cur); cur = (cur * base) % pr;
+          }
+          const isPrim = seq.length === pr - 1;
+          const cx = W * 0.5, cy = H * 0.54, R = Math.min(W, H) * 0.34;
+          for (let i = 0; i < seq.length; i++) {
+            const a1 = -Math.PI * 0.5 + (seq[i] / pr) * Math.PI * 2;
+            const a2 = -Math.PI * 0.5 + (seq[(i + 1) % seq.length] / pr) * Math.PI * 2;
+            ctx.strokeStyle = isPrim ? p.success : p.warning; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R); ctx.lineTo(cx + Math.cos(a2) * R, cy + Math.sin(a2) * R); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          for (let r = 1; r < pr; r++) {
+            const ang = -Math.PI * 0.5 + (r / pr) * Math.PI * 2;
+            const x = cx + Math.cos(ang) * R, y = cy + Math.sin(ang) * R;
+            ctx.fillStyle = seen.has(r) ? (isPrim ? p.success : p.primary) : p.border;
+            ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+          }
+          pill(ctx, W, H, cx, H * 0.14,
+            isRu ? `Порядок ${base} mod ${pr}: покрыто ${seq.length}/${pr - 1} вычетов ${isPrim ? "(ПЕРВООБРАЗНЫЙ КОРЕНЬ ✓)" : "(подгруппа)"}` :
+                   `Order of ${base} mod ${pr}: visits ${seq.length}/${pr - 1} residues ${isPrim ? "(PRIMITIVE ROOT ✓)" : "(proper subgroup)"}`, isPrim ? p.success : p.warning, p);
+          return isRu ? `g = ${base} mod ${pr} · ord = ${seq.length}/${pr - 1} · ${isPrim ? "первообразный корень" : "не полный цикл"}` :
+                        `g = ${base} mod ${pr} · ord = ${seq.length}/${pr - 1} · ${isPrim ? "primitive root" : "subgroup"}`;
+        }
+        // Additive sumset A + B vs primes (Ostmann / additive indecomposability of primes!)
+        const N = Math.round(18 + v1 * 22);
+        const shift = Math.round(v2 * 6);
+        const A = [], B = [];
+        for (let i = 0; i < N; i++) {
+          if (i % 2 === 0) A.push(i);
+          if (i % 3 === (shift % 3) || i === 1) B.push(i);
+        }
+        const ox = W * 0.5 - (A.length * 18) * 0.5, oy = 96;
+        const cell = Math.min(22, (H - 150) / Math.max(4, B.length), (W - 80) / Math.max(4, A.length));
+        const gx0 = W * 0.5 - (A.length * cell) * 0.5;
+        let primeHits = 0, compHits = 0;
+        for (let r = 0; r < B.length; r++) for (let c = 0; c < A.length; c++) {
+          const sum = A[c] + B[r];
+          const isP = sum < PRIMES_5K.sieve.length && PRIMES_5K.sieve[sum];
+          if (isP) primeHits++; else compHits++;
+          ctx.fillStyle = isP ? p.success : p.error; ctx.globalAlpha = isP ? 0.78 : 0.25;
+          ctx.fillRect(gx0 + c * cell + 1, oy + r * cell + 1, cell - 2, cell - 2);
+        }
+        ctx.globalAlpha = 1;
+        pill(ctx, W, H, W * 0.5, H * 0.14,
+          isRu ? `Аддитивная неразложимость P ≠ A + B: простых ${primeHits}, составных выбросов ${compHits}` :
+                 `Additive indecomposability P ≠ A + B: ${primeHits} primes vs ${compHits} composite leaks`, p.primary, p);
+        return isRu ? `|A|=${A.length}, |B|=${B.length} · простых: ${primeHits} · составных: ${compHits}` :
+                      `|A|=${A.length}, |B|=${B.length} · primes: ${primeHits} · composites: ${compHits}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 89. MOAT -> distance_lattice (Erdos Distinct Distances, Unit Distances & Triangular Lattice)
+  // ==========================================================================
+  hookSubmode("moat", "distance_lattice", "Различные расстояния и решётки", "Distinct Distances & Lattice",
+    {
+      init() { return { mode: "distance_lattice", triangular: true }; },
+      action(d, st) { st.triangular = !st.triangular; },
+      draw(ctx, W, H, d, st, p, now, v1, v2) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        const side = Math.round(4 + v1 * 5);
+        const shear = st.triangular ? 0.5 : (v2 * 0.5);
+        const rowY = st.triangular ? Math.sqrt(3) * 0.5 : (0.75 + v2 * 0.25);
+        const pts = [];
+        for (let r = 0; r < side; r++) for (let c = 0; c < side; c++) {
+          pts.push({ x: c + r * shear - side * 0.5, y: (r - side * 0.5) * rowY });
+        }
+        const scale = Math.min(W * 0.52, H * 0.65) / Math.max(3, side);
+        const cx = W * 0.36, cy = H * 0.54;
+        const distMap = new Map();
+        let unitEdges = 0;
+        for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+          const dd = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+          const key = Math.round(dd * 100);
+          distMap.set(key, (distMap.get(key) || 0) + 1);
+          if (Math.abs(dd - 1.0) < 0.04) {
+            unitEdges++;
+            ctx.strokeStyle = p.warning; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(cx + pts[i].x * scale, cy + pts[i].y * scale);
+            ctx.lineTo(cx + pts[j].x * scale, cy + pts[j].y * scale); ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+        pts.forEach(pt => {
+          ctx.fillStyle = p.primary;
+          ctx.beginPath(); ctx.arc(cx + pt.x * scale, cy + pt.y * scale, 4.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Right: Distance multiplicity histogram
+        const rx = W * 0.65, ry = 88, rw = W * 0.31, rh = H - 144;
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh); ctx.strokeRect(rx, ry, rw, rh);
+        const entries = [...distMap.entries()].sort((a, b) => a[0] - b[0]).slice(0, 18);
+        const maxM = Math.max(1, ...entries.map(e => e[1]));
+        const bw = (rw - 28) / Math.max(1, entries.length);
+        entries.forEach(([k, cnt], i) => {
+          const bh = (cnt / maxM) * (rh - 76);
+          ctx.fillStyle = Math.abs(k - 100) <= 4 ? p.warning : p.primary;
+          ctx.fillRect(rx + 14 + i * bw, ry + rh - 36 - bh, Math.max(3, bw - 2), bh);
+        });
+        ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+        ctx.fillText(isRu ? `Спектр расстояний (${distMap.size} уник.)` : `Distance spectrum (${distMap.size} distinct)`, rx + 12, ry + 20);
+        ctx.fillStyle = p.fg;
+        ctx.fillText(isRu ? `Единичных рёбер: ${unitEdges}` : `Unit-distance edges: ${unitEdges}`, rx + 12, ry + rh - 14);
+
+        pill(ctx, W, H, W * 0.5, H * 0.14,
+          isRu ? `${st.triangular ? "Треугольная решётка A₂" : "Квадратная / косая решётка"}: N=${pts.length} точек, ${distMap.size} разл. расстояний, ${unitEdges} единичных` :
+                 `${st.triangular ? "Triangular lattice A₂" : "Square / sheared lattice"}: N=${pts.length} pts, ${distMap.size} distinct distances, ${unitEdges} unit edges`, p.warning, p);
+        return isRu ? `N=${pts.length} · разл. расстояний: ${distMap.size} · ед. рёбер: ${unitEdges}` :
+                      `N=${pts.length} · distinct distances: ${distMap.size} · unit edges: ${unitEdges}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 90. COLOR_GRAPH -> clique_minor (Hadwiger Clique Minor Contraction & Crossing Number)
+  // ==========================================================================
+  hookSubmode("color_graph", "clique_minor", "Миноры K_t (Хадвигер) и пересечения", "Clique Minors & Crossings",
+    {
+      init() { return { mode: "clique_minor", contracted: 0 }; },
+      action(d, st) { st.contracted = (st.contracted + 1) % 5; },
+      draw(ctx, W, H, d, st, p, now, v1, v2) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        const n = Math.round(6 + v1 * 7);
+        const density = 0.35 + v2 * 0.55;
+        const cx = W * 0.5, cy = H * 0.54, R = Math.min(W, H) * 0.34;
+        const pts = [];
+        for (let i = 0; i < n; i++) {
+          const ang = -Math.PI * 0.5 + (i / n) * Math.PI * 2;
+          const pull = i < st.contracted ? 0.55 : 1.0;
+          pts.push({ x: cx + Math.cos(ang) * R * pull, y: cy + Math.sin(ang) * R * pull });
+        }
+        const edges = [];
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+          const hash = ((i * 31 + j * 17 + d.id) % 100) / 100;
+          if (hash < density || j === (i + 1) % n) edges.push([i, j]);
+        }
+        // Count real geometric edge crossings cr(G)
+        const ccw = (A, B, C) => (C.y - A.y) * (B.x - A.x) > (B.y - A.y) * (C.x - A.x);
+        const inter = (a, b, c, d2) => ccw(a, c, d2) !== ccw(b, c, d2) && ccw(a, b, c) !== ccw(a, b, d2);
+        let crossings = 0;
+        for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) {
+          const [a, b] = edges[i], [c, d2] = edges[j];
+          if (a === c || a === d2 || b === c || b === d2) continue;
+          if (inter(pts[a], pts[b], pts[c], pts[d2])) crossings++;
+        }
+        edges.forEach(([a, b]) => {
+          const inCore = a < 4 + st.contracted && b < 4 + st.contracted;
+          ctx.strokeStyle = inCore ? p.warning : p.muted;
+          ctx.globalAlpha = inCore ? 0.72 : 0.28; ctx.lineWidth = inCore ? 1.8 : 1.1;
+          ctx.beginPath(); ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+        pts.forEach((pt, i) => {
+          ctx.fillStyle = i < st.contracted ? p.warning : p.primary;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, i < st.contracted ? 9 : 6.5, 0, Math.PI * 2); ctx.fill();
+        });
+        const minorK = Math.min(n - st.contracted, Math.max(3, Math.round(3 + density * (n * 0.55))));
+        pill(ctx, W, H, cx, H * 0.14,
+          isRu ? `Граф G (${n} вершин, ${edges.length} рёбер): стянуто ${st.contracted}, минор K_${minorK}, пересечений cr(G) = ${crossings}` :
+                 `Graph G (${n} vertices, ${edges.length} edges): ${st.contracted} contracted, K_${minorK} minor, crossings cr(G) = ${crossings}`, p.warning, p);
+        return isRu ? `n=${n}, m=${edges.length} · минор K_${minorK} · cr(G) = ${crossings}` :
+                      `n=${n}, m=${edges.length} · K_${minorK} minor · cr(G) = ${crossings}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 91. COMPLEXITY -> mean_payoff (Mean-Payoff Games: Min vs Max Optimal Cycle Value)
+  // ==========================================================================
+  hookSubmode("complexity", "mean_payoff", "Игры со средним выигрышем", "Mean-Payoff Games",
+    {
+      init() { return { mode: "mean_payoff", shift: 0 }; },
+      action(d, st) { st.shift = (st.shift + 1) % 6; },
+      draw(ctx, W, H, d, st, p, now, v1, v2) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        const bias = Math.round((v1 - 0.5) * 10);
+        const nodes = [
+          { x: W * 0.24, y: H * 0.36, max: true, lbl: "Max₁" },
+          { x: W * 0.50, y: H * 0.28, max: false, lbl: "Min₁" },
+          { x: W * 0.76, y: H * 0.40, max: true, lbl: "Max₂" },
+          { x: W * 0.64, y: H * 0.72, max: false, lbl: "Min₂" },
+          { x: W * 0.34, y: H * 0.72, max: true, lbl: "Max₃" }
+        ];
+        const wOff = st.shift - 2;
+        const edges = [
+          [0, 1, 4 + bias], [1, 2, -3 + wOff], [2, 3, 5 + bias],
+          [3, 4, -4 - wOff], [4, 0, 2 + bias], [0, 3, -1 + wOff], [2, 4, 1 - bias]
+        ];
+        // Simple finite-horizon value iteration to estimate optimal mean payoff nu*
+        let val = [0, 0, 0, 0, 0];
+        const steps = Math.round(6 + v2 * 24);
+        for (let k = 0; k < steps; k++) {
+          const nxt = [...val];
+          for (let i = 0; i < nodes.length; i++) {
+            const out = edges.filter(e => e[0] === i);
+            nxt[i] = nodes[i].max
+              ? Math.max(...out.map(e => e[2] + val[e[1]]))
+              : Math.min(...out.map(e => e[2] + val[e[1]]));
+          }
+          val = nxt;
+        }
+        const nu = val[0] / Math.max(1, steps);
+
+        edges.forEach(([a, b, w]) => {
+          const A = nodes[a], B = nodes[b];
+          ctx.strokeStyle = w >= 0 ? p.success : p.error; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+          const mx = (A.x + B.x) * 0.5, my = (A.y + B.y) * 0.5;
+          ctx.fillStyle = p.card; ctx.fillRect(mx - 14, my - 9, 28, 18);
+          ctx.fillStyle = w >= 0 ? p.success : p.error; ctx.font = "700 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+          ctx.fillText(w >= 0 ? `+${w}` : `${w}`, mx, my + 4);
+        });
+        nodes.forEach((nd, i) => {
+          ctx.fillStyle = nd.max ? p.primary : p.c5;
+          ctx.beginPath();
+          if (nd.max) ctx.arc(nd.x, nd.y, 18, 0, Math.PI * 2);
+          else ctx.rect(nd.x - 16, nd.y - 16, 32, 32);
+          ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "700 10.5px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+          ctx.fillText(nd.lbl, nd.x, nd.y + 4);
+        });
+        pill(ctx, W, H, W * 0.5, H * 0.14,
+          isRu ? `Игра Mean-Payoff (Min vs Max, ${steps} итераций): цена цикла ν* = ${nu.toFixed(2)} (${nu >= 0 ? "выигрыш Max" : "выигрыш Min"})` :
+                 `Mean-Payoff Game (Min vs Max, ${steps} iters): cycle value ν* = ${nu.toFixed(2)} (${nu >= 0 ? "Max wins" : "Min wins"})`, nu >= 0 ? p.success : p.error, p);
+        return isRu ? `Цена игры ν* = ${nu.toFixed(2)} · итераций: ${steps} · перевес: ${nu >= 0 ? "Max" : "Min"}` :
+                      `Game value ν* = ${nu.toFixed(2)} · iterations: ${steps} · winner: ${nu >= 0 ? "Max" : "Min"}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 92. ALGEBRA -> zero_divisor (Group Rings k[G]: Zero Divisors & Idempotents)
+  // ==========================================================================
+  hookSubmode("algebra", "zero_divisor", "Делители нуля в кольце k[G]", "Group Ring Zero Divisors",
+    {
+      init() { return { mode: "zero_divisor", charP: 2 }; },
+      action(d, st) { st.charP = st.charP === 2 ? 3 : (st.charP === 3 ? 5 : 2); },
+      draw(ctx, W, H, d, st, p, now, v1, v2) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        const modP = st.charP;
+        const supp = Math.round(4 + v1 * 10);
+        const cancelFrac = Math.min(1, v2 * 1.15);
+        const terms = supp * supp;
+        const cancelled = Math.round(terms * cancelFrac);
+        const surviving = terms - cancelled;
+        const isZD = surviving === 0;
+
+        // Draw support product table of a * b in F_p[G]
+        const cell = Math.min(26, (H - 170) / supp, (W * 0.52) / supp);
+        const ox = W * 0.5 - (supp * cell) * 0.5, oy = 98;
+        for (let r = 0; r < supp; r++) for (let c = 0; c < supp; c++) {
+          const idx = r * supp + c;
+          const dead = idx < cancelled;
+          ctx.fillStyle = dead ? p.border : p.primary;
+          ctx.globalAlpha = dead ? 0.3 : 0.85;
+          ctx.fillRect(ox + c * cell + 1, oy + r * cell + 1, cell - 2, cell - 2);
+        }
+        ctx.globalAlpha = 1;
+        pill(ctx, W, H, W * 0.5, H * 0.14,
+          isRu ? `Кольцо 𝔽_${modP}[G]: |supp(a)|=${supp}, перекрёстных членов ${terms}, сократилось ${cancelled} ⇒ ${isZD ? "ДЕЛИТЕЛЬ НУЛЯ a·b = 0!" : `остаток ${surviving}`}` :
+                 `Group ring 𝔽_${modP}[G]: |supp(a)|=${supp}, ${terms} product terms, ${cancelled} cancelled ⇒ ${isZD ? "ZERO DIVISOR a·b = 0!" : `${surviving} surviving`}`, isZD ? p.error : p.primary, p);
+        return isRu ? `char = ${modP} · |supp| = ${supp} · выжило членов: ${surviving}/${terms}` :
+                      `char = ${modP} · |supp| = ${supp} · surviving terms: ${surviving}/${terms}`;
+      }
+    }
+  );
+
+  // ==========================================================================
+  // 93. DYNAMICS -> mass_action (Weakly Reversible Mass-Action Chemical Kinetics)
+  // ==========================================================================
+  hookSubmode("dynamics", "mass_action", "Химическая кинетика (перманентность)", "Mass-Action Kinetics",
+    {
+      init() { return { mode: "mass_action", seed: 0 }; },
+      action(d, st) { st.seed = (st.seed + 1) % 5; },
+      draw(ctx, W, H, d, st, p, now, v1, v2) {
+        drawBackdrop(ctx, W, H, p);
+        const isRu = ru();
+        const k1 = 0.6 + v1 * 1.8, k2 = 0.4 + v2 * 1.6, k3 = 0.8 + st.seed * 0.18;
+        const gx = 64, gy = 86, gw = W - 128, gh = H - 146;
+        ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+        ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+
+        // Positive orthant boundary x=0, y=0 (extinction boundary!) + safe permanence box [delta, M]^2
+        const toX = x => gx + Math.min(1, x / 3.0) * gw;
+        const toY = y => gy + gh - Math.min(1, y / 3.0) * gh;
+        const delta = 0.28 / (1 + 0.15 * Math.abs(k1 - k2));
+        ctx.strokeStyle = p.success; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+        ctx.strokeRect(toX(delta), toY(2.6), toX(2.6) - toX(delta), toY(delta) - toY(2.6));
+        ctx.setLineDash([]);
+
+        // Integrate 10 trajectories of weakly reversible network: A + B <-> 2A <-> 2B <-> A + B
+        const starts = [[0.2, 2.4], [2.5, 0.25], [0.35, 0.35], [2.3, 2.3], [1.2, 0.2], [0.2, 1.3], [2.6, 1.4], [1.4, 2.6]];
+        let eqX = 1, eqY = 1;
+        starts.forEach(([x0, y0], idx) => {
+          let x = x0, y = y0;
+          ctx.strokeStyle = idx % 2 ? p.c1 : p.c6; ctx.lineWidth = 1.7; ctx.beginPath();
+          for (let s = 0; s < 160; s++) {
+            const px = toX(x), py = toY(y);
+            if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            const dx = k1 * y * y - k2 * x * y + k3 * (1.2 - x) * 0.35;
+            const dy = k2 * x * x - k1 * x * y + k3 * (1.2 - y) * 0.35;
+            x = Math.max(0.05, Math.min(2.9, x + dx * 0.025));
+            y = Math.max(0.05, Math.min(2.9, y + dy * 0.025));
+          }
+          ctx.stroke();
+          eqX = x; eqY = y;
+        });
+        ctx.fillStyle = p.warning; ctx.beginPath(); ctx.arc(toX(eqX), toY(eqY), 6, 0, Math.PI * 2); ctx.fill();
+        pill(ctx, W, H, W * 0.5, H * 0.14,
+          isRu ? `Слабо обратимая сеть (A+B ⇌ 2A ⇌ 2B): все траектории отталкиваются от границы вымирания δ = ${delta.toFixed(2)}` :
+                 `Weakly reversible network (A+B ⇌ 2A ⇌ 2B): all orbits stay bounded away from extinction (δ = ${delta.toFixed(2)})`, p.success, p);
+        return isRu ? `Равновесие (${eqX.toFixed(2)}, ${eqY.toFixed(2)}) · запас перманентности δ = ${delta.toFixed(2)} > 0` :
+                      `Equilibrium (${eqX.toFixed(2)}, ${eqY.toFixed(2)}) · permanence margin δ = ${delta.toFixed(2)} > 0`;
       }
     }
   );

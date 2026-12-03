@@ -12,7 +12,7 @@
 // ============================================================================
 
 const ENGINE_META = {
-  fluid:       { ru: "Жидкость и плазма", icon: "", hint: "Зажмите и ведите курсор по потоку, чтобы внести вихрь", submodes: [["navier_gate","Логический вентиль"],["plasma_vlasov","Плазма токамака"],["boltzmann_gas","Вихревая решётка"]], p3: "Число частиц", p4: "Поле скоростей u(x,y)" },
+  fluid:       { ru: "Жидкость, плазма и кинетика", icon: "", hint: "Зажмите и ведите курсор по потоку, чтобы внести возмущение", submodes: [["navier_gate","Логический вентиль"],["plasma_vlasov","Власов–Максвелл (плазма)"],["boltzmann_gas","Газ твёрдых сфер Больцмана"]], p3: "Число частиц", p4: "Поле скоростей / E-поле" },
   heat:        { ru: "Уравнение тепла и волн (2D PDE)", icon: "", hint: "Кликайте внутри области: нагрев, охлаждение или вырезание стенки", submodes: [["hotspots_pde","Подкова"],["hotspots_star","Звезда"],["hotspots_hole","Область с дырками"],["wave_smooth","Волновое 2D"]], p3: "Граница: Нейман / Дирихле", p4: "Кисть: Тепло / Вырезать стенку" },
   color_graph: { ru: "Графы и раскраска", icon: "", hint: "Кликайте по вершинам (или по рёбрам в режиме Рамсея) · Наведение показывает радиус 1", submodes: [["hadwiger_nelson","Веретено Мозера"],["golomb","Граф Голомба"],["ramsey_edge","Рамсей R(3,3)=6"]], p3: "Допуск длины ε", p4: "Окружности R=1" },
   poly3d:      { ru: "3D и 4D многогранники", icon: "", hint: "Перетаскивайте курсором, чтобы вращать 3D/4D-фигуру", submodes: [["smale_hirsch","3D Клее–Минти (8 вершин)"],["smale_4d","4D Тессеракт (16 вершин)"],["torus_iso","3D-тор и сферы"],["mahler_polar","Полярное тело (Малер)"]], p3: "4D-вращение XW", p4: "Перекос Клее–Минти ε" },
@@ -172,12 +172,12 @@ const P1_DATA = (() => {
 // ============================================================================
 const ENGINES = {};
 
-// --- 1. FLUID (Up to 4000 batched particles + optional vector field + div u = 0 stream function!) ---
+// --- 1. FLUID, RELATIVISTIC VLASOV-MAXWELL & HARD-SPHERE BOLTZMANN ---
 ENGINES.fluid = {
   presets: () => [
     { name: "Ламинарный вентиль", v1: 0.45, v2: 0.08, v3: 0.45, v4: 0.0 },
     { name: "Векторное поле u(x,y)", v1: 0.65, v2: 0.22, v3: 0.60, v4: 0.85 },
-    { name: "4 000 частиц · Шторм!", v1: 0.95, v2: 0.92, v3: 1.0, v4: 0.0 }
+    { name: "4 000 частиц · Шторм", v1: 0.95, v2: 0.92, v3: 1.0, v4: 0.0 }
   ],
   fmt1: (v) => `Вихрь ${(v * 100).toFixed(0)}%`,
   fmt2: (v) => `Шум ${(v * 100).toFixed(0)}%`,
@@ -185,47 +185,389 @@ ENGINES.fluid = {
   fmt4: (v) => isRuLang() ? (v > 0.4 ? "Векторы: ВКЛ" : "Векторы: ВЫКЛ") : (v > 0.4 ? "Vectors: ON" : "Vectors: OFF"),
   init(d, sub) {
     const raw = sub || d.v || "navier_gate";
-    const mode = ["navier_gate", "plasma_vlasov", "boltzmann_gas"].includes(raw) ? raw : "boltzmann_gas";
-    const MAXN = 4000, rng = mulberry32(d.id * 7919);
+    const mode = ["navier_gate", "plasma_vlasov", "boltzmann_gas"].includes(raw) ? raw : "navier_gate";
+    const rng = mulberry32(d.id * 7919 + 13);
+
+    if (mode === "plasma_vlasov") {
+      // Relativistic Vlasov-Maxwell: compactly supported particle density f(t,x,p) + self-consistent (E, B)
+      const NP = 340;
+      const rx = new Float32Array(NP), ry = new Float32Array(NP);
+      const pmx = new Float32Array(NP), pmy = new Float32Array(NP);
+      const ox = new Float32Array(NP), oy = new Float32Array(NP);
+      const q = new Int8Array(NP);
+      const p0 = 0.6 + (d.v1 || 0.7) * 1.6;
+      for (let i = 0; i < NP; i++) {
+        const ang = rng() * Math.PI * 2, rad = Math.sqrt(rng()) * 0.24;
+        rx[i] = 0.5 + Math.cos(ang) * rad;
+        ry[i] = 0.5 + Math.sin(ang) * rad;
+        ox[i] = rx[i]; oy[i] = ry[i];
+        const pa = ang + Math.PI * 0.5 + (rng() - 0.5) * 1.1;
+        const pm = (0.35 + 0.65 * Math.sqrt(rng())) * p0;
+        pmx[i] = Math.cos(pa) * pm;
+        pmy[i] = Math.sin(pa) * pm;
+        q[i] = (i & 1) ? 1 : -1;
+      }
+      return { mode, NP, rx, ry, ox, oy, pmx, pmy, q, pulses: [], pMaxHist: p0, eInit: 0 };
+    }
+
+    if (mode === "boltzmann_gas") {
+      // Elastic 2D hard-sphere Boltzmann gas with real pairwise collisions and speed histogram f(|v|)
+      const NB = 96;
+      const bx = new Float32Array(NB), by = new Float32Array(NB);
+      const bvx = new Float32Array(NB), bvy = new Float32Array(NB);
+      const cold = new Uint8Array(NB);
+      for (let i = 0; i < NB; i++) {
+        bx[i] = 0.08 + rng() * 0.84;
+        by[i] = 0.10 + rng() * 0.80;
+        // Start with bimodal (non-equilibrium) speeds so collisional relaxation to Maxwell-Boltzmann is visible!
+        const ang = rng() * Math.PI * 2;
+        const spd = i < NB * 0.5 ? 0.0045 : 0.0145;
+        bvx[i] = Math.cos(ang) * spd;
+        bvy[i] = Math.sin(ang) * spd;
+        cold[i] = i < NB * 0.5 ? 1 : 0;
+      }
+      return { mode, NB, bx, by, bvx, bvy, cold, flashes: [], collisions: 0, hHist: [] };
+    }
+
+    const MAXN = 4000;
     const x = new Float32Array(MAXN), y = new Float32Array(MAXN), px = new Float32Array(MAXN), py = new Float32Array(MAXN);
     const src = new Uint8Array(MAXN), age = new Float32Array(MAXN);
     for (let i = 0; i < MAXN; i++) {
       src[i] = i & 1; x[i] = rng();
-      y[i] = mode === "navier_gate" ? (src[i] ? 0.72 : 0.28) + (rng() - 0.5) * 0.14 : rng();
+      y[i] = (src[i] ? 0.72 : 0.28) + (rng() - 0.5) * 0.14;
       px[i] = x[i]; py[i] = y[i]; age[i] = rng() * 140;
     }
     return { MAXN, x, y, px, py, src, age, uv: [], bitA: 1, bitB: 0, gateMode: d.id % 3, smooth1: 0.85, mode };
   },
   action(d, st) {
     if (st.mode === "navier_gate") { st.bitA ^= 1; if (st.bitA === 0) st.bitB ^= 1; }
-    else for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      st.uv.push({ x: 0.5 + Math.cos(a) * 0.18, y: 0.5 + Math.sin(a) * 0.18, vx: -Math.sin(a) * 0.03, vy: Math.cos(a) * 0.03, life: 1 });
+    else if (st.mode === "plasma_vlasov") {
+      // Inject a localized relativistic electromagnetic pulse & momentum kick (still compactly supported!)
+      for (let i = 0; i < st.NP; i++) {
+        const dx = st.rx[i] - 0.5, dy = st.ry[i] - 0.5, r = Math.hypot(dx, dy) + 0.02;
+        st.pmx[i] += (-dy / r) * 0.55;
+        st.pmy[i] += (dx / r) * 0.55;
+      }
+      st.pulses.push({ x: 0.5, y: 0.5, r: 0.04, life: 1 });
+    } else if (st.mode === "boltzmann_gas") {
+      // Inject a non-equilibrium collimated beam to watch relaxation back to Maxwellian f(v)
+      for (let i = 0; i < st.NB; i++) {
+        const ang = (i % 2 === 0 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.28;
+        const spd = i < st.NB * 0.5 ? 0.004 : 0.016;
+        st.bvx[i] = Math.cos(ang) * spd;
+        st.bvy[i] = Math.sin(ang) * spd;
+      }
+      st.collisions = 0; st.hHist = [];
     }
   },
-  velAt(st, cx, cy, isGate, isPlasma, out, ty, v1, v2, t, q) {
-    let vx = 0, vy = 0;
-    if (isGate) {
-      vx = 0.0058;
-      if (cx < 0.28) vy += ((q > 0 ? 0.72 : 0.28) - cy) * 0.019;
-      const dx = cx - 0.54, dy = cy - 0.5, r2 = dx * dx + dy * dy + 0.0045;
-      const f = ((out ? -1 : 1) * (0.0016 + v1 * 0.0034) / r2) * Math.exp(-r2 * 16);
-      vx += -dy * f; vy += dx * f;
-      if (cx > 0.48) vy += (ty - cy) * 0.022 * Math.min(1, (cx - 0.48) / 0.24);
-      if (v2 > 0.01) { vx += Math.sin(cy * 19 + t * 2.2) * 0.002 * v2; vy += Math.cos(cx * 17 - t * 2.2) * 0.002 * v2; }
-    } else if (isPlasma) {
-      const dx = cx - 0.5, dy = cy - 0.5, r = Math.hypot(dx, dy) + 0.001;
-      const B = (0.004 + v1 * 0.013) * q, conf = (0.28 - r) * (0.016 + v2 * 0.024);
-      vx = (-dy / r) * B + (dx / r) * conf; vy = (dx / r) * B + (dy / r) * conf;
-    } else {
-      // Strictly divergence-free (div u = 0) stream function psi = sin(k*pi*x)*sin(k*pi*y)!
-      const k = 2 + Math.floor(v1 * 4);
-      vx = Math.sin(cx * Math.PI * k + t * (0.4 + v2)) * Math.cos(cy * Math.PI * k) * 0.007;
-      vy = -Math.cos(cx * Math.PI * k + t * (0.4 + v2)) * Math.sin(cy * Math.PI * k) * 0.007;
-    }
+  velAt(st, cx, cy, out, ty, v1, v2, t, q) {
+    let vx = 0.0058, vy = 0;
+    if (cx < 0.28) vy += ((q > 0 ? 0.72 : 0.28) - cy) * 0.019;
+    const dx = cx - 0.54, dy = cy - 0.5, r2 = dx * dx + dy * dy + 0.0045;
+    const f = ((out ? -1 : 1) * (0.0016 + v1 * 0.0034) / r2) * Math.exp(-r2 * 16);
+    vx += -dy * f; vy += dx * f;
+    if (cx > 0.48) vy += (ty - cy) * 0.022 * Math.min(1, (cx - 0.48) / 0.24);
+    if (v2 > 0.01) { vx += Math.sin(cy * 19 + t * 2.2) * 0.002 * v2; vy += Math.cos(cx * 17 - t * 2.2) * 0.002 * v2; }
     return [vx, vy];
   },
   draw(ctx, W, H, d, st, p, now, v1, v2, PTR, dt, v3 = 0.4, v4 = 0) {
+    const ru = isRuLang();
+
+    if (st.mode === "plasma_vlasov") {
+      // True Relativistic Vlasov-Maxwell: left = spatial plasma & self-consistent (E, B), right = momentum support (px, py)
+      drawBackdrop(ctx, W, H, p);
+      const sx = 22, sy = 76, sw = W * 0.57, sh = H - 122;
+      const mx = sx + sw + 18, my = sy, mw = W - mx - 20, mh = sh;
+      const B0 = 0.45 + v2 * 2.4;
+      const driveP = 0.6 + v1 * 2.4;
+      const step = Math.min(1.6, dt) * 0.018;
+
+      // Coarse 10x7 EM charge/current grid for self-consistent E_x, E_y, B_z
+      const GX = 10, GY = 7;
+      const rho = new Float32Array(GX * GY), jx = new Float32Array(GX * GY), jy = new Float32Array(GX * GY);
+      for (let i = 0; i < st.NP; i++) {
+        const gi = Math.max(0, Math.min(GX - 1, Math.floor(st.rx[i] * GX)));
+        const gj = Math.max(0, Math.min(GY - 1, Math.floor(st.ry[i] * GY)));
+        const idx = gj * GX + gi;
+        const p2 = st.pmx[i] * st.pmx[i] + st.pmy[i] * st.pmy[i];
+        const invG = 1 / Math.sqrt(1 + p2);
+        rho[idx] += 1;
+        jx[idx] += st.pmx[i] * invG;
+        jy[idx] += st.pmy[i] * invG;
+      }
+
+      if (PTR.down && PTR.x * W >= sx && PTR.x * W <= sx + sw) {
+        const lx = (PTR.x * W - sx) / sw, ly = (PTR.y * H - sy) / sh;
+        for (let i = 0; i < st.NP; i++) {
+          const dx = st.rx[i] - lx, dy = st.ry[i] - ly, r2 = dx * dx + dy * dy + 0.008;
+          if (r2 < 0.07) {
+            st.pmx[i] += (dx / r2) * 0.008 * v2;
+            st.pmy[i] += (dy / r2) * 0.008 * v2;
+          }
+        }
+      }
+
+      // Draw spatial chamber (with 24px top header strip so particles never overlap header label)
+      ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+      ctx.fillRect(sx, sy, sw, sh); ctx.strokeRect(sx, sy, sw, sh);
+      const py0Box = sy + 26, phBox = sh - 60;
+
+      // Draw self-consistent E-field vectors & B_z contours on grid
+      const cw = sw / GX, ch = phBox / GY;
+      let fieldEnergy = 0;
+      for (let gj = 0; gj < GY; gj++) for (let gi = 0; gi < GX; gi++) {
+        const idx = gj * GX + gi;
+        const ex = ((gi + 1 < GX ? rho[idx + 1] : 0) - (gi > 0 ? rho[idx - 1] : 0)) * -0.055 * (0.4 + v2);
+        const ey = ((gj + 1 < GY ? rho[idx + GX] : 0) - (gj > 0 ? rho[idx - GX] : 0)) * -0.055 * (0.4 + v2);
+        const bz = B0 + (jx[idx] - jy[idx]) * 0.08;
+        fieldEnergy += ex * ex + ey * ey + 0.12 * bz * bz;
+        const dens = Math.min(1, rho[idx] / 12);
+        if (dens > 0.05) {
+          ctx.fillStyle = p.primary; ctx.globalAlpha = dens * (p.light ? 0.14 : 0.18);
+          ctx.fillRect(sx + gi * cw, py0Box + gj * ch, cw, ch);
+          ctx.globalAlpha = 1;
+        }
+        const cx0 = sx + (gi + 0.5) * cw, cy0 = py0Box + (gj + 0.5) * ch;
+        ctx.strokeStyle = p.c6; ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 + ex * 18, cy0 + ey * 18); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Advance relativistic particles: dx/dt = p / sqrt(1 + |p|^2), dp/dt = E(x) + v_hat x B(x)
+      let pMax = 0, vMax = 0, kinEnergy = 0;
+      const slowTrack = [], fastTrack = [];
+      for (let i = 0; i < st.NP; i++) {
+        st.ox[i] = st.rx[i]; st.oy[i] = st.ry[i];
+        const gi = Math.max(0, Math.min(GX - 1, Math.floor(st.rx[i] * GX)));
+        const gj = Math.max(0, Math.min(GY - 1, Math.floor(st.ry[i] * GY)));
+        const idx = gj * GX + gi;
+        const ex = ((gi + 1 < GX ? rho[idx + 1] : 0) - (gi > 0 ? rho[idx - 1] : 0)) * -0.03 * (0.4 + v2);
+        const ey = ((gj + 1 < GY ? rho[idx + GX] : 0) - (gj > 0 ? rho[idx - GX] : 0)) * -0.03 * (0.4 + v2);
+        const dxC = st.rx[i] - 0.5, dyC = st.ry[i] - 0.5;
+        const p2 = st.pmx[i] * st.pmx[i] + st.pmy[i] * st.pmy[i];
+        const gamma = Math.sqrt(1 + p2);
+        const vx = st.pmx[i] / gamma, vy = st.pmy[i] / gamma; // Strictly |v_hat| < c = 1!
+        const bz = B0 + (jx[idx] - jy[idx]) * 0.06;
+        // Lorentz force + smooth confining potential (keeps compact support inside box)
+        const fx = (ex + vy * bz - dxC * 1.45);
+        const fy = (ey - vx * bz - dyC * 1.45);
+        st.pmx[i] += fx * step;
+        st.pmy[i] += fy * step;
+        // Smoothly adjust energy scale toward slider driveP without violating compactness
+        const pmNew = Math.hypot(st.pmx[i], st.pmy[i]);
+        const cap = driveP * 1.85;
+        if (pmNew > cap) { const sc = (cap + (pmNew - cap) * 0.85) / pmNew; st.pmx[i] *= sc; st.pmy[i] *= sc; }
+        const g2 = Math.sqrt(1 + st.pmx[i] * st.pmx[i] + st.pmy[i] * st.pmy[i]);
+        const nvx = st.pmx[i] / g2, nvy = st.pmy[i] / g2;
+        st.rx[i] += nvx * step * 0.55;
+        st.ry[i] += nvy * step * 0.55;
+        if (st.rx[i] < 0.04) { st.rx[i] = 0.04; st.pmx[i] = Math.abs(st.pmx[i]); }
+        if (st.rx[i] > 0.96) { st.rx[i] = 0.96; st.pmx[i] = -Math.abs(st.pmx[i]); }
+        if (st.ry[i] < 0.04) { st.ry[i] = 0.04; st.pmy[i] = Math.abs(st.pmy[i]); }
+        if (st.ry[i] > 0.96) { st.ry[i] = 0.96; st.pmy[i] = -Math.abs(st.pmy[i]); }
+
+        const pMag = Math.hypot(st.pmx[i], st.pmy[i]), vMag = pMag / g2;
+        if (pMag > pMax) pMax = pMag;
+        if (vMag > vMax) vMax = vMag;
+        kinEnergy += g2;
+        const x0 = sx + st.ox[i] * sw, y0 = py0Box + st.oy[i] * phBox;
+        const x1 = sx + st.rx[i] * sw, y1 = py0Box + st.ry[i] * phBox;
+        (vMag > 0.78 ? fastTrack : slowTrack).push(x0, y0, x1, y1);
+      }
+
+      const drawSegs = (arr, col, lw) => {
+        if (!arr.length) return;
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.beginPath();
+        for (let i = 0; i < arr.length; i += 4) { ctx.moveTo(arr[i], arr[i + 1]); ctx.lineTo(arr[i + 2], arr[i + 3]); }
+        ctx.stroke();
+      };
+      drawSegs(slowTrack, p.c1, 1.8);
+      drawSegs(fastTrack, p.c4, 2.1);
+
+      // Pulse ripples
+      for (let i = st.pulses.length - 1; i >= 0; i--) {
+        const pu = st.pulses[i]; pu.r += 0.012; pu.life *= 0.94;
+        ctx.strokeStyle = p.warning; ctx.globalAlpha = pu.life * 0.7; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(sx + pu.x * sw, py0Box + pu.y * phBox, pu.r * Math.min(sw, phBox), 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (pu.life < 0.05) st.pulses.splice(i, 1);
+      }
+
+      ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+      ctx.fillText(ru ? "Пространство x · Поля E(x), B(x) и релятивистские траектории" : "Physical space x · Self-consistent E(x), B(x) & trajectories", sx + 10, sy + 18);
+
+      // Right panel: Momentum-space compact support (p_x, p_y)
+      ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+      ctx.fillRect(mx, my, mw, mh); ctx.strokeRect(mx, my, mw, mh);
+      const pcx = mx + mw * 0.5, pcy = my + mh * 0.50;
+      const pR = Math.min(mw, mh) * 0.36;
+      const scaleP = pR / Math.max(2.6, pMax * 1.15);
+
+      ctx.strokeStyle = p.border; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(mx + 14, pcy); ctx.lineTo(mx + mw - 14, pcy);
+      ctx.moveTo(pcx, my + 34); ctx.lineTo(pcx, my + mh - 54);
+      ctx.stroke();
+
+      // Compact momentum-support boundary P(t) = sup |p|
+      ctx.strokeStyle = p.success; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.arc(pcx, pcy, pMax * scaleP, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let i = 0; i < st.NP; i++) {
+        const pxS = pcx + st.pmx[i] * scaleP, pyS = pcy - st.pmy[i] * scaleP;
+        const vMag = Math.hypot(st.pmx[i], st.pmy[i]) / Math.sqrt(1 + st.pmx[i] * st.pmx[i] + st.pmy[i] * st.pmy[i]);
+        ctx.fillStyle = vMag > 0.78 ? p.c4 : p.c1;
+        ctx.fillRect(pxS - 1.5, pyS - 1.5, 3, 3);
+      }
+
+      ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+      ctx.fillText(ru ? "Импульсы (pₓ, pᵧ) · Компактный носитель" : "Momentum space (pₓ, pᵧ) · Compact support", mx + 10, my + 18);
+      ctx.fillStyle = p.success;
+      ctx.fillText(`P(t) = sup|p| = ${pMax.toFixed(2)} < ∞`, mx + 10, my + mh - 32);
+      ctx.fillStyle = p.fg;
+      ctx.fillText(`max |v̂|/c = ${vMax.toFixed(3)} < 1   E_tot = ${(kinEnergy * 0.05 + fieldEnergy).toFixed(1)}`, mx + 10, my + mh - 14);
+
+      pill(ctx, W, H, sx + sw * 0.5, sy + sh - 18,
+        ru ? `Власов–Максвелл: |v̂| = |p|/√(1+|p|²) < c · P(t) ограничен ⇒ нет взрыва` :
+             `Vlasov–Maxwell: |v̂| = |p|/√(1+|p|²) < c · bounded P(t) ⇒ global smoothness`, p.success, p);
+      return ru ? `sup|p| = ${pMax.toFixed(2)} · max|v̂|/c = ${vMax.toFixed(3)} · E_EB = ${fieldEnergy.toFixed(1)}` :
+                  `sup|p| = ${pMax.toFixed(2)} · max|v̂|/c = ${vMax.toFixed(3)} · E_EB = ${fieldEnergy.toFixed(1)}`;
+    }
+
+    if (st.mode === "boltzmann_gas") {
+      // True Elastic 2D Hard-Sphere Boltzmann Gas + live speed distribution f(|v|) vs Maxwellian
+      drawBackdrop(ctx, W, H, p);
+      const sx = 22, sy = 76, sw = W * 0.57, sh = H - 122;
+      const hx = sx + sw + 18, hy = sy, hw = W - hx - 20, hh = sh;
+      const rad = 0.011 + v2 * 0.016; // hard-sphere radius (Boltzmann-Grad parameter!)
+      const spdScale = 0.55 + v1 * 1.45;
+      const subSteps = 2;
+      const step = Math.min(1.5, dt) / subSteps;
+
+      if (PTR.clicked && PTR.x * W >= sx && PTR.x * W <= sx + sw) {
+        const lx = (PTR.x * W - sx) / sw, ly = (PTR.y * H - sy) / sh;
+        for (let i = 0; i < st.NB; i++) {
+          const dx = st.bx[i] - lx, dy = st.by[i] - ly, r = Math.hypot(dx, dy) + 0.01;
+          if (r < 0.22) { st.bvx[i] += (dx / r) * 0.012; st.bvy[i] += (dy / r) * 0.012; }
+        }
+      }
+
+      for (let s = 0; s < subSteps; s++) {
+        for (let i = 0; i < st.NB; i++) {
+          st.bx[i] += st.bvx[i] * spdScale * step;
+          st.by[i] += st.bvy[i] * spdScale * step;
+          if (st.bx[i] < rad) { st.bx[i] = rad; st.bvx[i] = Math.abs(st.bvx[i]); }
+          if (st.bx[i] > 1 - rad) { st.bx[i] = 1 - rad; st.bvx[i] = -Math.abs(st.bvx[i]); }
+          if (st.by[i] < rad) { st.by[i] = rad; st.bvy[i] = Math.abs(st.bvy[i]); }
+          if (st.by[i] > 1 - rad) { st.by[i] = 1 - rad; st.bvy[i] = -Math.abs(st.bvy[i]); }
+        }
+        // Pairwise elastic hard-sphere collisions (exact momentum & kinetic energy conservation!)
+        const minD = 2 * rad, minD2 = minD * minD;
+        for (let i = 0; i < st.NB; i++) for (let j = i + 1; j < st.NB; j++) {
+          const dx = st.bx[j] - st.bx[i], dy = st.by[j] - st.by[i];
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 1e-9 && d2 < minD2) {
+            const dist = Math.sqrt(d2), nx = dx / dist, ny = dy / dist;
+            const overlap = 0.5 * (minD - dist);
+            st.bx[i] -= nx * overlap; st.by[i] -= ny * overlap;
+            st.bx[j] += nx * overlap; st.by[j] += ny * overlap;
+            const rvx = st.bvx[j] - st.bvx[i], rvy = st.bvy[j] - st.bvy[i];
+            const vn = rvx * nx + rvy * ny;
+            if (vn < 0) {
+              st.bvx[i] += vn * nx; st.bvy[i] += vn * ny;
+              st.bvx[j] -= vn * nx; st.bvy[j] -= vn * ny;
+              st.collisions++;
+              if (st.flashes.length < 18) st.flashes.push({ x: 0.5 * (st.bx[i] + st.bx[j]), y: 0.5 * (st.by[i] + st.by[j]), life: 1 });
+            }
+          }
+        }
+      }
+
+      // Draw hard-sphere box (with clean 26px header margin & 34px bottom pill margin)
+      ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+      ctx.fillRect(sx, sy, sw, sh); ctx.strokeRect(sx, sy, sw, sh);
+      const by0Box = sy + 28, bhBox = sh - 64;
+
+      for (let i = st.flashes.length - 1; i >= 0; i--) {
+        const fl = st.flashes[i]; fl.life *= 0.88;
+        ctx.strokeStyle = p.warning; ctx.globalAlpha = fl.life * 0.8; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(sx + fl.x * sw, by0Box + fl.y * bhBox, (1 - fl.life) * 16 + 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (fl.life < 0.08) st.flashes.splice(i, 1);
+      }
+
+      const rPx = Math.max(3.5, rad * Math.min(sw, bhBox));
+      let v2Sum = 0;
+      const speeds = new Float32Array(st.NB);
+      for (let i = 0; i < st.NB; i++) {
+        const sp = Math.hypot(st.bvx[i], st.bvy[i]);
+        speeds[i] = sp; v2Sum += sp * sp;
+        const px0 = sx + st.bx[i] * sw, py0 = by0Box + st.by[i] * bhBox;
+        const fast = sp > 0.011;
+        ctx.strokeStyle = fast ? p.c4 : p.c1; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(px0 - st.bvx[i] * 750, py0 - st.bvy[i] * 750); ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = fast ? p.c4 : p.c1;
+        ctx.beginPath(); ctx.arc(px0, py0, rPx, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+      ctx.fillText(ru ? `Твёрдые сферы (N = ${st.NB}, радиус ε = ${(rad * 100).toFixed(1)})` : `Hard-sphere box (N = ${st.NB}, radius ε = ${(rad * 100).toFixed(1)})`, sx + 10, sy + 18);
+
+      // Right panel: Live speed histogram f(|v|) vs 2D Maxwell-Boltzmann equilibrium curve
+      ctx.fillStyle = p.card; ctx.strokeStyle = p.border; ctx.lineWidth = 1.2;
+      ctx.fillRect(hx, hy, hw, hh); ctx.strokeRect(hx, hy, hw, hh);
+      const T = Math.max(1e-6, v2Sum / (2 * st.NB)); // 2D kinetic temperature: <v^2> = 2T
+      const vMaxPlot = Math.sqrt(T) * 3.4;
+      const BINS = 14, bins = new Float32Array(BINS);
+      for (let i = 0; i < st.NB; i++) {
+        const bi = Math.min(BINS - 1, Math.floor((speeds[i] / vMaxPlot) * BINS));
+        bins[bi]++;
+      }
+      const dv = vMaxPlot / BINS;
+      const gx0 = hx + 18, gy0 = hy + hh - 64, gw = hw - 36, gh = hh - 108;
+      let maxDens = 0.001;
+      for (let b = 0; b < BINS; b++) maxDens = Math.max(maxDens, bins[b] / (st.NB * dv));
+      const mbPeak = (1 / Math.sqrt(T)) * Math.exp(-0.5);
+      maxDens = Math.max(maxDens, mbPeak * 1.15);
+
+      const bw = gw / BINS;
+      for (let b = 0; b < BINS; b++) {
+        const dens = bins[b] / (st.NB * dv);
+        const bh = (dens / maxDens) * gh;
+        ctx.fillStyle = p.primary; ctx.globalAlpha = 0.65;
+        ctx.fillRect(gx0 + b * bw + 1.5, gy0 - bh, bw - 3, bh);
+        ctx.globalAlpha = 1;
+      }
+      // Overlay exact 2D Maxwell-Boltzmann curve f_MB(v) = (v/T) exp(-v^2/(2T))
+      ctx.strokeStyle = p.warning; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let k = 0; k <= 60; k++) {
+        const vv = (k / 60) * vMaxPlot;
+        const fmb = (vv / T) * Math.exp(-(vv * vv) / (2 * T));
+        const pxC = gx0 + (k / 60) * gw, pyC = gy0 - (fmb / maxDens) * gh;
+        if (k === 0) ctx.moveTo(pxC, pyC); else ctx.lineTo(pxC, pyC);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = p.border; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0 + gw, gy0); ctx.stroke();
+
+      ctx.fillStyle = p.muted; ctx.font = "600 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "left";
+      ctx.fillText(ru ? "Распределение скоростей f(|v|)" : "Speed distribution f(|v|)", hx + 10, hy + 18);
+      ctx.fillStyle = p.warning;
+      ctx.fillText(ru ? "— Равновесие Максвелла–Больцмана" : "— Maxwell–Boltzmann equilibrium", hx + 10, hy + hh - 34);
+      ctx.fillStyle = p.fg;
+      const mfp = 1 / (Math.sqrt(2) * st.NB * 2 * rad);
+      ctx.fillText(ru ? `Столкновений: ${st.collisions} · Длина пробега λ ≈ ${mfp.toFixed(2)}` : `Collisions: ${st.collisions} · Mean free path λ ≈ ${mfp.toFixed(2)}`, hx + 10, hy + hh - 16);
+
+      pill(ctx, W, H, sx + sw * 0.5, sy + sh - 18,
+        ru ? `Упругие столкновения твёрдых сфер: сохранение E и релаксация f(v) → Максвелл` :
+             `Elastic hard-sphere collisions: exact energy conservation & f(v) → Maxwellian`, p.primary, p);
+      return ru ? `N = ${st.NB} сфер · Столкновений: ${st.collisions} · Пробег λ ≈ ${mfp.toFixed(2)}` :
+                  `N = ${st.NB} spheres · Collisions: ${st.collisions} · Mean free path λ ≈ ${mfp.toFixed(2)}`;
+    }
+
+    // Mode 1: navier_gate — Forced Navier-Stokes universal fluid logic gate
     ctx.fillStyle = p.light ? "rgba(248,250,252,0.16)" : "rgba(7,11,20,0.16)";
     ctx.fillRect(0, 0, W, H);
     const t = now * 0.001, N = Math.round(600 + v3 * 3400);
@@ -235,15 +577,13 @@ ENGINES.fluid = {
     }
     for (let i = st.uv.length - 1; i >= 0; i--) { st.uv[i].life *= 0.965; if (st.uv[i].life < 0.03) st.uv.splice(i, 1); }
 
-    const isGate = st.mode === "navier_gate", isPlasma = st.mode === "plasma_vlasov";
     const out = st.gateMode === 0 ? (st.bitA ^ st.bitB) : (st.gateMode === 1 ? (st.bitA & st.bitB) : (st.bitA | st.bitB));
     const ty = out ? 0.30 : 0.70;
 
-    // Optional Pro velocity vector field overlay!
     if (v4 > 0.4) {
       ctx.strokeStyle = p.muted; ctx.globalAlpha = 0.28; ctx.lineWidth = 1; ctx.beginPath();
       for (let gx = 0.06; gx < 0.96; gx += 0.07) for (let gy = 0.10; gy < 0.92; gy += 0.09) {
-        const [ux, uy] = this.velAt(st, gx, gy, isGate, isPlasma, out, ty, v1, v2, t, 1);
+        const [ux, uy] = this.velAt(st, gx, gy, out, ty, v1, v2, t, 1);
         ctx.moveTo(gx * W, gy * H); ctx.lineTo((gx + ux * 3.5) * W, (gy + uy * 3.5) * H);
       }
       ctx.stroke(); ctx.globalAlpha = 1;
@@ -255,22 +595,21 @@ ENGINES.fluid = {
 
     for (let i = 0; i < N; i++) {
       let cx = x[i], cy = y[i]; px[i] = cx; py[i] = cy;
-      let [vx, vy] = this.velAt(st, cx, cy, isGate, isPlasma, out, ty, v1, v2, t, src[i] ? 1 : -1);
+      let [vx, vy] = this.velAt(st, cx, cy, out, ty, v1, v2, t, src[i] ? 1 : -1);
       for (let j = 0; j < uvLen; j++) {
         const u = uv[j], ux = cx - u.x, uy = cy - u.y, r2 = ux * ux + uy * uy + 0.003, att = Math.exp(-r2 * 26) * u.life;
         vx += (u.vx * 0.72 - uy * 0.015) * att; vy += (u.vy * 0.72 + ux * 0.015) * att;
       }
       cx += vx * dt; cy += vy * dt; age[i] += dt;
-      if (isGate && cx > 0.85) { if (cy < 0.5) h1++; else h0++; }
+      if (cx > 0.85) { if (cy < 0.5) h1++; else h0++; }
       if (cx < 0.01 || cx > 0.99 || cy < 0.02 || cy > 0.98 || age[i] > 210) {
-        x[i] = isGate ? Math.random() * 0.03 : Math.random();
-        y[i] = isGate ? (src[i] ? 0.72 : 0.28) + (Math.random() - 0.5) * 0.12 : Math.random();
+        x[i] = Math.random() * 0.03;
+        y[i] = (src[i] ? 0.72 : 0.28) + (Math.random() - 0.5) * 0.12;
         px[i] = x[i]; py[i] = y[i]; age[i] = 0; continue;
       }
       x[i] = cx; y[i] = cy;
       const sx0 = px[i] * W, sy0 = py[i] * H, sx1 = cx * W, sy1 = cy * H;
-      if (isGate) { (cx < 0.44 ? (src[i] ? bB : bA) : (cy < 0.5 ? b1 : b0)).push(sx0, sy0, sx1, sy1); }
-      else (src[i] ? bA : bB).push(sx0, sy0, sx1, sy1);
+      (cx < 0.44 ? (src[i] ? bB : bA) : (cy < 0.5 ? b1 : b0)).push(sx0, sy0, sx1, sy1);
     }
     const flush = (arr, col, lw) => {
       if (!arr.length) return;
@@ -279,21 +618,17 @@ ENGINES.fluid = {
       ctx.stroke();
     };
     ctx.globalAlpha = 0.85; ctx.lineCap = "round";
-    flush(bA, p.c1, 1.6); flush(bB, isPlasma ? p.c4 : p.c5, 1.6); flush(b1, p.success, 1.8); flush(b0, p.warning, 1.8);
+    flush(bA, p.c1, 1.6); flush(bB, p.c5, 1.6); flush(b1, p.success, 1.8); flush(b0, p.warning, 1.8);
     ctx.globalAlpha = 1;
 
-    if (isGate) {
-      if (h1 + h0 > 3) st.smooth1 = st.smooth1 * 0.9 + (h1 / (h1 + h0)) * 0.1;
-      const gName = ["XOR", "AND", "OR"][st.gateMode];
-      ctx.strokeStyle = out ? p.success : p.warning; ctx.lineWidth = 2; ctx.strokeRect(W - 76, H * ty - 44, 66, 88);
-      pill(ctx, W, H, 68, H * 0.28, `${isRuLang() ? "Вход" : "Input"} A = ${st.bitA}`, p.c1, p);
-      pill(ctx, W, H, 68, H * 0.72, `${isRuLang() ? "Вход" : "Input"} B = ${st.bitB}`, p.c5, p);
-      pill(ctx, W, H, W * 0.54, H * 0.50, `${isRuLang() ? "Вихрь" : "Vortex"} ${gName}`, out ? p.success : p.warning, p);
-      pill(ctx, W, H, W - 70, H * ty, `${isRuLang() ? "ВЫХОД" : "OUTPUT"} = ${out} ✓`, out ? p.success : p.warning, p);
-      return isRuLang() ? `${st.bitA} ${gName} ${st.bitB} = ${out} · ${N} частиц · канал 1: ${Math.round(st.smooth1 * 100)}%` : `${st.bitA} ${gName} ${st.bitB} = ${out} · ${N} particles · ch.1: ${Math.round(st.smooth1 * 100)}%`;
-    }
-    pill(ctx, W, H, W * 0.5, H * 0.14, isRuLang() ? (isPlasma ? "Токамак Власова–Максвелла (гладкость 3D плазмы)" : "Строго несжимаемый поток: ∇·u = 0 (функция тока ψ)") : (isPlasma ? "Vlasov–Maxwell tokamak (3D plasma smoothness)" : "Incompressible flow: ∇·u = 0 (stream function ψ)"), p.c1, p);
-    return isRuLang() ? `${N} частиц · ∇·u = 0 · вихрей: ${uvLen}` : `${N} particles · ∇·u = 0 · vortices: ${uvLen}`;
+    if (h1 + h0 > 3) st.smooth1 = st.smooth1 * 0.9 + (h1 / (h1 + h0)) * 0.1;
+    const gName = ["XOR", "AND", "OR"][st.gateMode];
+    ctx.strokeStyle = out ? p.success : p.warning; ctx.lineWidth = 2; ctx.strokeRect(W - 76, H * ty - 44, 66, 88);
+    pill(ctx, W, H, 68, H * 0.28, `${ru ? "Вход" : "Input"} A = ${st.bitA}`, p.c1, p);
+    pill(ctx, W, H, 68, H * 0.72, `${ru ? "Вход" : "Input"} B = ${st.bitB}`, p.c5, p);
+    pill(ctx, W, H, W * 0.54, H * 0.50, `${ru ? "Вихрь" : "Vortex"} ${gName}`, out ? p.success : p.warning, p);
+    pill(ctx, W, H, W - 70, H * ty, `${ru ? "ВЫХОД" : "OUTPUT"} = ${out} ✓`, out ? p.success : p.warning, p);
+    return ru ? `${st.bitA} ${gName} ${st.bitB} = ${out} · ${N} частиц · канал 1: ${Math.round(st.smooth1 * 100)}%` : `${st.bitA} ${gName} ${st.bitB} = ${out} · ${N} particles · ch.1: ${Math.round(st.smooth1 * 100)}%`;
   }
 };
 

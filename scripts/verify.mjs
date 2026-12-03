@@ -85,7 +85,7 @@ const runScript = (rel, exports) => {
 };
 runScript("src/js/pixel-icons.js", "globalThis.renderPixelIcon = renderPixelIcon; globalThis.PIXEL_GRIDS = PIXEL_GRIDS;");
 runScript("src/js/i18n.js", "globalThis.CUR_LANG = CUR_LANG; globalThis.setAppLang = setAppLang; globalThis.ENGINE_EN = ENGINE_EN; globalThis.T = T; globalThis.subjName = subjName; globalThis.engSubLabel = engSubLabel;");
-runScript("src/js/engines.js", "globalThis.ENGINES = ENGINES; globalThis.ENGINE_META = ENGINE_META; globalThis.EC_PRIMES = EC_PRIMES; globalThis.fmtK = fmtK;");
+runScript("src/js/engines.js", "globalThis.ENGINES = ENGINES; globalThis.ENGINE_META = ENGINE_META; globalThis.EC_PRIMES = EC_PRIMES; globalThis.PRIMES_5K = PRIMES_5K; globalThis.fmtK = fmtK;");
 runScript("src/js/engines-extra.js", "");
 runScript("src/js/mode-specs.js", "globalThis.MODE_SPECS = MODE_SPECS;");
 
@@ -102,8 +102,13 @@ for (const s of data.subjects) {
 let testedDemos = 0, testedModes = 0;
 for (const d of data.demos) {
   if (!d.kw || !d.ku || !d.ekw || !d.eku) { console.error(`Missing plain-words text on #${d.id}`); process.exit(1); }
+  if (!d.dt || !/^\d{4}-\d{2}-\d{2}$/.test(d.dt)) { console.error(`Missing valid ISO date dt on #${d.id}`); process.exit(1); }
   const eng = globalThis.ENGINES[d.e];
   const st = eng.init(d, null);
+  if (!st || st.mode !== d.v) {
+    console.error(`FAIL broken simulator mapping on #${d.id}: expected ${d.e}/${d.v}, got ${st?.mode}`);
+    process.exit(1);
+  }
   eng.draw(ctx, 960, 510, d, st, palLight, 1000, d.v1, d.v2, { x: 0.45, y: 0.5, dx: 0.02, dy: -0.01, down: true, clicked: true }, 1, 0.5, 0.3);
   eng.action(d, st);
   eng.draw(ctx, 960, 510, d, st, palDark, 1500, d.v1, d.v2, { x: 0.55, y: 0.45, dx: 0, dy: 0, down: false, clicked: false }, 1, 0.5, 0.3);
@@ -203,4 +208,4 @@ if (enLeaks.length > 0) {
 }
 
 if (nanCount > 0) { console.error(`FAIL NaN coordinates detected: ${nanCount}`); process.exit(1); }
-console.log(`ALL CHECKS PASSED: ${testedDemos}/745 demos, ${testedModes} simulators, 17/17 subject icons, 0 EN Cyrillic leaks, 0 NaN, 0 hygiene issues.`);
+console.log(`ALL CHECKS PASSED: ${testedDemos}/${data.demos.length} demos (0 broken d.v), ${testedModes} simulators, 17/17 subject icons, 0 EN Cyrillic leaks, 0 NaN, 0 hygiene issues.`);

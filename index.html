@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Math Atlas · 745 interactive math preprints (OpenAI &amp; Anthropic)</title>
-  <meta name="description" content="Interactive visualizations for 745 mathematical preprints from OpenAI and Anthropic." />
+  <title>AI Math Atlas · 746 interactive math preprints (OpenAI &amp; Anthropic)</title>
+  <meta name="description" content="Interactive visualizations for 746 mathematical preprints from OpenAI and Anthropic." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <link rel="stylesheet" href="src/css/styles.css" />
+  <link rel="stylesheet" href="src/css/styles.css?v=20261203" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
 
@@ -23,14 +23,14 @@
         <div id="brand-icon" class="w-7 h-7 rounded border border-[var(--border-strong)] bg-[var(--card)] flex items-center justify-center shrink-0"></div>
         <div class="flex items-baseline gap-2.5">
           <span class="font-serif-display font-bold text-lg tracking-tight group-hover:text-[var(--primary)] transition-colors">AI Math Atlas</span>
-          <span id="ui-badge-count" class="hidden md:inline text-[11px] font-mono text-[var(--muted-foreground)]">745 models</span>
+          <span id="ui-badge-count" class="hidden md:inline text-[11px] font-mono text-[var(--muted-foreground)]">746 models</span>
         </div>
       </button>
 
       <!-- Minimal Tab Bar -->
       <nav class="flex items-center gap-1" role="tablist">
         <button id="nav-atlas" data-view="atlas" class="btn px-3 py-1.5 rounded text-xs font-medium border cursor-pointer">Topics</button>
-        <button id="nav-studio" data-view="studio" class="btn px-3 py-1.5 rounded text-xs font-medium border cursor-pointer">Catalog (745)</button>
+        <button id="nav-studio" data-view="studio" class="btn px-3 py-1.5 rounded text-xs font-medium border cursor-pointer">Catalog (746)</button>
         <button id="nav-duels" data-view="duels" class="btn px-3 py-1.5 rounded text-xs font-medium border cursor-pointer">OpenAI &amp; Anthropic</button>
       </nav>
 
@@ -48,7 +48,7 @@
   </header>
 
   <div id="loading-screen" class="flex-1 flex items-center justify-center p-8 text-sm text-[var(--muted-foreground)] font-mono">
-    Loading 745 entries...
+    Loading 746 entries...
   </div>
 
   <!-- ======================================================================= -->
@@ -60,14 +60,14 @@
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-[var(--muted-foreground)]">
         <span id="ui-hero-tag1">OpenAI: 730 preprints (+3 withdrawn)</span>
         <span>·</span>
-        <span id="ui-hero-tag2">Anthropic: 12 results</span>
+        <span id="ui-hero-tag2">Anthropic: 13 results</span>
         <span>·</span>
-        <span id="ui-hero-tag3">503 with Lean 4</span>
+        <span id="ui-hero-tag3">504 with Lean 4</span>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
         <div class="lg:col-span-8 space-y-3.5">
           <h1 id="ui-hero-title" class="font-serif-display text-3xl sm:text-[42px] font-semibold leading-[1.12] text-[var(--foreground)]">
-            Interactive catalog of 745 mathematical preprints from OpenAI and Anthropic
+            Interactive catalog of 746 mathematical preprints from OpenAI and Anthropic
           </h1>
           <p id="ui-hero-desc" class="text-sm sm:text-[15px] text-[var(--muted-foreground)] leading-relaxed max-w-2xl">—</p>
         </div>
@@ -75,19 +75,19 @@
         <!-- Restrained Swiss Typographic Ledger -->
         <div class="lg:col-span-4 grid grid-cols-2 gap-y-4 gap-x-6 border-t lg:border-t-0 lg:border-s border-[var(--border)] pt-4 lg:pt-0 lg:ps-6 text-xs">
           <div>
-            <div class="font-mono text-2xl font-semibold text-[var(--foreground)]" id="st-total">745</div>
+            <div class="font-mono text-2xl font-semibold text-[var(--foreground)]" id="st-total">746</div>
             <div id="ui-stat-total" class="text-[var(--muted-foreground)] mt-0.5">Interactive entries</div>
           </div>
           <div>
-            <div class="font-mono text-2xl font-semibold text-[var(--success)]" id="st-lean">503</div>
+            <div class="font-mono text-2xl font-semibold text-[var(--success)]" id="st-lean">504</div>
             <div id="ui-stat-lean" class="text-[var(--muted-foreground)] mt-0.5">Lean 4 verified</div>
           </div>
           <div>
-            <div class="font-mono text-2xl font-semibold text-[var(--foreground)]" id="st-s">78</div>
+            <div class="font-mono text-2xl font-semibold text-[var(--foreground)]" id="st-s">79</div>
             <div id="ui-stat-s" class="text-[var(--muted-foreground)] mt-0.5">Tier S results</div>
           </div>
           <div>
-            <div class="font-mono text-2xl font-semibold" style="color:var(--anthropic)" id="st-ant">12</div>
+            <div class="font-mono text-2xl font-semibold" style="color:var(--anthropic)" id="st-ant">13</div>
             <div id="ui-stat-ant" class="text-[var(--muted-foreground)] mt-0.5">Anthropic entries</div>
           </div>
         </div>
@@ -95,11 +95,20 @@
 
       <!-- Direct Quick Entry Links -->
       <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button id="ui-hbtn1" data-launch="734" class="btn px-3.5 py-2 rounded text-xs font-semibold bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 cursor-pointer">—</button>
-        <button id="ui-hbtn2" data-launch="711" class="btn px-3.5 py-2 rounded text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--foreground)] cursor-pointer">—</button>
+        <button id="ui-hbtn1" data-launch="746" class="btn px-3.5 py-2 rounded text-xs font-semibold bg-[var(--foreground)] text-[var(--background)] hover:opacity-90 cursor-pointer">—</button>
+        <button id="ui-hbtn2" data-launch="734" class="btn px-3.5 py-2 rounded text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--foreground)] cursor-pointer">—</button>
         <button id="ui-hbtn3" data-launch="729" class="btn px-3.5 py-2 rounded text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--foreground)] cursor-pointer">—</button>
-        <button id="ui-hbtn4" data-launch="704" class="btn px-3.5 py-2 rounded text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--foreground)] cursor-pointer">—</button>
+        <button id="ui-hbtn4" data-launch="692" class="btn px-3.5 py-2 rounded text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[var(--foreground)] cursor-pointer">—</button>
       </div>
+    </section>
+
+    <!-- Latest 20 Discoveries (Chronological Editorial Feed, newest first!) -->
+    <section class="space-y-4">
+      <div class="flex items-baseline justify-between flex-wrap gap-2 pb-2 border-b border-[var(--border)]">
+        <h2 id="ui-sec-latest" class="font-serif-display text-xl sm:text-2xl font-semibold">Latest 20 discoveries</h2>
+        <span id="ui-sec-latest-sub" class="text-xs font-mono text-[var(--muted-foreground)]">Newest preprints from OpenAI and Anthropic</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5" id="latest-20-grid"></div>
     </section>
 
     <!-- Curated Collections -->
@@ -119,18 +128,18 @@
           <p id="ui-sec-top-sub" class="text-xs text-[var(--muted-foreground)] mt-0.5">—</p>
         </div>
         <div class="flex gap-1 text-xs" id="atlas-org-filter">
-          <button data-aorg="all" class="btn px-2.5 py-1 rounded border font-medium cursor-pointer">All (745)</button>
+          <button data-aorg="all" class="btn px-2.5 py-1 rounded border font-medium cursor-pointer">All (746)</button>
           <button data-aorg="openai" class="btn px-2.5 py-1 rounded border font-medium cursor-pointer">OpenAI (733)</button>
-          <button data-aorg="anthropic" class="btn px-2.5 py-1 rounded border font-medium cursor-pointer">Anthropic (12)</button>
+          <button data-aorg="anthropic" class="btn px-2.5 py-1 rounded border font-medium cursor-pointer">Anthropic (13)</button>
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3" id="atlas-grid"></div>
     </section>
 
-    <!-- 81 Interactive Simulators -->
+    <!-- 93 Interactive Simulators -->
     <section class="space-y-3 pb-4">
       <div class="flex items-baseline justify-between flex-wrap gap-2 pb-2 border-b border-[var(--border)]">
-        <h2 id="ui-sec-eng" class="font-serif-display text-xl sm:text-2xl font-semibold">Interactive simulators (81)</h2>
+        <h2 id="ui-sec-eng" class="font-serif-display text-xl sm:text-2xl font-semibold">Interactive simulators (93)</h2>
         <span id="ui-sec-eng-sub" class="text-xs font-mono text-[var(--muted-foreground)]">Click any model to open a matching preprint</span>
       </div>
       <div class="flex flex-wrap gap-1.5" id="atlas-engines"></div>
@@ -153,7 +162,7 @@
       </div>
       <div class="flex items-center gap-1.5">
         <button id="st-prev" class="btn px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--foreground)] font-medium cursor-pointer">Prev</button>
-        <span id="st-pos" class="font-mono text-[var(--muted-foreground)] px-1.5">1 / 745</span>
+        <span id="st-pos" class="font-mono text-[var(--muted-foreground)] px-1.5">1 / 746</span>
         <button id="st-next" class="btn px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--foreground)] font-medium cursor-pointer">Next</button>
       </div>
     </div>
@@ -162,7 +171,7 @@
       <!-- Left Index Rail -->
       <aside id="studio-rail" class="hidden lg:flex lg:col-span-4 xl:col-span-3 rounded-lg bg-[var(--card)] border border-[var(--border)] flex-col overflow-hidden" style="max-height: 880px;">
         <div class="p-3 border-b border-[var(--border)] space-y-2">
-          <input id="f-search" type="search" placeholder="Filter 745 entries..."
+          <input id="f-search" type="search" placeholder="Filter 746 entries..."
             class="w-full px-2.5 py-1.5 rounded text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--foreground)]" />
           <div class="flex gap-1" id="f-org-btns">
             <button data-org="all" class="btn flex-1 py-1 rounded border text-[11px] font-medium cursor-pointer">All</button>
@@ -175,7 +184,7 @@
             <select id="f-tier" class="px-2 py-1.5 rounded text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer"></select>
           </div>
           <div class="flex items-center justify-between text-[11px] font-mono text-[var(--muted-foreground)]">
-            <span id="f-count">745</span>
+            <span id="f-count">746</span>
             <button id="f-clear" class="underline hover:text-[var(--foreground)] cursor-pointer">Reset</button>
           </div>
         </div>
@@ -364,7 +373,7 @@
         <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-5 space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="font-semibold text-base" style="color:var(--anthropic)">Anthropic · formal-math + RH + Fermat</span>
-            <span id="ui-ant-sub" class="px-2 py-0.5 rounded text-xs font-mono border b-ant">12 results · 10 in Lean 4</span>
+            <span id="ui-ant-sub" class="px-2 py-0.5 rounded text-xs font-mono border b-ant">13 results · 11 in Lean 4</span>
           </div>
           <p id="ui-ant-desc" class="text-[var(--muted-foreground)] leading-relaxed text-[13.5px]">—</p>
         </div>
@@ -377,7 +386,7 @@
     </section>
 
     <section class="space-y-4 pb-6">
-      <h2 id="ui-sec-ant12" class="font-serif-display text-2xl font-semibold" style="color:var(--anthropic)">All 12 Anthropic results (2026)</h2>
+      <h2 id="ui-sec-ant12" class="font-serif-display text-2xl font-semibold" style="color:var(--anthropic)">All 13 Anthropic results (2026)</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5" id="anthropic-cards"></div>
     </section>
   </main>
@@ -386,7 +395,7 @@
   <div id="cmdk-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-start justify-center pt-[10vh] px-3">
     <div class="w-full max-w-2xl rounded-lg bg-[var(--card)] border border-[var(--border-strong)] shadow-xl overflow-hidden flex flex-col max-h-[75vh]">
       <div class="p-3 border-b border-[var(--border)] flex items-center gap-2">
-        <input id="cmdk-input" type="search" placeholder="Search 745 entries..."
+        <input id="cmdk-input" type="search" placeholder="Search 746 entries..."
           class="flex-1 bg-transparent text-sm text-[var(--foreground)] focus:outline-none" />
         <button id="cmdk-close" class="btn px-2 py-1 rounded text-xs font-mono bg-[var(--card-2)] border border-[var(--border)] cursor-pointer">ESC</button>
       </div>
@@ -395,18 +404,18 @@
   </div>
 
   <footer class="border-t border-[var(--border)] py-5 text-center text-xs text-[var(--muted-foreground)]">
-    <span id="ui-footer-note">AI Math Atlas · 745 interactive models based on</span>
+    <span id="ui-footer-note">AI Math Atlas · 746 interactive models based on</span>
     <a href="https://github.com/openai/math" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">openai/math</a>,
     <a href="https://github.com/anthropics/formal-math" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">anthropics/formal-math</a>
     <span id="ui-and-word">and</span>
     <a href="https://github.com/anthropics/fermats-last-theorem" target="_blank" rel="noopener" class="text-[var(--link)] hover:underline">anthropics/fermats-last-theorem</a>.
   </footer>
 
-  <script src="src/js/pixel-icons.js"></script>
-  <script src="src/js/i18n.js"></script>
-  <script src="src/js/engines.js"></script>
-  <script src="src/js/engines-extra.js"></script>
-  <script src="src/js/mode-specs.js"></script>
-  <script src="src/js/app.js"></script>
+  <script src="src/js/pixel-icons.js?v=20261203"></script>
+  <script src="src/js/i18n.js?v=20261203"></script>
+  <script src="src/js/engines.js?v=20261203"></script>
+  <script src="src/js/engines-extra.js?v=20261203"></script>
+  <script src="src/js/mode-specs.js?v=20261203"></script>
+  <script src="src/js/app.js?v=20261203"></script>
 </body>
 </html>

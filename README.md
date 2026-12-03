@@ -1,18 +1,18 @@
 # AI Math Atlas
 
-Interactive visualizations for all **745 mathematical preprints from OpenAI and Anthropic** — pairing every manuscript with an interactive simulation, plain-language intuition, full mathematical statement, original preprint link, and Lean 4 formalization link where available.
+Interactive visualizations for all **746 mathematical preprints from OpenAI and Anthropic** — pairing every manuscript with an interactive simulation, plain-language intuition, full mathematical statement, original preprint link, and Lean 4 formalization link where available.
 
 - **Live site:** [https://iprit.github.io/ai-math-atlas/](https://iprit.github.io/ai-math-atlas/)
-- **Coverage:** 730 active + 3 withdrawn preprints from [openai/math](https://github.com/openai/math) and 12 results from [Anthropic](https://github.com/anthropics/formal-math) ([fermats-last-theorem](https://github.com/anthropics/fermats-last-theorem), [grh-lean](https://github.com/lsernau/grh-lean), and 3D quantum gravity)
-- **Simulators:** 81 distinct interactive Canvas 2D mathematical laboratories across 18 core engines
-- **Lean 4 formalizations:** 503 of 745 entries linked directly to verified Lean source files
+- **Coverage:** 730 active + 3 withdrawn preprints from [openai/math](https://github.com/openai/math) and 13 results from [Anthropic](https://github.com/anthropics/formal-math) (including [isp-hilbert-spaces](https://github.com/anthropics/formal-math/tree/main/isp-hilbert-spaces), [fermats-last-theorem](https://github.com/anthropics/fermats-last-theorem), [grh-lean](https://github.com/lsernau/grh-lean), and 3D quantum gravity)
+- **Simulators:** 93 distinct interactive Canvas 2D mathematical laboratories across 18 core engines
+- **Lean 4 formalizations:** 504 of 746 entries linked directly to verified Lean source files
 
 ## Table of Contents
 
 - [Repository Structure](#repository-structure)
 - [Local Development & Verification](#local-development--verification)
-- [Anthropic 2026 Highlights (12)](#anthropic-2026-highlights-12)
-- [Complete Catalog of All 745 Demos & Preprints (17 Fields)](#complete-catalog-of-all-745-demos--preprints-17-fields)
+- [Anthropic 2026 Highlights (13)](#anthropic-2026-highlights-13)
+- [Complete Catalog of All 746 Demos & Preprints (17 Fields)](#complete-catalog-of-all-746-demos--preprints-17-fields)
   - [1. Theoretical computer science (90)](#1-theoretical-computer-science-90)
   - [2. Mathematical physics (61)](#2-mathematical-physics-61)
   - [3. Number theory (61)](#3-number-theory-61)
@@ -28,7 +28,7 @@ Interactive visualizations for all **745 mathematical preprints from OpenAI and 
   - [13. Algebra (29)](#13-algebra-29)
   - [14. Topology (26)](#14-topology-26)
   - [15. Group theory (22)](#15-group-theory-22)
-  - [16. Functional analysis (19)](#16-functional-analysis-19)
+  - [16. Functional analysis (20)](#16-functional-analysis-20)
   - [17. Mathematical logic (8)](#17-mathematical-logic-8)
 
 ## Repository Structure
@@ -36,9 +36,9 @@ Interactive visualizations for all **745 mathematical preprints from OpenAI and 
 ```text
 ai-math-atlas/
 ├── index.html                  # Single-page entry point
-├── README.md                   # Complete English index of all 745 demos and preprints
+├── README.md                   # Complete English index of all 746 demos and preprints
 ├── data/
-│   └── demos.json              # Dataset of 745 entries (statements, formulas, Lean 4 & PDF links)
+│   └── demos.json              # Dataset of 746 entries (statements, formulas, dates, Lean 4 & PDF links)
 ├── src/
 │   ├── css/
 │   │   └── styles.css          # Editorial paper (#f7f5f0) and warm graphite (#131312) themes
@@ -46,11 +46,11 @@ ai-math-atlas/
 │       ├── pixel-icons.js      # Crisp 16x16 SVG pixel emblems (Sigma logo, 17 fields, 18 engines)
 │       ├── i18n.js             # UI localization and RTL support
 │       ├── engines.js          # 18 core interactive Canvas 2D engines
-│       ├── engines-extra.js    # 31 additional bespoke mathematical laboratories (81 total)
-│       ├── mode-specs.js       # Per-simulator control, slider, preset, and hint specs (81/81)
-│       └── app.js              # Catalog controller, filters, formula rendering, hash routing
+│       ├── engines-extra.js    # 43 additional bespoke mathematical laboratories (93 total)
+│       ├── mode-specs.js       # Per-simulator control, slider, preset, and hint specs (93/93)
+│       └── app.js              # Catalog controller, Latest 20 feed, filters, formula rendering
 └── scripts/
-    ├── verify.mjs              # Automated syntax, hygiene, and 745-demo x 81-simulator check
+    ├── verify.mjs              # Automated syntax, mapping, EN zero-Cyrillic, and 746x93 check
     └── build-readme.mjs        # Deterministic generator for this README.md
 ```
 
@@ -61,31 +61,32 @@ ai-math-atlas/
 python3 -m http.server 8080
 # Open http://localhost:8080
 
-# 2. Verify syntax, DOM bindings, and render all 745 demos x 81 simulators (Node 18+)
+# 2. Verify syntax, exact mappings, EN zero-Cyrillic, and render all 746 demos x 93 simulators
 node scripts/verify.mjs
 
 # 3. Regenerate README.md after updating data/demos.json
 node scripts/build-readme.mjs
 ```
 
-## Anthropic 2026 Highlights (12)
+## Anthropic 2026 Highlights (13)
 
 | # | Tier | Manuscript | Demo | Preprint | Lean 4 |
 |---:|:---:|---|---:|---:|---:|
-| 734 | S | Formal Proof of the Riemann Hypothesis and GRH (Alpöge + Claude, Nov 2026) | [Open](https://iprit.github.io/ai-math-atlas/#734-formal-proof-of-the-riemann-hypothesis-and-g) | [Preprint](https://github.com/lsernau/grh-lean) | [Lean 4](https://github.com/lsernau/grh-lean) |
-| 735 | S | Fermat's Last Theorem: Complete Lean 4 Formalization (anthropics/fermats-last-theorem) | [Open](https://iprit.github.io/ai-math-atlas/#735-fermat-s-last-theorem-complete-lean-4-formal) | [Preprint](https://github.com/anthropics/fermats-last-theorem) | [Lean 4](https://github.com/anthropics/fermats-last-theorem/blob/main/FinalCheck.lean) |
-| 736 | S | More than two thirds (67.2%) of zeta zeros are simple and on the critical line (zeta23) | [Open](https://iprit.github.io/ai-math-atlas/#736-more-than-two-thirds-67-2-of-zeta-zeros-are) | [Preprint](https://github.com/anthropics/formal-math/blob/main/zeta23/README.md) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/zeta23/Challenge.lean) |
-| 737 | S | A 2^{o(n)} Time Algorithm for 3-SAT (Refutation of ETH, anthropics/formal-math/eth) | [Open](https://iprit.github.io/ai-math-atlas/#737-a-2-o-n-time-algorithm-for-3-sat-refutation) | [Preprint](https://github.com/anthropics/formal-math/blob/main/eth/paper.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/eth/MainResults.lean) |
-| 738 | S | VP ≠ VNP over every field (anthropics/formal-math/vp-vnp) | [Open](https://iprit.github.io/ai-math-atlas/#738-vp-vnp-over-every-field-anthropics-formal-ma) | [Preprint](https://github.com/anthropics/formal-math/blob/main/vp-vnp/paper.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean) |
-| 739 | S | Truly Subquadratic 3SUM O(n^1.9992) and Truly Subcubic APSP O(n^2.99942) (3sum-apsp) | [Open](https://iprit.github.io/ai-math-atlas/#739-truly-subquadratic-3sum-o-n-1-9992-and-truly) | [Preprint](https://github.com/anthropics/formal-math/blob/main/3sum-apsp/README.md) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/3sum-apsp/EndStatement.lean) |
-| 740 | S | Galactic quasi-polynomial quantum algorithms for integral and module lattices (lattices/01) | [Open](https://iprit.github.io/ai-math-atlas/#740-galactic-quasi-polynomial-quantum-algorithms) | [Preprint](https://github.com/anthropics/formal-math/blob/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/lattices/PaperDefs/P01.lean) |
-| 741 | A | Approximate search SVP reduces to SIS and SIVP and, quantumly, to LWE and GapSVP (lattices/02) | [Open](https://iprit.github.io/ai-math-atlas/#741-approximate-search-svp-reduces-to-sis-and-si) | [Preprint](https://github.com/anthropics/formal-math/blob/main/lattices/papers/02-search-svp-to-sis-and-lwe.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/lattices/PaperDefs/P02.lean) |
-| 742 | A | A converse of the dual attack, and a quantum equivalence of SIVP and LWE at small noise (lattices/03) | [Open](https://iprit.github.io/ai-math-atlas/#742-a-converse-of-the-dual-attack-and-a-quantum) | [Preprint](https://github.com/anthropics/formal-math/blob/main/lattices/papers/03-converse-of-the-dual-attack.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/lattices/PaperDefs/P03.lean) |
-| 743 | A | Public-key encryption from GapSVP within Õ(n), classically (lattices/04) | [Open](https://iprit.github.io/ai-math-atlas/#743-public-key-encryption-from-gapsvp-within-n-c) | [Preprint](https://github.com/anthropics/formal-math/blob/main/lattices/papers/04-pke-from-gapsvp-classical.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/lattices/PaperDefs/P04.lean) |
-| 744 | S | Exact Limit of the Modular Bootstrap in 3D Quantum Gravity (Claude Fable 5.2, Nov 2026) | [Open](https://iprit.github.io/ai-math-atlas/#744-exact-limit-of-the-modular-bootstrap-in-3d-q) | [Preprint](https://www.anthropic.com/research) | — |
+| 746 | S | A Counterexample to the Invariant Subspace Problem on ℓ² (anthropics/formal-math/isp-hilbert-spaces) | [Open](https://iprit.github.io/ai-math-atlas/#746-a-counterexample-to-the-invariant-subspace-p) | [Preprint](https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/paper.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/Statement.lean) |
 | 745 | S | Hawking-Page Phase Transition in 3D Quantum Gravity (Claude Fable 5.2, Nov 2026) | [Open](https://iprit.github.io/ai-math-atlas/#745-hawking-page-phase-transition-in-3d-quantum) | [Preprint](https://www.anthropic.com/research) | — |
+| 744 | S | Exact Limit of the Modular Bootstrap in 3D Quantum Gravity (Claude Fable 5.2, Nov 2026) | [Open](https://iprit.github.io/ai-math-atlas/#744-exact-limit-of-the-modular-bootstrap-in-3d-q) | [Preprint](https://www.anthropic.com/research) | — |
+| 743 | A | Public-key encryption from GapSVP within Õ(n), classically (lattices/04) | [Open](https://iprit.github.io/ai-math-atlas/#743-public-key-encryption-from-gapsvp-within-n-c) | [Preprint](https://github.com/anthropics/formal-math/blob/main/lattices/papers/04-pke-from-gapsvp-classical.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/lattices/PaperDefs/P04.lean) |
+| 742 | A | A converse of the dual attack, and a quantum equivalence of SIVP and LWE at small noise (lattices/03) | [Open](https://iprit.github.io/ai-math-atlas/#742-a-converse-of-the-dual-attack-and-a-quantum) | [Preprint](https://github.com/anthropics/formal-math/blob/main/lattices/papers/03-converse-of-the-dual-attack.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/lattices/PaperDefs/P03.lean) |
+| 741 | A | Approximate search SVP reduces to SIS and SIVP and, quantumly, to LWE and GapSVP (lattices/02) | [Open](https://iprit.github.io/ai-math-atlas/#741-approximate-search-svp-reduces-to-sis-and-si) | [Preprint](https://github.com/anthropics/formal-math/blob/main/lattices/papers/02-search-svp-to-sis-and-lwe.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/lattices/PaperDefs/P02.lean) |
+| 740 | S | Galactic quasi-polynomial quantum algorithms for integral and module lattices (lattices/01) | [Open](https://iprit.github.io/ai-math-atlas/#740-galactic-quasi-polynomial-quantum-algorithms) | [Preprint](https://github.com/anthropics/formal-math/blob/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/lattices/PaperDefs/P01.lean) |
+| 739 | S | Truly Subquadratic 3SUM O(n^1.9992) and Truly Subcubic APSP O(n^2.99942) (3sum-apsp) | [Open](https://iprit.github.io/ai-math-atlas/#739-truly-subquadratic-3sum-o-n-1-9992-and-truly) | [Preprint](https://github.com/anthropics/formal-math/blob/main/3sum-apsp/README.md) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/3sum-apsp/EndStatement.lean) |
+| 738 | S | VP ≠ VNP over every field (anthropics/formal-math/vp-vnp) | [Open](https://iprit.github.io/ai-math-atlas/#738-vp-vnp-over-every-field-anthropics-formal-ma) | [Preprint](https://github.com/anthropics/formal-math/blob/main/vp-vnp/paper.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/vp-vnp/Statement.lean) |
+| 737 | S | A 2^{o(n)} Time Algorithm for 3-SAT (Refutation of ETH, anthropics/formal-math/eth) | [Open](https://iprit.github.io/ai-math-atlas/#737-a-2-o-n-time-algorithm-for-3-sat-refutation) | [Preprint](https://github.com/anthropics/formal-math/blob/main/eth/paper.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/eth/MainResults.lean) |
+| 736 | S | More than two thirds (67.2%) of zeta zeros are simple and on the critical line (zeta23) | [Open](https://iprit.github.io/ai-math-atlas/#736-more-than-two-thirds-67-2-of-zeta-zeros-are) | [Preprint](https://github.com/anthropics/formal-math/blob/main/zeta23/README.md) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/zeta23/Challenge.lean) |
+| 735 | S | Fermat's Last Theorem: Complete Lean 4 Formalization (anthropics/fermats-last-theorem) | [Open](https://iprit.github.io/ai-math-atlas/#735-fermat-s-last-theorem-complete-lean-4-formal) | [Preprint](https://github.com/anthropics/fermats-last-theorem) | [Lean 4](https://github.com/anthropics/fermats-last-theorem/blob/main/FinalCheck.lean) |
+| 734 | S | Formal Proof of the Riemann Hypothesis and GRH (Alpöge + Claude, Nov 2026) | [Open](https://iprit.github.io/ai-math-atlas/#734-formal-proof-of-the-riemann-hypothesis-and-g) | [Preprint](https://github.com/lsernau/grh-lean) | [Lean 4](https://github.com/lsernau/grh-lean) |
 
-## Complete Catalog of All 745 Demos & Preprints (17 Fields)
+## Complete Catalog of All 746 Demos & Preprints (17 Fields)
 
 Every row links directly to the live interactive demo alongside its original preprint and Lean 4 formalization.
 
@@ -912,7 +913,7 @@ Poincaré disk, hyperbolic groups, and Cayley trees — [Back to top](#table-of-
 | 506 | A | Virtual compact specialness of hyperbolic one-relator groups | [Open](https://iprit.github.io/ai-math-atlas/#506-virtual-compact-specialness-of-hyperbolic-on) | [Preprint](https://github.com/openai/math/blob/main/preprints/Virtual-compact-specialness-of-hyperbolic-one-relator-groups-September-25-2026/paper.pdf) | — |
 | 507 | A | A group without fixed price | [Open](https://iprit.github.io/ai-math-atlas/#507-a-group-without-fixed-price) | [Preprint](https://github.com/openai/math/blob/main/preprints/A-group-without-fixed-price-October-5-2026/unequal-costs-rank-100-amalgam.pdf) | — |
 
-### 16. Functional analysis (19)
+### 16. Functional analysis (20)
 
 Banach ℓ_p spaces, operator spectra, and optimal transport — [Back to top](#table-of-contents)
 
@@ -937,6 +938,7 @@ Banach ℓ_p spaces, operator spectra, and optimal transport — [Back to top](#
 | 640 | B | Independent products in real L1: asymptotic midpoint convexity without AUC renormings | [Open](https://iprit.github.io/ai-math-atlas/#640-independent-products-in-real-l1-asymptotic-m) | [Preprint](https://github.com/openai/math/blob/main/preprints/Independent-products-in-real-L1-asymptotic-midpoint-convexity-without-AUC-renormings-September-27-2026/manuscript.pdf) | [Lean 4](https://github.com/openai/math/blob/main/lean/docs/331.md) |
 | 641 | B | Midpoint convexity from two recursive potentials | [Open](https://iprit.github.io/ai-math-atlas/#641-midpoint-convexity-from-two-recursive-potent) | [Preprint](https://github.com/openai/math/blob/main/preprints/Midpoint-convexity-from-two-recursive-potentials-September-27-2026/manuscript.pdf) | [Lean 4](https://github.com/openai/math/blob/main/lean/docs/331.md) |
 | 642 | B | Metric Markov Cotype Two of ℓ₁ | [Open](https://iprit.github.io/ai-math-atlas/#642-metric-markov-cotype-two-of) | [Preprint](https://github.com/openai/math/blob/main/preprints/Metric-Markov-Cotype-Two-of-l1-October-5-2026/l1-markov-cotype.pdf) | — |
+| 746 | S | A Counterexample to the Invariant Subspace Problem on ℓ² (anthropics/formal-math/isp-hilbert-spaces) | [Open](https://iprit.github.io/ai-math-atlas/#746-a-counterexample-to-the-invariant-subspace-p) | [Preprint](https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/paper.pdf) | [Lean 4](https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/Statement.lean) |
 
 ### 17. Mathematical logic (8)
 

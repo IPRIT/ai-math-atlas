@@ -1,5 +1,5 @@
 // ============================================================================
-// AI Math Atlas · Per-Simulator Control Specifications (all 81 laboratories)
+// AI Math Atlas · Per-Simulator Control Specifications (all 93 laboratories)
 // Guarantees every single demo shows ONLY controls, labels, presets, hints,
 // sibling modes, and readouts that genuinely match its active simulation.
 // ============================================================================
@@ -10,9 +10,9 @@ const MODE_SPECS = (() => {
   const S = (lRu, lEn, fmt) => ({ ru: lRu, en: lEn, fmt });
 
   return {
-    // ---- 1. FLUID ----
+    // ---- 1. FLUID, PLASMA & KINETIC GAS ----
     navier_gate: {
-      siblings: ["navier_gate", "plasma_vlasov", "boltzmann_gas"], pro: true,
+      siblings: null, pro: true,
       hint: { ru: "Зажмите и ведите курсор по потоку, чтобы внести вихрь · Кнопка переключает биты A / B", en: "Drag across the flow to inject a vortex · Action button flips input bits A / B" },
       s1: S("Сила вихря", "Vortex strength", v => `${(v * 100).toFixed(0)}%`),
       s2: S("Турбулентный шум", "Turbulence noise", v => `${(v * 100).toFixed(0)}%`),
@@ -23,25 +23,25 @@ const MODE_SPECS = (() => {
       ]
     },
     plasma_vlasov: {
-      siblings: ["navier_gate", "plasma_vlasov", "boltzmann_gas"], pro: true,
-      hint: { ru: "Ведите курсором по кольцу токамака, чтобы возмутить поток заряженных частиц", en: "Drag across the tokamak ring to perturb the charged plasma stream" },
-      s1: S("Магнитное удержание", "Magnetic confinement", v => `${(v * 100).toFixed(0)}%`),
-      s2: S("Тепловой разброс", "Thermal spread", v => `${(v * 100).toFixed(0)}%`),
+      siblings: null, pro: false,
+      hint: { ru: "Зажмите курсор в камере плазмы для электромагнитного импульса · Справа виден компактный носитель импульсов P(t) < ∞", en: "Drag inside the plasma chamber to inject an EM pulse · Right panel tracks bounded momentum support P(t) < ∞" },
+      s1: S("Релятивистский импульс |p₀|", "Relativistic momentum |p₀|", v => `|p₀| = ${(0.6 + v * 2.4).toFixed(2)}`),
+      s2: S("Сила поля (E, B)", "Field strength (E, B)", v => `B₀ = ${(0.45 + v * 2.4).toFixed(2)}`),
       presets: [
-        P("Спокойная плазма", "Calm plasma", 0.35, 0.12, 0.6, 0.5),
-        P("Режим токамака", "Tokamak stream", 0.68, 0.28, 0.85, 0.7),
-        P("Порог неустойчивости", "Instability threshold", 0.92, 0.62, 1.0, 0.8)
+        P("Мягкая плазма (|v̂| < 0.7c)", "Mild plasma (|v̂| < 0.7c)", 0.22, 0.28),
+        P("Релятивистский режим", "Relativistic regime", 0.68, 0.55),
+        P("Большие гладкие данные", "Large smooth data", 0.95, 0.88)
       ]
     },
     boltzmann_gas: {
-      siblings: ["navier_gate", "plasma_vlasov", "boltzmann_gas"], pro: true,
-      hint: { ru: "Зажмите курсор в потоке, чтобы наблюдать затухание вихрей и столкновения частиц", en: "Drag in the gas flow to watch vortex relaxation and particle collisions" },
-      s1: S("Интенсивность вихрей", "Vortex intensity", v => `${(v * 100).toFixed(0)}%`),
-      s2: S("Случайные столкновения", "Collision noise", v => `${(v * 100).toFixed(0)}%`),
+      siblings: null, pro: false,
+      hint: { ru: "Кликайте в ящик твёрдых сфер для ударного импульса · Справа гистограмма скоростей f(|v|) сходится к Максвеллу–Больцману", en: "Click inside the hard-sphere box for a shock impulse · Right histogram tracks f(|v|) relaxing to Maxwell–Boltzmann" },
+      s1: S("Кинетическая температура T", "Kinetic temperature T", v => `${(0.55 + v * 1.45).toFixed(2)}×`),
+      s2: S("Радиус твёрдых сфер ε", "Hard-sphere radius ε", v => `ε = ${((0.011 + v * 0.016) * 100).toFixed(1)}`),
       presets: [
-        P("Разреженный газ", "Dilute gas", 0.3, 0.15, 0.5, 0.4),
-        P("Вихревая решётка", "Vortex lattice", 0.7, 0.25, 0.8, 0.6),
-        P("Плотный хаос", "Dense chaos", 0.95, 0.7, 1.0, 0.8)
+        P("Разреженный газ (Больтцман–Град)", "Dilute gas (Boltzmann–Grad)", 0.45, 0.15),
+        P("Быстрая релаксация f(v)", "Fast f(v) relaxation", 0.75, 0.55),
+        P("Плотные твёрдые сферы", "Dense hard spheres", 0.9, 0.9)
       ]
     },
 
@@ -348,7 +348,7 @@ const MODE_SPECS = (() => {
 
     // ---- 7. ELLIPTIC CURVES & MODULAR ----
     bsd_rank: {
-      siblings: ["bsd_rank", "ec_modp", "fermat_frey"], pro: true,
+      siblings: ["bsd_rank", "ec_modp"], pro: true,
       hint: { ru: "Перетаскивайте кружки P и Q прямо вдоль ветвей кривой — прямая и отражение P + Q обновляются мгновенно", en: "Drag handles P and Q directly along either branch of the curve to construct P + Q live" },
       s1: S("Коэффициент a", "Parameter a", v => `a = ${(-3.0 + v * 4.2).toFixed(2)}`),
       s2: S("Коэффициент b", "Parameter b", v => `b = ${(-1.6 + v * 4.2).toFixed(2)}`),
@@ -359,7 +359,7 @@ const MODE_SPECS = (() => {
       ]
     },
     ec_modp: {
-      siblings: ["bsd_rank", "ec_modp", "fermat_frey"], pro: false,
+      siblings: ["bsd_rank", "ec_modp"], pro: false,
       hint: { ru: "Кликните по любой точке сетки, чтобы выбрать новый генератор G · Ползунок k строит публичный ключ k·G", en: "Click any curve dot to pick a new generator G · Slider k traces public key k·G" },
       s1: S("Простое поле p", "Prime field p", v => `p = ${EC_PRIMES[Math.min(EC_PRIMES.length - 1, Math.floor(v * EC_PRIMES.length))]}`),
       s2: S("Множитель k (k·G)", "Scalar k (k·G)", (v, d, st) => `k = ${Math.max(1, Math.round(1 + v * 15)) + (st?.kExtra || 0)}`),
@@ -370,14 +370,13 @@ const MODE_SPECS = (() => {
       ]
     },
     fermat_frey: {
-      siblings: ["bsd_rank", "ec_modp", "fermat_frey"], pro: false,
+      siblings: null, pro: false,
       hint: { ru: "Меняйте гипотетические корни aⁿ и bⁿ кривой Фрея — схема справа объясняет противоречие Уайлса", en: "Adjust hypothetical roots aⁿ and bⁿ of the Frey curve — panel outlines Wiles's contradiction" },
       s1: S("Корень aⁿ", "Root aⁿ", v => `aⁿ = ${(0.7 + v * 1.6).toFixed(2)}`),
       s2: S("Корень bⁿ", "Root bⁿ", v => `bⁿ = ${(0.7 + v * 1.6).toFixed(2)}`),
       presets: [
         P("Симметричные корни", "Balanced roots", 0.45, 0.45),
-        P("Широкий разброс", "Wide separation", 0.9, 0.85),
-        P("Сложение P + Q на E", "Point addition P + Q", 0.24, 0.72, 0.2, 0.0, "bsd_rank")
+        P("Широкий разброс", "Wide separation", 0.9, 0.85)
       ]
     },
     hilbert10_dio: {
@@ -632,7 +631,7 @@ const MODE_SPECS = (() => {
 
     // ---- 12. BLACK HOLES & GRAVITY ----
     penrose_mass: {
-      siblings: ["penrose_mass", "ads_gravity"], pro: true,
+      siblings: null, pro: true,
       hint: { ru: "Кликайте по пространству, чтобы выпустить фотоны · Попробуйте поднять спин Керра a к 0.98M", en: "Click anywhere to launch photons · Raise Kerr spin a toward 0.98M" },
       s1: S("Прицельный параметр b", "Impact parameter b", v => `b = ${(2.5 + v * 6.5).toFixed(2)}M`),
       s2: S("Спин Керра a", "Kerr spin a", v => `a = ${(v * 0.98).toFixed(2)}M`),
@@ -643,7 +642,7 @@ const MODE_SPECS = (() => {
       ]
     },
     ads_gravity: {
-      siblings: ["penrose_mass", "ads_gravity"], pro: false,
+      siblings: null, pro: false,
       hint: { ru: "Проведите температуру T через пунктир 1/(2π) ≈ 0.159 — тепловой газ скачком схлопнется в чёрную дыру BTZ", en: "Sweep temperature T past 1/(2π) ≈ 0.159 to trigger the discontinuous Hawking-Page collapse to BTZ" },
       s1: S("Температура T (порог 0.159)", "Temperature T (crit 0.159)", v => `T = ${(0.05 + v * 0.35).toFixed(3)}`),
       s2: S("Центральный заряд c", "Central charge c", v => `c = ${Math.round(12 + v * 108)}`),
@@ -702,25 +701,23 @@ const MODE_SPECS = (() => {
 
     // ---- 14. HYPERBOLIC GEOMETRY & GROUPS ----
     poincare_disk: {
-      siblings: ["poincare_disk", "free_group_factor"], pro: true,
+      siblings: null, pro: true,
       hint: { ru: "Перетаскивайте диск Пуанкаре мышкой — гиперболические прямые пересекают границу строго под 90°", en: "Drag inside the Poincaré disk — hyperbolic geodesics always hit the rim at 90°" },
       s1: S("Ветвление p", "Branching p", v => `p = ${Math.round(3 + v * 4)}`),
       s2: S("Глубина замощения", "Tiling depth", v => `${Math.round(2 + v * 2)}`),
       presets: [
         P("Простая сетка (p = 4)", "Simple grid (p = 4)", 0.25, 0.35, 0.5, 0.5),
-        P("Плотное замощение (p = 6)", "Dense tiling (p = 6)", 0.75, 0.8, 0.6, 0.6),
-        P("Дерево свободной группы", "Free-group Cayley tree", 0.35, 0.75, 0.5, 0.5, "free_group_factor")
+        P("Плотное замощение (p = 6)", "Dense tiling (p = 6)", 0.75, 0.8, 0.6, 0.6)
       ]
     },
     free_group_factor: {
-      siblings: ["poincare_disk", "free_group_factor"], pro: true,
+      siblings: null, pro: true,
       hint: { ru: "Перетаскивайте дерево Кэли по диску Пуанкаре — число листьев растёт экспоненциально к краю", en: "Drag the Cayley tree inside the disk — branches grow exponentially toward the boundary" },
       s1: S("Число ветвей p", "Branching p", v => `p = ${Math.round(3 + v * 4)}`),
       s2: S("Глубина дерева", "Tree depth", v => `${Math.round(2 + v * 2)}`),
       presets: [
         P("Свободная группа F₂ (p = 4)", "Free group F₂ (p = 4)", 0.25, 0.6, 0.5, 0.3),
-        P("Свободная группа F₃ (p = 6)", "Free group F₃ (p = 6)", 0.75, 0.8, 0.6, 0.3),
-        P("Ортогональные геодезические", "Hyperbolic geodesics", 0.5, 0.5, 0.5, 0.6, "poincare_disk")
+        P("Свободная группа F₃ (p = 6)", "Free group F₃ (p = 6)", 0.75, 0.8, 0.6, 0.3)
       ]
     },
     cat0_space: {
@@ -737,25 +734,23 @@ const MODE_SPECS = (() => {
 
     // ---- 15. TOPOLOGY ----
     knot_surgery: {
-      siblings: ["knot_surgery", "manifold_4d"], pro: true,
+      siblings: null, pro: true,
       hint: { ru: "Вращайте 3D-узел T(p, q) мышкой · Меняйте витки p и q, чтобы переходить между разными типами узлов", en: "Drag to rotate the 3D torus knot T(p, q) · Adjust windings p and q to change knot type" },
       s1: S("Витков p", "Windings p", v => `p = ${Math.round(2 + v * 5)}`),
       s2: S("Витков q", "Windings q", v => `q = ${Math.round(3 + v * 6)}`),
       presets: [
         P("Трилистник T(2, 3)", "Trefoil T(2, 3)", 0.0, 0.0, 0.5, 0.2),
-        P("Узел T(3, 5)", "Knot T(3, 5)", 0.2, 0.35, 0.5, 0.4),
-        P("Сцепленные 4D-ручки", "4D handlebody", 0.4, 0.5, 0.5, 0.6, "manifold_4d")
+        P("Узел T(3, 5)", "Knot T(3, 5)", 0.2, 0.35, 0.5, 0.4)
       ]
     },
     manifold_4d: {
-      siblings: ["knot_surgery", "manifold_4d"], pro: true,
+      siblings: null, pro: true,
       hint: { ru: "Вращайте сцепленные 4D-ручки мышкой · Кнопка действия меняет режим топологической хирургии", en: "Drag to rotate linked 4D handles · Action button cycles surgery deformation" },
       s1: S("Параметр p", "Parameter p", v => `p = ${Math.round(2 + v * 5)}`),
       s2: S("Параметр q", "Parameter q", v => `q = ${Math.round(3 + v * 6)}`),
       presets: [
         P("Базовая сцепка", "Basic linkage", 0.2, 0.2, 0.5, 0.3),
-        P("Сложное переплетение", "Complex twist", 0.65, 0.7, 0.5, 0.65),
-        P("Торический узел T(p, q)", "Torus knot T(p, q)", 0.0, 0.0, 0.5, 0.2, "knot_surgery")
+        P("Сложное переплетение", "Complex twist", 0.65, 0.7, 0.5, 0.65)
       ]
     },
     homotopy_loop: {
@@ -904,6 +899,135 @@ const MODE_SPECS = (() => {
         P("Разреженный набор (25%)", "Sparse set (25%)", 0.3, 0.1),
         P("Средняя плотность (45%)", "Medium density (45%)", 0.55, 0.4),
         P("Плотный набор (75%)", "Dense set (75%)", 0.85, 0.85)
+      ]
+    },
+
+    // ---- 19. NEW BESPOKE LABORATORIES (82..93) ----
+    invariant_subspace: {
+      siblings: null, pro: false,
+      hint: { ru: "Кликайте по любому слоту башни K₀ ⊂ … ⊂ Kₙ · Сравните ε = 0 (орбита заперта в M ⊊ ℓ²) и ε > 0 (контрпример Claude: M = ℓ²)", en: "Click any slot in tower K₀ ⊂ … ⊂ Kₙ · Compare ε = 0 (trapped in M ⊊ ℓ²) vs ε > 0 (Claude's counterexample: M = ℓ²)" },
+      s1: S("Возмущение слотов εₙ", "Slot perturbation εₙ", v => v < 0.04 ? "ε = 0 (trapped)" : `ε = ${(v * 0.28).toFixed(3)}`),
+      s2: S("Глубина башни Kₙ (D × d)", "Tower depth Kₙ (D × d)", v => { const D = v < 0.34 ? 3 : (v < 0.68 ? 4 : 5); const d = v < 0.5 ? 3 : 4; return `${D} slots × ${d} (${D * d}D)`; }),
+      presets: [
+        P("Ловушка ε = 0 (M ⊊ ℓ²)", "Trapped at ε = 0 (M ⊊ ℓ²)", 0.0, 0.5),
+        P("Малое ε = 0.08 (M = ℓ²!)", "Tiny ε = 0.08 (M = ℓ²!)", 0.30, 0.5),
+        P("Глубокая башня (5 слотов)", "Deep tower (5 slots)", 0.55, 0.9)
+      ]
+    },
+    c_star_alg: {
+      siblings: null, pro: false,
+      hint: { ru: "Поднимайте возмущение Кадисона–Кастлера d(A,B) — следите за устойчивостью спектра проектора p²=p около {0, 1}", en: "Increase Kadison–Kastler perturbation d(A,B) to test projection p²=p spectral stability near {0, 1}" },
+      s1: S("Возмущение d(A, B)", "Perturbation d(A, B)", v => `d = ${(v * 0.42).toFixed(2)}`),
+      s2: S("След проектора τ(p)", "Projection trace τ(p)", v => `τ = ${(Math.sin((0.15 + v * 0.7) * Math.PI * 0.5) ** 2).toFixed(3)}`),
+      presets: [
+        P("Устойчивый проектор", "Stable projection", 0.18, 0.4),
+        P("Порог щели λ = 1/2", "Gap threshold λ = 1/2", 0.58, 0.5),
+        P("Сильное возмущение", "Strong perturbation", 0.92, 0.72)
+      ]
+    },
+    hodge_cm: {
+      siblings: null, pro: false,
+      hint: { ru: "Меняйте размерность абелева многообразия g и сдвиг решётки Λ — справа обновляется точный ромб Ходжа h^{p,q}", en: "Adjust abelian variety dimension g and lattice twist Λ — the Hodge diamond h^{p,q} updates live" },
+      s1: S("Размерность g = dim A", "Dimension g = dim A", v => `g = ${v < 0.34 ? 2 : (v < 0.68 ? 3 : 4)}`),
+      s2: S("Сдвиг решётки Λ", "Lattice twist Λ", v => `${((v - 0.5) * 0.5).toFixed(2)}`),
+      presets: [
+        P("Абелева поверхность (g = 2)", "Abelian surface (g = 2)", 0.15, 0.5),
+        P("Трёхмерное CM (g = 3)", "CM threefold (g = 3)", 0.5, 0.5),
+        P("Четырёхмерное (g = 4)", "Fourfold (g = 4)", 0.9, 0.5)
+      ]
+    },
+    kahler_fibration: {
+      siblings: null, pro: false,
+      hint: { ru: "Ведите параметр сжатия u через 0.5, чтобы наблюдать сингулярное стягивание слоя и бирациональный флип X⁻ → X⁺", en: "Sweep contraction parameter u past 0.5 to watch the central fiber pinch through a birational flip X⁻ → X⁺" },
+      s1: S("Параметр флипа u", "Flip parameter u", v => `u = ${v.toFixed(2)}`),
+      s2: S("Размерность Кодаиры κ", "Kodaira dimension κ", v => v < 0.34 ? "κ = 0 (CY)" : (v < 0.68 ? "κ = 1" : "κ = dim X")),
+      presets: [
+        P("До флипа (X⁻)", "Pre-flip (X⁻)", 0.15, 0.5),
+        P("Сингулярный слой (X₀)", "Singular fiber (X₀)", 0.5, 0.5),
+        P("Минимальная модель (X⁺)", "Minimal model (X⁺)", 0.9, 0.85)
+      ]
+    },
+    diophantine_approx: {
+      siblings: null, pro: false,
+      hint: { ru: "Добавляйте подходящие дроби pₖ/qₖ и сравнивайте наклон ошибки с точной границей Дирихле μ = 2", en: "Add continued-fraction convergents pₖ/qₖ and compare the error slope against sharp Dirichlet μ = 2" },
+      s1: S("Глубина цепной дроби", "Continued-fraction depth", v => `k = ${Math.round(3 + v * 9)}`),
+      s2: S("Тестовый показатель μ", "Test exponent μ", v => `μ = ${(2.0 + v * 2.5).toFixed(2)}`),
+      presets: [
+        P("Точная граница μ = 2", "Sharp bound μ = 2", 0.8, 0.0),
+        P("Проверка μ = 3.0", "Test slope μ = 3.0", 0.85, 0.4),
+        P("Высокая точность (k = 12)", "High depth (k = 12)", 1.0, 0.25)
+      ]
+    },
+    prime_gaps: {
+      siblings: null, pro: false,
+      hint: { ru: "Сдвигайте окно по простым числам, сравнивая максимальный скачок gₙ = pₙ₊₁ − pₙ со средним ln(p)", en: "Slide the prime window to compare maximum prime gaps gₙ = pₙ₊₁ − pₙ against the mean scale ln(p)" },
+      s1: S("Начало окна простых", "Window start index", v => `idx ${Math.round(v * 360)}`),
+      s2: S("Ширина окна", "Window width", v => `${Math.round(40 + v * 90)} primes`),
+      presets: [
+        P("Малые простые", "Small primes", 0.05, 0.4),
+        P("Средний диапазон", "Mid range", 0.45, 0.6),
+        P("Крупные скачки", "Large gap window", 0.9, 0.85)
+      ]
+    },
+    additive_primes: {
+      siblings: null, pro: false,
+      hint: { ru: "Кнопка переключает режим: матрица сумм A + B (неразложимость простых) и цикл первообразных корней mod p", en: "Action button toggles between additive prime sumset A + B and primitive root cycles mod p" },
+      s1: S("Диапазон N / Модуль p", "Range N / Prime p", v => `${Math.round(18 + v * 22)}`),
+      s2: S("Сдвиг / Основание g", "Shift / Base g", v => `${Math.round(2 + v * 12)}`),
+      presets: [
+        P("Малая сетка", "Small grid", 0.25, 0.3),
+        P("Плотный тест A + B", "Dense A + B test", 0.8, 0.5)
+      ]
+    },
+    distance_lattice: {
+      siblings: null, pro: false,
+      hint: { ru: "Кнопка переключает треугольную решётку A₂ и скошенную сетку · Справа — гистограмма кратностей всех расстояний", en: "Action toggles triangular lattice A₂ vs sheared grid · Right panel shows exact distinct-distance multiplicities" },
+      s1: S("Размер решётки m × m", "Lattice side m × m", v => `${Math.round(4 + v * 5)}×${Math.round(4 + v * 5)}`),
+      s2: S("Сдвиг решётки", "Lattice shear", v => `${(v * 0.5).toFixed(2)}`),
+      presets: [
+        P("Компактная решётка (5×5)", "Compact lattice (5×5)", 0.2, 0.5),
+        P("Крупная решётка (8×8)", "Large lattice (8×8)", 0.85, 0.5)
+      ]
+    },
+    clique_minor: {
+      siblings: null, pro: false,
+      hint: { ru: "Нажимайте кнопку, чтобы стягивать рёбра в минор K_t (гипотеза Хадвигера) · Счётчик показывает число пересечений cr(G)", en: "Click action to contract edges toward a K_t clique minor (Hadwiger) · Live counter tracks edge crossings cr(G)" },
+      s1: S("Число вершин n", "Vertices n", v => `n = ${Math.round(6 + v * 7)}`),
+      s2: S("Плотность рёбер", "Edge density", v => `${Math.round((0.35 + v * 0.55) * 100)}%`),
+      presets: [
+        P("Разреженный граф", "Sparse graph", 0.3, 0.25),
+        P("Плотный минор K_t", "Dense K_t minor", 0.7, 0.85)
+      ]
+    },
+    mean_payoff: {
+      siblings: null, pro: false,
+      hint: { ru: "Меняйте перевес весов рёбер и число шагов итерации значений, чтобы найти цену бесконечной игры ν*", en: "Vary edge-weight bias and value-iteration horizon to compute the optimal infinite-horizon cycle payoff ν*" },
+      s1: S("Сдвиг весов рёбер", "Edge weight bias", v => `${Math.round((v - 0.5) * 10) >= 0 ? "+" : ""}${Math.round((v - 0.5) * 10)}`),
+      s2: S("Горизонт итераций", "Iteration horizon", v => `${Math.round(6 + v * 24)}`),
+      presets: [
+        P("Перевес Min (ν* < 0)", "Min advantage (ν* < 0)", 0.2, 0.6),
+        P("Баланс (ν* ≈ 0)", "Balanced arena (ν* ≈ 0)", 0.5, 0.7),
+        P("Перевес Max (ν* > 0)", "Max advantage (ν* > 0)", 0.85, 0.8)
+      ]
+    },
+    zero_divisor: {
+      siblings: null, pro: false,
+      hint: { ru: "Поднимайте долю сокращения перекрёстных членов в 𝔽_p[G] до 100%, чтобы получить делитель нуля a·b = 0", en: "Raise cross-term cancellation in 𝔽_p[G] toward 100% to observe a non-trivial zero divisor a·b = 0" },
+      s1: S("Размер носителя |supp|", "Support size |supp|", v => `|supp| = ${Math.round(4 + v * 10)}`),
+      s2: S("Доля сокращений", "Cancellation ratio", v => `${Math.min(100, Math.round(v * 115))}%`),
+      presets: [
+        P("Частичное сокращение", "Partial cancellation", 0.45, 0.5),
+        P("Делитель нуля a·b = 0", "Zero divisor a·b = 0", 0.6, 0.95)
+      ]
+    },
+    mass_action: {
+      siblings: null, pro: false,
+      hint: { ru: "Меняйте константы скоростей реакций k₁, k₂ — все траектории слабо обратимой сети удерживаются внутри зоны перманентности", en: "Adjust reaction rates k₁, k₂ — every orbit of the weakly reversible network stays inside the permanence box" },
+      s1: S("Скорость реакции k₁", "Reaction rate k₁", v => `k₁ = ${(0.6 + v * 1.8).toFixed(2)}`),
+      s2: S("Обратная скорость k₂", "Reverse rate k₂", v => `k₂ = ${(0.4 + v * 1.6).toFixed(2)}`),
+      presets: [
+        P("Сбалансированная сеть", "Balanced kinetics", 0.5, 0.5),
+        P("Сильная асимметрия", "Asymmetric rates", 0.9, 0.2)
       ]
     }
   };

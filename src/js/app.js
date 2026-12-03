@@ -80,24 +80,24 @@ function renderInlineMath(el, rawText) {
 
 // Clear, concrete, accurate action button label matching what visibly happens on canvas!
 const ACTION_LABELS = {
-  fluid:       { ru: { navier_gate: "Переключить биты A / B", _: "Вбросить вихревое кольцо" }, en: { navier_gate: "Flip input bits A / B", _: "Inject vortex ring" } },
+  fluid:       { ru: { navier_gate: "Переключить биты A / B", plasma_vlasov: "Импульс поля (E, B)", boltzmann_gas: "Впрыснуть пучок частиц", _: "Вбросить возмущение" }, en: { navier_gate: "Flip input bits A / B", plasma_vlasov: "Inject (E, B) pulse", boltzmann_gas: "Inject non-eq. beam", _: "Inject perturbation" } },
   heat:        { ru: { ricci_flow: "Новая неровная кривая", schrodinger_blowup: "Перезапустить солитон", bernoulli_free: "Изменить волну границы", _: "Новый тепловой импульс" }, en: { ricci_flow: "New bumpy curve", schrodinger_blowup: "Restart soliton", bernoulli_free: "Perturb interface", _: "Reset heat pulse" } },
-  color_graph: { ru: { ramsey_edge: "Перекрасить рёбра", expander_net: "Сбросить импульс", matching_flow: "Добавить поток (путь)", _: "Найти раскраску" }, en: { ramsey_edge: "Re-roll edge colors", expander_net: "Drop probability pulse", matching_flow: "Augment matching", _: "Solve coloring" } },
+  color_graph: { ru: { ramsey_edge: "Перекрасить рёбра", expander_net: "Сбросить импульс", matching_flow: "Добавить поток (путь)", clique_minor: "Стянуть ребро в минор", _: "Найти раскраску" }, en: { ramsey_edge: "Re-roll edge colors", expander_net: "Drop probability pulse", matching_flow: "Augment matching", clique_minor: "Contract edge to minor", _: "Solve coloring" } },
   poly3d:      { ru: { borsuk_sphere: "Изменить число частей", tiling_3d: "Сдвинуть фазу мозаики", symplectic_pack: "Проверить сжатие", _: "Перезапустить гонку" }, en: { borsuk_sphere: "Change part count", tiling_3d: "Shift quasicrystal", symplectic_pack: "Toggle squeeze", _: "Restart race" } },
-  moat:        { ru: { heilbronn_pts: "Перемешать точки", _: "Запустить волну BFS" }, en: { heilbronn_pts: "Shuffle points", _: "Run BFS wave" } },
-  zeta:        { ru: { fourier_wave: "Сменить форму волны", hilbert_tri: "Вбросить резонансный импульс", _: "Переключить границу" }, en: { fourier_wave: "Switch waveform", hilbert_tri: "Inject wave spike", _: "Toggle zero bound" } },
-  elliptic:    { ru: { ec_modp: "Сделать шаг +G", fermat_frey: "Сменить корни", modular_galois: "Применить инверсию −1/τ", hilbert10_dio: "Следующее число D", _: "Добавить шаг +Q" }, en: { ec_modp: "Step +G", fermat_frey: "Shift roots", modular_galois: "Apply inversion −1/τ", hilbert10_dio: "Next Pell D", _: "Add step +Q" } },
+  moat:        { ru: { heilbronn_pts: "Перемешать точки", distance_lattice: "Сменить решётку (A₂ / ℤ²)", _: "Запустить волну BFS" }, en: { heilbronn_pts: "Shuffle points", distance_lattice: "Toggle A₂ / ℤ² lattice", _: "Run BFS wave" } },
+  zeta:        { ru: { fourier_wave: "Сменить форму волны", hilbert_tri: "Вбросить резонансный импульс", diophantine_approx: "Сменить константу (G / π / φ)", prime_gaps: "Сдвинуть окно простых", _: "Переключить границу" }, en: { fourier_wave: "Switch waveform", hilbert_tri: "Inject wave spike", diophantine_approx: "Switch constant (G / π / φ)", prime_gaps: "Shift prime window", _: "Toggle zero bound" } },
+  elliptic:    { ru: { ec_modp: "Сделать шаг +G", fermat_frey: "Сменить корни", modular_galois: "Применить инверсию −1/τ", hilbert10_dio: "Следующее число D", hodge_cm: "Сменить CM-поле", _: "Добавить шаг +Q" }, en: { ec_modp: "Step +G", fermat_frey: "Shift roots", modular_galois: "Apply inversion −1/τ", hilbert10_dio: "Next Pell D", hodge_cm: "Switch CM field", _: "Add step +Q" } },
   tensor:      { ru: { vp_vnp: "Пустить сигнал по схемам", sunflower_sets: "Выделить ядро", fft_fast: "Пустить импульс БПФ", _: "Сравнить: 8 / Штрассен 7 / ω=9/4" }, en: { vp_vnp: "Pulse circuit signal", sunflower_sets: "Highlight core", fft_fast: "Pulse FFT wave", _: "Cycle: Naive 8 / Strassen 7 / ω=9/4" } },
-  complexity:  { ru: { eth_3sat: "Прогнать рост n через n*", circuit_depth: "Случайные входные биты", logspace_walk: "Перезапустить обход", _: "Переключить случайность" }, en: { eth_3sat: "Sweep n across n*", circuit_depth: "Randomize input bits", logspace_walk: "Restart walks", _: "Toggle randomness" } },
+  complexity:  { ru: { eth_3sat: "Прогнать рост n через n*", circuit_depth: "Случайные входные биты", logspace_walk: "Перезапустить обход", mean_payoff: "Сменить веса циклов", _: "Переключить случайность" }, en: { eth_3sat: "Sweep n across n*", circuit_depth: "Randomize input bits", logspace_walk: "Restart walks", mean_payoff: "Shift cycle weights", _: "Toggle randomness" } },
   percolation: { ru: { thorp_shuffle: "Сделать раунд тасования", saw_honeycomb: "Новое блуждание", spin_glass: "Новые случайные связи ±J", random_map: "Новое отображение f", _: "Сбросить решётку" }, en: { thorp_shuffle: "Run shuffle pass", saw_honeycomb: "Restart walk", spin_glass: "Re-roll ±J bonds", random_map: "New random map", _: "Reset lattice" } },
   quantum:     { ru: { shor_exact: "Новая целевая точка", mub_6d: "Повернуть базисы", bec_condensate: "Ускорить вращение", laughlin_gap: "Перемешать электроны", entanglement_key: "Сменить область A", _: "Сбросить пакет" }, en: { shor_exact: "New target point", mub_6d: "Rotate bases", bec_condensate: "Kick rotation", laughlin_gap: "Reseed electrons", entanglement_key: "Resize region A", _: "Reset wavepacket" } },
   blackhole:   { ru: { ads_gravity: "Переключить AdS ↔ BTZ", _: "Залп фотонов" }, en: { ads_gravity: "Toggle AdS ↔ BTZ", _: "Fire photons" } },
-  dynamics:    { ru: { billiard_chaos: "Новый луч бильярда", chirikov_map: "Очистить орбиты", ergodic_mix: "Сделать 1 шаг кота", _: "Перезапустить частицы" }, en: { billiard_chaos: "Fire new ray", chirikov_map: "Clear custom orbits", ergodic_mix: "Step Arnold map", _: "Reseed orbits" } },
+  dynamics:    { ru: { billiard_chaos: "Новый луч бильярда", chirikov_map: "Очистить орбиты", ergodic_mix: "Сделать 1 шаг кота", mass_action: "Сменить скорости реакций", _: "Перезапустить частицы" }, en: { billiard_chaos: "Fire new ray", chirikov_map: "Clear custom orbits", ergodic_mix: "Step Arnold map", mass_action: "Shift reaction rates", _: "Reseed orbits" } },
   hyperbolic:  { ru: { cat0_space: "Изменить кривизну", _: "Вернуться в центр диска" }, en: { cat0_space: "Toggle curvature", _: "Reset to disk center" } },
-  topology:    { ru: { homotopy_loop: "Сменить форму петли", spectral_sheaf: "Следующая страница E_r", _: "Сменить деформацию" }, en: { homotopy_loop: "Switch loop shape", spectral_sheaf: "Advance page E_r", _: "Cycle surgery" } },
-  algebra:     { ru: { sign_error: "Переключить знак ±1", galois_sym: "Сменить автоморфизм", logic_turing: "Перезапустить ленту", ideal_lattice: "Сменить идеал I", _: "Сбросить диаграмму" }, en: { sign_error: "Toggle sign ±1", galois_sym: "Next automorphism", logic_turing: "Reset tape", ideal_lattice: "Cycle ideal I", _: "Reset partition" } },
-  banach:      { ru: { optimal_transport: "Перемешать цели", operator_spec: "Новые центры матрицы", metric_embed: "Выровнять узлы", _: "Сменить норму ℓ_p" }, en: { optimal_transport: "Shuffle targets", operator_spec: "Randomize centers", metric_embed: "Reset polygon", _: "Cycle ℓ_p norm" } },
-  egypt_arith: { ru: { totient_p1: "Прогнать рост простых p", erdos_ap: "Случайный набор чисел", _: "Следующая дробь" }, en: { totient_p1: "Animate prime growth", erdos_ap: "Randomize set", _: "Next classic fraction" } }
+  topology:    { ru: { homotopy_loop: "Сменить форму петли", spectral_sheaf: "Следующая страница E_r", kahler_fibration: "Выполнить флип X⁻ → X⁺", _: "Сменить деформацию" }, en: { homotopy_loop: "Switch loop shape", spectral_sheaf: "Advance page E_r", kahler_fibration: "Run flip X⁻ → X⁺", _: "Cycle surgery" } },
+  algebra:     { ru: { sign_error: "Переключить знак ±1", galois_sym: "Сменить автоморфизм", logic_turing: "Перезапустить ленту", ideal_lattice: "Сменить идеал I", zero_divisor: "Сменить характеристику p", _: "Сбросить диаграмму" }, en: { sign_error: "Toggle sign ±1", galois_sym: "Next automorphism", logic_turing: "Reset tape", ideal_lattice: "Cycle ideal I", zero_divisor: "Switch characteristic p", _: "Reset partition" } },
+  banach:      { ru: { optimal_transport: "Перемешать цели", operator_spec: "Новые центры матрицы", metric_embed: "Выровнять узлы", invariant_subspace: "Сменить стартовый вектор v", c_star_alg: "Новый проектор p² = p", _: "Сменить норму ℓ_p" }, en: { optimal_transport: "Shuffle targets", operator_spec: "Randomize centers", metric_embed: "Reset polygon", invariant_subspace: "Switch starting vector v", c_star_alg: "New projection p² = p", _: "Cycle ℓ_p norm" } },
+  egypt_arith: { ru: { totient_p1: "Прогнать рост простых p", erdos_ap: "Случайный набор чисел", additive_primes: "Сумма A+B / Корни mod p", _: "Следующая дробь" }, en: { totient_p1: "Animate prime growth", erdos_ap: "Randomize set", additive_primes: "Toggle A+B / Roots mod p", _: "Next classic fraction" } }
 };
 function getActionLabel(engKey, modeKey) {
   const lang = CUR_LANG === "ru" ? "ru" : "en";
@@ -204,6 +204,8 @@ function applyStaticI18n() {
   set("ui-stat-ant-sub", "statAntSub");
   set("ui-stat-lean", "statLean");
   set("ui-stat-lean-sub", "statLeanSub");
+  set("ui-sec-latest", "secLatest");
+  set("ui-sec-latest-sub", "secLatestSub");
   set("ui-sec-col", "secCollections");
   set("ui-sec-col-sub", "secCollectionsSub");
   set("ui-sec-top", "secTopics");
@@ -284,7 +286,7 @@ function setView(v, skipAutoLaunch = false) {
   });
   if (v === "studio") {
     resizeStage();
-    if (!curDemo && !skipAutoLaunch) launchDemo(734);
+    if (!curDemo && !skipAutoLaunch) launchDemo(746);
   } else {
     stopAudio();
     if (!skipAutoLaunch) {
@@ -300,8 +302,8 @@ document.getElementById("brand-home").addEventListener("click", () => setView("a
 // ---- RENDER VIEW 1: TOPIC ATLAS (WITH CRISP 16x16 PIXEL-ART ICONS!) ----
 function getPlaylists() {
   return [
-    { iconKey: "col_tier_s", title: T("pl1t"), desc: T("pl1d"), color: "#f43f5e", apply: () => openFiltered({ tier: "S" }, 734) },
-    { iconKey: "col_anthropic", title: T("pl2t"), desc: T("pl2d"), color: "#d97757", apply: () => openFiltered({ org: "anthropic" }, 734) },
+    { iconKey: "col_tier_s", title: T("pl1t"), desc: T("pl1d"), color: "#f43f5e", apply: () => openFiltered({ tier: "S" }, 746) },
+    { iconKey: "col_anthropic", title: T("pl2t"), desc: T("pl2d"), color: "#d97757", apply: () => openFiltered({ org: "anthropic" }, 746) },
     { iconKey: "col_duels", title: T("pl3t"), desc: T("pl3d"), color: "#a855f7", apply: () => setView("duels") },
     { iconKey: "Mathematical physics", title: T("pl4t"), desc: T("pl4d"), color: "#38bdf8", apply: () => openFiltered({ subj: "Mathematical physics" }, 508) },
     { iconKey: "Theoretical computer science", title: T("pl5t"), desc: T("pl5d"), color: "#34d399", apply: () => openFiltered({ subj: "Theoretical computer science" }, 729) },
@@ -320,6 +322,41 @@ function renderAtlas() {
   document.getElementById("st-s").textContent = DATA.meta.tierS;
   document.getElementById("st-ant").textContent = DATA.meta.anthropic;
   document.getElementById("st-lean").textContent = DATA.meta.lean;
+
+  // Latest 20 Discoveries (chronological descending, #746 Invariant Subspace Problem strictly #1!)
+  const latestBox = document.getElementById("latest-20-grid");
+  if (latestBox) {
+    const latest20 = [...DEMOS]
+      .filter(d => d.r !== "R")
+      .sort((a, b) => String(b.dt || "").localeCompare(String(a.dt || "")) || (b.id - a.id))
+      .slice(0, 20);
+    latestBox.innerHTML = latest20.map((d, idx) => {
+      const isNewest = idx === 0;
+      const orgLbl = d.org === "anthropic" ? "Anthropic" : "OpenAI";
+      const orgCls = d.org === "anthropic" ? "b-ant" : "b-oai";
+      return `
+        <button data-latest-id="${d.id}" class="topic-card text-left rounded-lg bg-[var(--card)] border ${isNewest ? "border-[var(--foreground)] ring-1 ring-[var(--foreground)]/15" : "border-[var(--border)]"} px-3.5 py-3 flex items-start justify-between gap-3 cursor-pointer">
+          <div class="min-w-0 space-y-1">
+            <div class="flex items-center gap-1.5 flex-wrap text-[10.5px] font-mono">
+              <span class="text-[var(--muted-foreground)]">${esc(d.dt || "")}</span>
+              <span class="px-1.5 py-0.2 rounded border font-semibold ${orgCls}">${orgLbl}</span>
+              <span class="text-[var(--muted-foreground)]">#${d.id}</span>
+              <span class="px-1 py-0.2 rounded border b-${d.r}">${d.r}</span>
+              ${d.l ? `<span class="px-1 py-0.2 rounded border b-L">Lean 4</span>` : ""}
+              ${isNewest ? `<span class="px-1.5 py-0.2 rounded bg-[var(--foreground)] text-[var(--background)] font-semibold">${esc(T("latestBadge"))}</span>` : ""}
+            </div>
+            <div class="font-semibold text-[13px] leading-snug text-[var(--foreground)] line-clamp-1">${esc(demoTitle(d))}</div>
+            <div class="text-[11px] text-[var(--muted-foreground)] truncate">${esc(subjName(d.s))}</div>
+          </div>
+          <span class="font-mono text-xs text-[var(--muted-foreground)] shrink-0 mt-1">→</span>
+        </button>
+      `;
+    }).join("");
+    latestBox.querySelectorAll("[data-latest-id]").forEach(el => el.addEventListener("click", () => {
+      setView("studio", true);
+      launchDemo(parseInt(el.dataset.latestId, 10));
+    }));
+  }
 
   const pls = getPlaylists();
   const plBox = document.getElementById("playlists-grid");
@@ -402,7 +439,7 @@ function renderAtlas() {
   if (secEngEl) {
     secEngEl.textContent = CUR_LANG === "ru"
       ? `Интерактивные симуляторы (${allSims.length})`
-      : T("secEngines").replace("81", String(allSims.length));
+      : T("secEngines").replace(/\(\d+\)/, `(${allSims.length})`);
   }
   engBox.innerHTML = allSims.map(sim => `
     <button data-jeng="${sim.ek}" data-jsub="${sim.sk}" data-jdemo="${sim.targetId}" class="btn px-2.5 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--foreground)] text-xs font-medium cursor-pointer flex items-center gap-1.5">
@@ -936,7 +973,7 @@ async function boot() {
   document.getElementById("loading-screen").textContent = T("loading");
   applyStaticI18n();
 
-  const resp = await fetch("data/demos.json");
+  const resp = await fetch("data/demos.json?v=20261203");
   DATA = await resp.json();
   DEMOS = DATA.demos;
   DATA.subjects.forEach(s => { SUBJ_MAP[s.en] = s; });
